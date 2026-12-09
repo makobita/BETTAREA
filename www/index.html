@@ -7,8 +7,13 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.40">
+<meta name="app-version" content="0.9.42">
 <meta name="referrer" content="no-referrer">
+<script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
+(function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
+  var m=document.createElement('meta'); m.httpEquiv='Content-Security-Policy';
+  m.content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://api.github.com https://bettarea.es https://www.bettarea.es https://es.wikipedia.org https://en.wikipedia.org https://www.wikidata.org; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'";
+  document.head.appendChild(m); }catch(e){} })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
@@ -111,6 +116,13 @@ html[data-noavisos] #rmBtn{display:none}
 .wsync span{white-space:nowrap}@media (max-width:900px){.wsync span{display:none}}
 .wsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wsr{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2,rgba(0,0,0,.04))}.wsr b{font-size:20px;color:var(--orange)}.wsr span{font-size:13px;color:var(--ink-2)}
 .wslist{margin-top:12px;font-size:13.5px;max-height:180px;overflow:auto}.wslist>b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}.wslist>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.wslist small{display:block;color:var(--muted);margin-top:6px}
+.prb{text-align:center;padding:6px 4px 0}.prb h3{margin:10px 0 8px}.prb p{color:var(--ink-2);line-height:1.5;font-size:15px}#modal .prb .acts{justify-content:center}
+.prbi{width:58px;height:58px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--orange);font-size:30px}.prbi svg{width:28px;height:28px}
+.prbp{font-size:34px;font-weight:900;color:var(--orange);letter-spacing:-.02em;margin:6px 0 4px}
+.redl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.redl>div{padding:10px 12px;border-radius:12px;background:var(--surface-2,rgba(0,0,0,.04))}.redl b{display:block;font-size:13.5px}.redl span{font-size:12px;color:var(--muted)}
+.redlog{margin-top:10px;max-height:300px;overflow:auto;border-radius:12px;border:1px solid var(--line)}.redlog>div{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.redlog .t{color:var(--muted);font-variant-numeric:tabular-nums}.redlog .h b{display:block;word-break:break-all}.redlog .h small{color:var(--muted)}.redlog .s{font-size:11.5px;font-weight:800;color:#2f9e44}.redlog .ko .s,.redlog .ko .h small{color:var(--danger)}
+@media (max-width:640px){.redl{grid-template-columns:1fr}}
 .gf-logo{display:block;align-self:flex-start;height:46px;width:auto;max-width:100%;margin:2px 0 6px}.gf-d{display:none}
 [data-theme="dark"] .gf-l{display:none}[data-theme="dark"] .gf-d{display:block}
 .devcard{border:1px solid var(--line);border-radius:var(--r-sm);padding:16px}
@@ -1289,6 +1301,7 @@ function viewInicio(){
 
 let rq=0;
 function render(){
+  setTimeout(()=>{ try{ protAplicar(); }catch(e){} },0);
   const db=$('#devbadge'); if(db) db.hidden=!DEVM; if(rq) return; rq=requestAnimationFrame(()=>{ rq=0; renderNow(); }); }
 function renderNow(){
   if (!S.ready) return;
@@ -1788,7 +1801,7 @@ function cfgAcerca(){
   <p class="note" style="margin:0;text-align:center">© ${new Date().getFullYear()} GestFeria · Hecho para Bettarea</p>`;
 }
 function cfgDesa(){
-  return vfCardDesa()+`<div class="devcard"><h4>Registro de la app</h4><div class="devkv" style="margin-top:8px"><span>Estado</span><b>${regOk()?'Registrada':'Sin registrar'}</b><span>Clave</span><b>${REG.k3?esc(REG.k3)+'-•••-•••':'—'}</b><span>Intentos fallidos</span><b>${REG.fails||0}</b></div>
+  return vfCardDesa()+prbCardDesa()+`<div class="devcard"><h4>Registro de la app</h4><div class="devkv" style="margin-top:8px"><span>Estado</span><b>${regOk()?'Registrada':'Sin registrar'}</b><span>Clave</span><b>${REG.k3?esc(REG.k3)+'-•••-•••':'—'}</b><span>Intentos fallidos</span><b>${REG.fails||0}</b></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-t" onclick="regAnular()">Anular el registro de esta tablet</button></div></div>
     <div class="devcard devon"><h4>${I.check} Sesión de desarrollador activa</h4><p>Mientras esté activa no se pide ninguna contraseña (Productos, Contabilidad y Seguridad) y no hay bloqueos por intentos. Se cierra al salir o al cerrar la app.</p>
       <button class="btn btn-d" style="margin-top:12px" onclick="devSalir()">Salir del modo desarrollador</button></div>
@@ -2098,7 +2111,7 @@ function cfgSeg(){
     ${tg('ges','Proteger Productos','Inventario, productos y secciones')}
     ${tg('con','Proteger Contabilidad','Ventas, cierres e informes')}
     ${tiene&&alguna?`<div class="sec-t">Cuándo pedir la contraseña</div><div class="segwhen">${SEG_WHEN.map(([k,t,d])=>`<button class="segw ${SEG.when===k?'on':''}" onclick="SEG.when='${k}';SEG.lastOk=0;SEG_SES=false;SEG_VIVO=0;segSave();drawDev()"><span class="rad"></span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`:''}
-    <p class="note" style="margin:0">Si se falla la contraseña: tras 3 fallos hay que esperar 30 s, tras 5 fallos 5 min, tras 7 fallos 30 min y con 10 fallos se bloquea del todo (lo desbloquea el desarrollador).</p>`;
+    <p class="note" style="margin:0">Si se falla la contraseña: tras 3 fallos hay que esperar 30 s, tras 5 fallos 5 min, tras 7 fallos 30 min y con 10 fallos se bloquea del todo (lo desbloquea el desarrollador).</p>`+cfgRed();
 }
 function segCrear(){ if(!pinOk(SF.a)) return toast(PIN_MSG); if(SF.a!==SF.b) return toast('Las dos contraseñas no coinciden');
   SEG.salt=uid(); SEG.hash=segHash(SF.a); SEG.pin=true; SEG.fails=0; SEG.final=false; SEG.lastOk=0; SEG_SES=false; segSave(); SF.a=SF.b=SF.c=''; drawDev(); toast('Contraseña dada de alta. Ahora elige qué proteger'); }
@@ -2112,7 +2125,7 @@ try{ BK.ultima=JSON.parse(localStorage.getItem('bettarea-ultimacopia')||'null');
 function bkStamp(d=new Date()){ const z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; }
 async function bkDatos(sinFotos){
   const fotos={}; if(!sinFotos){ try{ await fotosCargar(); }catch(e){} Object.assign(fotos,FOTOS); }
-  const extra={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('bettarea-')&&k!==LS_KEY&&k!=='bettarea-seg'&&k!=='bettarea-ultimacopia'&&k!=='bettarea-reg') extra[k]=localStorage.getItem(k); } }catch(e){}
+  const extra={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('bettarea-')&&k!==LS_KEY&&k!=='bettarea-seg'&&k!=='bettarea-ultimacopia'&&k!=='bettarea-reg'&&k!=='bettarea-prueba'&&k!=='bettarea-red') extra[k]=localStorage.getItem(k); } }catch(e){}
   return { app:'bettarea', tipo:'copia', version:APP_VERSION, fecha:new Date().toISOString(),
     datos:{ cats:S.cats, products:S.products, sales:S.sales, closures:S.closures, reminders:S.reminders||[], bajas:S.bajas||[], vfreg:S.vfreg||[], settings:S.settings }, fotos, extra };
 }
@@ -2335,9 +2348,9 @@ const QR=(()=>{
   function svg(text,px){ const q=make(text), n=q.size, b=4; let d=''; for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(q.get(x,y)) d+=`M${x+b} ${y+b}h1v1h-1z`;
     return `<svg viewBox="0 0 ${n+2*b} ${n+2*b}" width="${px||160}" height="${px||160}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; }
   /* Lienzo para la impresora: centrado en el ancho del papel, unos mm de lado (8 puntos/mm) */
-  function canvas(text,W,mm){ const q=make(text), n=q.size, target=Math.round((mm||35)*8), m=Math.max(2,Math.floor(target/(n+2))), side=m*(n+2);
+  function canvas(text,W,mm){ const q=make(text), n=q.size, target=Math.round((mm||35)*8), m=Math.max(2,Math.floor(target/(n+8))), side=m*(n+8);
     const c=document.createElement('canvas'); c.width=W; c.height=side; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,side); x.fillStyle='#000';
-    const ox=Math.floor((W-side)/2/8)*8+m; for(let y=0;y<n;y++) for(let xx=0;xx<n;xx++) if(q.get(xx,y)) x.fillRect(ox+xx*m,m+y*m,m,m); return c; }
+    const ox=Math.floor((W-side)/2/8)*8+4*m; for(let y=0;y<n;y++) for(let xx=0;xx<n;xx++) if(q.get(xx,y)) x.fillRect(ox+xx*m,4*m+y*m,m,m); return c; }
   return {make,svg,canvas};
 })();
 
@@ -2550,6 +2563,37 @@ async function teGuardarVf(){
   selling=false;
 }
 
+
+/* ================= VERSIÓN DE PRUEBA (broma): a las 2 h de uso salen 4 avisos seguidos y después nunca más ================= */
+const PRB_K='bettarea-prueba', PRB_MAX=2*3600*1000, PRB_PASO=30000;
+const prbLeer=()=>{ try{ return JSON.parse(localStorage.getItem(PRB_K)||'null')||{ms:0,desde:Date.now(),fin:false}; }catch(e){ return {ms:0,desde:Date.now(),fin:false}; } };
+const prbGuardar=x=>{ try{ localStorage.setItem(PRB_K,JSON.stringify(x)); }catch(e){} };
+const PRB_TXT=[
+  ['Versión de prueba','Ha alcanzado el uso máximo de la versión de prueba.<br><br>Si quiere seguir usándola, póngase en contacto con su proveedor y adquiera la <b>licencia continua</b> por tan solo','350 €'],
+  ['Oferta especial','O por tan solo','8.000 rupias'],
+  ['Última oferta','Bueno, por ser tú, tan solo','120 €'],
+  ['Pues nada…','Haz lo que quieras.','']];
+let PRB_I=-1;
+function prbMostrar(i){
+  PRB_I=i; const [t,m,p]=PRB_TXT[i];
+  if(i===PRB_TXT.length-1){ const x=prbLeer(); x.fin=true; x.finTs=Date.now(); prbGuardar(x); }
+  $('#modal').innerHTML=`<div class="prb ${i===3?'fin':''}"><div class="prbi">${i===3?'🤷':I.lock||I.key||''}</div><h3>${t}</h3><p>${m}</p>${p?`<div class="prbp">${p}</div>`:''}
+    <div class="acts"><button class="btn btn-p" onclick="prbSig()">${I.check}Aceptar</button></div></div>`;
+  $('#modal').classList.add('on'); $('#ov').classList.add('on');
+}
+function prbSig(){ if(PRB_I<PRB_TXT.length-1) prbMostrar(PRB_I+1); else { PRB_I=-1; closeModal(); } }
+function prbOcupado(){ return $('#modal').classList.contains('on')||$('#lock').classList.contains('on')||$('#reg').classList.contains('on')||$('#tuto').classList.contains('on')||document.documentElement.classList.contains('arrancando'); }
+function prbTick(){
+  const x=prbLeer(); if(x.fin) return;
+  if(document.visibilityState==='visible'){ x.ms+=PRB_PASO; prbGuardar(x); }
+  if(x.ms>=PRB_MAX&&!DEVM&&PRB_I<0&&!prbOcupado()) prbMostrar(0);
+}
+setInterval(prbTick,PRB_PASO);
+function prbCardDesa(){ const x=prbLeer(), min=Math.round(x.ms/60000);
+  return `<div class="devcard"><h4>Versión de prueba</h4><p>A las 2 horas de uso salen los avisos de licencia (350 € → 8.000 rupias → 120 € → «haz lo que quieras») y la app queda desbloqueada para siempre. No sale en modo desarrollador.</p>
+    <div class="devkv" style="margin-top:8px"><span>Uso contado</span><b>${Math.floor(min/60)} h ${min%60} min de 2 h</b><span>Estado</span><b>${x.fin?'Desbloqueada (ya no sale)':'En prueba'}</b></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-g" onclick="prbMostrar(0)">Ver los avisos</button><button class="btn btn-t" onclick="prbGuardar({ms:0,desde:Date.now(),fin:false});drawDev();toast('Contador de prueba a cero')">Reiniciar contador</button></div></div>`; }
+
 /* ================= BAJAS DE STOCK (peces muertos, regalos, roturas…) ================= */
 const BAJA_MOT=[['muerte','Muerte','#2B2622'],['enfermo','Enfermo / retirado','#8C7B6E'],['regalo','Regalo','#FF6600'],['propio','Uso propio','#F2A15F'],['rotura','Rotura / defecto','#5A4E45'],['caduca','Caducado','#D9480F'],['otro','Otro','#BFB3A8']];
 const bajasOn=()=>{ try{ return localStorage.getItem('bettarea-bajas')==='1'; }catch(e){ return false; } };
@@ -2679,7 +2723,7 @@ async function rsBorrar(){
       for(const [c,key] of [['sales','sales'],['closures','closures'],['products','products'],['categories','cats'],['reminders','reminders'],['bajas','bajas'],['vfreg','vfreg']]) await rsVaciar(c,key);
       if(S.mode==='db'){ try{ await Store.setSettings(normSettings(null)); }catch(e){} }
       DBX.bloqueada=true; clearTimeout(DBX.t); try{ DBX.db&&DBX.db.close(); }catch(e){} try{ indexedDB.deleteDatabase('bettarea-fotos'); indexedDB.deleteDatabase('bettarea-datos'); }catch(e){}
-      try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const x=localStorage.key(i); if(x&&x.startsWith('bettarea')&&x!=='bettarea-reg') ks.push(x); } ks.forEach(x=>localStorage.removeItem(x)); }catch(e){}
+      try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const x=localStorage.key(i); if(x&&x.startsWith('bettarea')&&x!=='bettarea-reg'&&x!=='bettarea-prueba') ks.push(x); } ks.forEach(x=>localStorage.removeItem(x)); }catch(e){}
       RS=null; closeModal(); toast(RS_OPC.fab.ok); setTimeout(()=>location.reload(),700); return;
     }
     const msg=RS_OPC[k].ok; RS=null; closeModal(); render(); drawDev(); toast(msg);
@@ -3277,9 +3321,8 @@ function shrink(file){
 
 /* ---------- Nombre técnico (científico) desde Wikipedia / Wikidata ---------- */
 async function getJSON(url){
-  const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
-  if(enApp()&&H){ const r=await H.get({url,headers:{'Accept':'application/json','User-Agent':'BettareaApp/1.0 (bettarea.es)'},responseType:'json',connectTimeout:10000,readTimeout:15000}); if(r.status!==200) throw new Error('http '+r.status); return typeof r.data==='string'?JSON.parse(r.data):r.data; }
-  const r=await fetch(url); if(!r.ok) throw new Error('http '+r.status); return r.json();
+  const r=await redGet(url,'nombre',{type:'json',headers:{'Accept':'application/json','User-Agent':'BettareaApp/1.0 (bettarea.es)'},ct:10000,rt:15000});
+  if(r.status!==200) throw new Error('http '+r.status); return typeof r.data==='string'?JSON.parse(r.data):r.data;
 }
 async function tecnicoDe(q){
   for(const lang of ['es','en']){
@@ -3296,7 +3339,7 @@ const TEC_STOP=new Set(('el la los las un una del de en con por para que es son 
   'the and fish for with from this that scientific name family common care guide tank water size info home blog wikipedia cookie cookies settings preguntas relacionadas tendencias ahora mismo continuar leyendo ver mas '+
   'caracol caracoles gamba gambas barbo barbos neon tetra escalar guppy macho machos hembra hembras comun albino planta plantas cuidados alimentacion temperatura agua dulce todo sobre todos guia ficha').split(' '));
 async function tecnicoBing(name){
-  const r=await httpGet('https://www.bing.com/search?setlang=es&cc=ES&q='+encodeURIComponent(name+' nombre científico'),{headers:{'User-Agent':G_UA,'Accept-Language':'es-ES,es;q=0.9','Accept':'text/html'}});
+  const r=await httpGet('https://www.bing.com/search?setlang=es&cc=ES&q='+encodeURIComponent(name+' nombre científico'),{uso:'nombre',headers:{'User-Agent':G_UA,'Accept-Language':'es-ES,es;q=0.9','Accept':'text/html'}});
   const txt=decHtml(String(r.data||'').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' '));
   const q=normTx(name).replace(/\b(macho|hembra)\b/g,'').replace(/\s+/g,' ').trim();
   const re=/(?<![A-Za-zÀ-ÿ])([A-Z][a-z]{3,})\s([a-z]{4,})(?![A-Za-zÀ-ÿ])/g, cnt={}; let m;
@@ -3327,9 +3370,8 @@ async function buscarTecnico(){
 /* ---------- Fotos de Google Imágenes (desde la app de Android) ---------- */
 const G_UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 async function httpGet(url,opts){
-  const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
-  if(!(enApp()&&H)) throw {code:'no_app'};
-  const r=await H.get({url,headers:(opts&&opts.headers)||{},responseType:(opts&&opts.type)||'text',connectTimeout:12000,readTimeout:20000});
+  if(!enApp()) throw {code:'no_app'};
+  const r=await redGet(url,(opts&&opts.uso)||'fotos',{headers:(opts&&opts.headers)||{},type:(opts&&opts.type)||'text'});
   if(r.status<200||r.status>=300) throw {code:'http',status:r.status};
   return r;
 }
@@ -3379,7 +3421,7 @@ function dataUrlShrink(src,M,q){
     im.onerror=rej; im.src=src; });
 }
 async function bajarFoto(url,M,q){
-  const r=await httpGet(url,{type:'blob',headers:{'User-Agent':G_UA,'Accept':'image/avif,image/webp,image/*,*/*'}});
+  const r=await httpGet(url,{uso:RED.modo==='web'?'web':'foto-img',type:'blob',headers:{'User-Agent':G_UA,'Accept':'image/avif,image/webp,image/*,*/*'}});
   const hd=r.headers||{}; let ct=String(hd['Content-Type']||hd['content-type']||'image/jpeg').split(';')[0];
   if(!/^image\//.test(ct)) ct='image/jpeg';
   const b64=String(r.data||'').replace(/\s/g,''); if(b64.length<200) throw new Error('vacia');
@@ -3764,12 +3806,10 @@ const WEB_API='https://bettarea.es/wp-json/wc/store/v1/';
 const webCount=()=>S.products.filter(p=>p.web).length;
 const webErr=m=>{ const e=new Error(m); e.msg=m; return e; };
 async function webGet(url){
-  const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
-  try{
-    if(enApp()&&H){ const r=await H.get({url,headers:{Accept:'application/json'},responseType:'json'});
-      if(r.status!==200) throw new Error('http '+r.status); return typeof r.data==='string'?JSON.parse(r.data):r.data; }
-    const r=await fetch(url,{headers:{Accept:'application/json'}}); if(!r.ok) throw new Error('http '+r.status); return await r.json();
-  }catch(e){ throw webErr(enApp()?'No se pudo conectar con bettarea.es. Comprueba la conexión a internet.':'Desde aquí no se puede leer la web. Usa la app de Android.'); }
+  try{ const r=await redGet(url,'web',{type:'json',headers:{Accept:'application/json'}});
+    if(r.status!==200) throw new Error('http '+r.status); const d=typeof r.data==='string'?JSON.parse(r.data):r.data;
+    if(d!==null&&typeof d!=='object') throw new Error('respuesta no válida'); return d; }
+  catch(e){ if(e&&e.code==='bloqueado') throw webErr(e.msg); throw webErr(enApp()?'No se pudo conectar con bettarea.es. Comprueba la conexión a internet.':'Desde aquí no se puede leer la web. Usa la app de Android.'); }
 }
 const decHtml=t=>{ const x=document.createElement('textarea'); x.innerHTML=String(t||''); return x.value.replace(/\s+/g,' ').trim(); };
 const normTx=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -3789,6 +3829,9 @@ async function webSub(secId,name){
   return c.id;
 }
 async function loadWeb(){
+  RED.modo='web'; try{ return await loadWebX(); } finally{ RED.modo=''; }
+}
+async function loadWebX(){
   DEV.label='Leyendo las secciones de la web…'; updProg();
   const cats=await webGet(WEB_API+'products/categories?per_page=100'); const C={}; (cats||[]).forEach(c=>C[c.id]=c);
   if(!Object.keys(C).length) throw webErr('La web no ha devuelto secciones');
@@ -3800,17 +3843,19 @@ async function loadWeb(){
   const topName=c=>TOP[c.slug]||({'bettas':'Bettas','peces':'Peces','plantas naturales':'Plantas','plantas':'Plantas','alimentacion':'Alimentación','equipo y accesorios':'Equipo y Accesorios'})[normTx(c.name)];
   const pathOf=id=>{ const p=[]; let k=id, n=0; while(C[k]&&n++<10){ p.unshift(C[k]); k=C[k].parent; } return p; };
   const plan=[];
+  if(all.length>5000) all=all.slice(0,5000);
   for(const p of all){
+    if(!p||typeof p!=='object'||!webIdOk(p.id)) continue;
     const paths=(p.categories||[]).map(c=>pathOf(c.id)).filter(pa=>pa.length&&pa[0].slug!=='betta-world'&&topName(pa[0]));
     if(!paths.length) continue; paths.sort((a,b)=>b.length-a.length); const pa=paths[0];
-    let sec=topName(pa[0]), sub=[]; const nm=decHtml(p.name);
+    let sec=topName(pa[0]), sub=[]; const nm=webTexto(p.name,140); if(!nm) continue;
     if(pa.some(c=>c.slug==='invertebrados'||normTx(c.name)==='invertebrados')) sec='Invertebrados';
     else if(sec==='Bettas'){ const sxN=pa.find(c=>/^(machos|hembras)$/.test(normTx(c.name)));
       const sx=sxN?(normTx(sxN.name)==='hembras'?'Hembras':'Machos'):(/hembra/i.test(nm)?'Hembras':'Machos');
-      sub=[sx]; if(pa[1]&&!/^(machos|hembras)$/.test(normTx(pa[1].name))) sub.push(decHtml(pa[1].name)); }
-    else if(pa[1]) sub=[decHtml(pa[1].name)];
-    const im=(p.images||[])[0]||{}, minor=(p.prices&&p.prices.currency_minor_unit!=null)?+p.prices.currency_minor_unit:2;
-    plan.push({webId:p.id, name:nm, price:r2((+((p.prices||{}).price)||0)/Math.pow(10,minor)), photo:im.thumbnail||im.src||'', sec, sub});
+      sub=[sx]; if(pa[1]&&!/^(machos|hembras)$/.test(normTx(pa[1].name))) sub.push(webTexto(pa[1].name,60)); }
+    else if(pa[1]) sub=[webTexto(pa[1].name,60)];
+    const im=(Array.isArray(p.images)&&p.images[0])||{}, mu=(p.prices&&p.prices.currency_minor_unit!=null)?+p.prices.currency_minor_unit:2, minor=Number.isInteger(mu)&&mu>=0&&mu<=4?mu:2;
+    plan.push({webId:+p.id, name:nm, price:r2(webPrecio((+((p.prices||{}).price)||0)/Math.pow(10,minor))), photo:webFotoOk(im.thumbnail)||webFotoOk(im.src), sec, sub:sub.filter(Boolean)});
   }
   DEV.label='Preparando secciones…'; updProg();
   const secIds={}, subIds={};
@@ -3848,7 +3893,7 @@ async function webFotos(){
   if(S.mode==='local'){ lsSave(); render(); }
   if(ok<list.length) toast(`Fotos guardadas: ${ok} de ${list.length}. Vuelve a pulsar para reintentar las que faltan`);
 }
-function webFotosBtn(){ if(DEV.busy) return; runDev('Guardando las fotos en la app…', webFotos, 'Fotos guardadas en la app'); }
+function webFotosBtn(){ if(DEV.busy) return; runDev('Guardando las fotos en la app…', async()=>{ RED.modo='web'; try{ await webFotos(); } finally{ RED.modo=''; } }, 'Fotos guardadas en la app'); }
 let WEB_LAST=0, WEB_RES=null;
 /* ---------- Descargar de la web: bettarea.es (botón en Productos) ---------- */
 async function webSync(){
@@ -4572,6 +4617,98 @@ const PR=Object.assign({ paper:80, autoPrint:true, autoConnect:true, cut:true, d
 Object.assign(PR,{ method:'bt', status:'off', modo:null, id:'', nombre:'', device:null, car:null, servicio:'', carUuid:'', sinRespuesta:false, open:false, lista:null, buscando:false, err:'' });
 function prSave(){ lsSet(PR_KEY,{paper:PR.paper,autoPrint:PR.autoPrint,autoConnect:PR.autoConnect,cut:PR.cut,drawer:PR.drawer}); }
 const enApp=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+/* ================= CONTROL DE CONEXIONES (cortafuegos de la app) =================
+   - Toda conexión de la app pasa por redPasa(): solo HTTPS, solo GET (la app nunca envía datos), sin cuerpo y solo a destinos de la lista.
+   - Mientras se descargan datos de bettarea.es (modo «web») SOLO se permite hablar con bettarea.es: ninguna otra conexión sale.
+   - Los datos que llegan de la web se tratan como texto: se limpian y validan antes de guardarse; nunca se ejecutan.
+   - Registro de cada intento (permitido o bloqueado) en Configuración › Seguridad. */
+const RED_K='bettarea-red';
+const RED_HOSTS={
+  web:[/^(www\.)?bettarea\.es$/, /^i[0-3]\.wp\.com$/],
+  nombre:[/^(es|en)\.wikipedia\.org$/, /^www\.wikidata\.org$/, /^www\.bing\.com$/],
+  fotos:[/^www\.bing\.com$/, /^www\.google\.com$/],
+  'foto-img':[/.*/],
+  actualizar:[/^api\.github\.com$/, /^github\.com$/, /^(objects|release-assets|raw)\.githubusercontent\.com$/]
+};
+const RED_USO_N={web:'Descarga de bettarea.es',nombre:'Nombre técnico',fotos:'Buscar foto','foto-img':'Bajar foto elegida',actualizar:'Actualizaciones','?':'Desconocido'};
+const RED={modo:'', log:(()=>{ try{ return JSON.parse(localStorage.getItem(RED_K)||'[]'); }catch(e){ return []; } })(), bloq:0};
+function redReg(e){ RED.log.unshift(e); if(RED.log.length>300) RED.log.length=300; if(!e.ok) RED.bloq++; try{ localStorage.setItem(RED_K,JSON.stringify(RED.log)); }catch(x){} }
+function redMotivo(url,uso,metodo){
+  let u=null; uso=uso||'?'; metodo=(metodo||'GET').toUpperCase();
+  try{ u=new URL(url); }catch(e){ return ['dirección no válida',null]; }
+  if(u.protocol!=='https:') return ['no es una conexión segura (https)',u];
+  if(metodo!=='GET') return ['la app no envía datos (método '+metodo+')',u];
+  if(u.username||u.password) return ['dirección con credenciales',u];
+  if(RED.modo==='web'&&uso!=='web') return ['bloqueado mientras se descarga de bettarea.es',u];
+  if(!(RED_HOSTS[uso]||[]).some(re=>re.test(u.hostname))) return ['destino no autorizado',u];
+  if(uso==='web'&&/bettarea\.es$/.test(u.hostname)&&!/^\/(wp-json\/wc\/store\/|wp-content\/uploads\/)/.test(u.pathname)) return ['ruta de la web no autorizada',u];
+  return ['',u];
+}
+function redPasa(url,uso,metodo){
+  const [motivo,u]=redMotivo(url,uso,metodo), ok=!motivo;
+  redReg({ts:Date.now(), uso:uso||'?', host:u?u.hostname:String(url).slice(0,60), ruta:u?u.pathname.slice(0,60):'', ok, motivo});
+  if(!ok){ const e=new Error('Conexión bloqueada: '+motivo); e.code='bloqueado'; e.msg=e.message; throw e; }
+  return true;
+}
+/* Único acceso a internet de la app */
+async function redGet(url,uso,opts){
+  redPasa(url,uso,'GET'); opts=opts||{};
+  const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
+  if(enApp()&&H) return H.get({url,headers:opts.headers||{},responseType:opts.type||'text',connectTimeout:opts.ct||12000,readTimeout:opts.rt||20000});
+  const r=await RED_FETCH(url,{headers:opts.headers||{},credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  let data; if(opts.type==='json') data=await r.json(); else if(opts.type==='blob') data=await r.blob(); else data=await r.text();
+  return {status:r.status,data,headers:{}};
+}
+/* Red de seguridad para cualquier otra vía (solo dentro de la app): fetch, XHR, WebSocket, sendBeacon */
+const RED_FETCH=window.fetch.bind(window);
+(function redBlindar(){
+  if(!enApp()) return;
+  const libre=u=>/^(data|blob):/i.test(u)||(u.startsWith('/')&&!u.startsWith('//'))||/^https?:\/\/localhost[\/:]/i.test(u)||/^capacitor:/i.test(u);
+  const generico=u=>{ for(const k of ['actualizar','web','nombre','fotos']) if(!redMotivo(u,k,'GET')[0]) return k; return '?'; };
+  window.fetch=(inp,init)=>{ const url=typeof inp==='string'?inp:(inp&&inp.url)||String(inp), m=((init&&init.method)||(inp&&inp.method)||'GET').toUpperCase();
+    if(libre(url)&&m==='GET') return RED_FETCH(inp,init);
+    const cuerpo=!!(init&&init.body);
+    if(cuerpo){ redReg({ts:Date.now(),uso:'?',host:String(url).slice(0,60),ruta:'',ok:false,motivo:'la app no envía datos'}); return Promise.reject(Object.assign(new Error('Conexión bloqueada'),{code:'bloqueado'})); }
+    try{ redPasa(url,generico(url),m); }catch(e){ return Promise.reject(e); }
+    return RED_FETCH(inp,{...(init||{}),credentials:'omit',referrerPolicy:'no-referrer'}); };
+  const xo=XMLHttpRequest.prototype.open, xs=XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open=function(m,url){ this.__red=[String(m).toUpperCase(),String(url)]; return xo.apply(this,arguments); };
+  XMLHttpRequest.prototype.send=function(body){ const [m,url]=this.__red||['GET',''];
+    if(!(libre(url)&&m==='GET')){
+      if(body!=null){ redReg({ts:Date.now(),uso:'?',host:url.slice(0,60),ruta:'',ok:false,motivo:'la app no envía datos'}); this.abort(); return; }
+      try{ redPasa(url,generico(url),m); }catch(e){ this.abort(); return; } }
+    return xs.apply(this,arguments); };
+  try{ navigator.sendBeacon=u=>{ redReg({ts:Date.now(),uso:'?',host:String(u).slice(0,60),ruta:'',ok:false,motivo:'envío en segundo plano bloqueado'}); return false; }; }catch(e){}
+  const bloqueaWs=function(u){ redReg({ts:Date.now(),uso:'?',host:String(u).slice(0,60),ruta:'',ok:false,motivo:'conexión permanente bloqueada'}); throw new Error('bloqueado'); };
+  try{ window.WebSocket=bloqueaWs; window.EventSource=bloqueaWs; }catch(e){}
+})();
+/* Limpieza de todo lo que llega de bettarea.es: solo texto, longitudes y números razonables, fotos solo de la propia web */
+const webTexto=(t,max)=>decHtml(t).replace(/[<>`]/g,'').replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩]/g,'').slice(0,max||140).trim();
+function webFotoOk(u){ try{ const x=new URL(String(u||'')); return x.protocol==='https:'&&RED_HOSTS.web.some(re=>re.test(x.hostname))?x.href:''; }catch(e){ return ''; } }
+const webPrecio=v=>{ const n=+v; return Number.isFinite(n)&&n>=0&&n<1e6?n:0; };
+const webIdOk=v=>Number.isInteger(+v)&&+v>0&&+v<1e10;
+/* Pantalla protegida: sin capturas ni vista previa en «apps recientes» (Android FLAG_SECURE) */
+const PROT_K='bettarea-pantalla';
+const protModo=()=>{ try{ return localStorage.getItem(PROT_K)||'conta'; }catch(e){ return 'conta'; } };
+let PROT_EST=null;
+function protAplicar(){
+  const m=protModo(), on=m==='todo'||(m==='conta'&&(U.view==='conta'||(DEV&&DEV.open&&['vf','copia'].includes(DEV.tab))));
+  if(on===PROT_EST) return; PROT_EST=on;
+  try{ const P=window.Capacitor&&window.Capacitor.Plugins; if(enApp()&&P&&P.Instalador&&P.Instalador.pantallaSegura) P.Instalador.pantallaSegura({on}).catch(()=>{}); }catch(e){}
+}
+function setProt(m){ try{ localStorage.setItem(PROT_K,m); }catch(e){} PROT_EST=null; protAplicar(); drawDev(); }
+function cfgRed(){
+  const L=RED.log.slice(0,60), bl=RED.log.filter(e=>!e.ok).length, m=protModo();
+  return `<div class="sec-t" style="margin-top:22px">Conexiones de la app</div>
+    <div class="devcard"><p style="margin:0">La app <b>nunca envía datos</b>: solo descarga (lectura) y solo de estos sitios. Ventas, cierres, caja y facturas no salen nunca de la tablet salvo cuando tú haces una copia, un informe o imprimes.</p>
+      <div class="redl">${[['web','bettarea.es','productos, precios y fotos'],['nombre','Wikipedia, Wikidata y Bing','nombre técnico al escribirlo'],['fotos','Bing y Google Imágenes','buscar foto de un producto'],['actualizar','GitHub','buscar e instalar actualizaciones']].map(([k,n,d])=>`<div><b>${n}</b><span>${d}</span></div>`).join('')}</div>
+      <p class="note" style="margin-top:10px">Mientras se <b>descarga de la web</b>, todas las demás conexiones quedan cortadas, y lo que llega se limpia y se valida como texto antes de guardarse: no puede ejecutar nada ni leer la app.</p></div>
+    <div class="devcard" style="margin-top:12px"><h4>Proteger la pantalla</h4><p>Sin capturas de pantalla, grabaciones ni vista previa en «apps recientes». Otras apps tampoco pueden ver lo que se muestra.</p>
+      <div class="segm" style="margin-top:10px">${[['conta','Contabilidad'],['todo','Toda la app'],['no','No']].map(([k,t])=>`<button class="${m===k?'on':''}" onclick="setProt('${k}')">${t}</button>`).join('')}</div></div>
+    <div class="devcard" style="margin-top:12px"><h4>Registro de conexiones</h4><p>${RED.log.length?`Últimos intentos de conexión de esta tablet${bl?` · <b style="color:var(--danger)">${bl} bloqueado${bl===1?'':'s'}</b>`:''}.`:'Todavía no hay conexiones registradas.'}</p>
+      ${L.length?`<div class="redlog">${L.map(e=>`<div class="${e.ok?'':'ko'}"><span class="t">${new Date(e.ts).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><span class="h"><b>${esc(e.host)}</b><small>${esc(RED_USO_N[e.uso]||e.uso)}${e.ok?'':' · '+esc(e.motivo)}</small></span><span class="s">${e.ok?'Permitida':'Bloqueada'}</span></div>`).join('')}</div>
+      <div style="margin-top:10px"><button class="btn btn-t" onclick="RED.log=[];RED.bloq=0;try{localStorage.removeItem(RED_K)}catch(e){};drawDev()">Vaciar registro</button></div>`:''}</div>`;
+}
 const pluginBLE=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.BluetoothLe;
 const pluginSerie=()=>window.bluetoothSerial;
 const btDisponible=()=>enApp()?!!(pluginBLE()||pluginSerie()):!!(navigator.bluetooth&&navigator.bluetooth.requestDevice);
@@ -4747,7 +4884,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.40';
+const APP_VERSION='0.9.42';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
@@ -4763,7 +4900,8 @@ async function checkUpdate(manual){
   if(UPS.state==='checking'||UPS.state==='downloading') return;
   UPS.state='checking'; updRedraw();
   try{
-    const r=await withTimeout(fetch('https://api.github.com/repos/'+UPD.repo+'/releases/latest',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}),12000);
+    const uUrl='https://api.github.com/repos/'+UPD.repo+'/releases/latest'; redPasa(uUrl,'actualizar');
+    const r=await withTimeout(RED_FETCH(uUrl,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}),12000);
     UPS.last=Date.now();
     if(r.status===404){ UPS.state='empty'; updSave(); updRedraw(); if(manual) toast('Aún no hay versiones publicadas en GitHub'); return; }
     if(!r.ok) throw new Error('http '+r.status);
@@ -4804,7 +4942,7 @@ async function installUpdate(){
     document.querySelectorAll('#updbar,.updbar').forEach(b=>b.style.width=(UPS.pct==null?50:UPS.pct)+'%');
     const txt=UPS.pct==null?Math.round((p.bytes||0)/104857.6)/10+' MB':UPS.pct+' %';
     document.querySelectorAll('#updpct,.updpct').forEach(t=>t.textContent=txt); }); }catch(_){}
-  try{ const res=await I.instalar({url:UPS.latest.apk}); UM.fase='hecho'; UM.msg=(res&&res.permiso===false)?'Android necesita permiso: activa «Permitir de esta fuente» para Bettarea y pulsa Reintentar.':''; }
+  try{ redPasa(UPS.latest.apk,'actualizar'); const res=await I.instalar({url:UPS.latest.apk}); UM.fase='hecho'; UM.msg=(res&&res.permiso===false)?'Android necesita permiso: activa «Permitir de esta fuente» para Bettarea y pulsa Reintentar.':''; }
   catch(e){ UM.fase='hecho'; UM.msg='No se pudo descargar la actualización. Revisa la conexión a internet.'; }
   finally{ UPS.state='available'; try{ esc&&esc.remove(); }catch(_){} updRedraw(); drawUpdModal(); }
 }
