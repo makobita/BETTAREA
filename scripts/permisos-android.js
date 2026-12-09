@@ -33,6 +33,22 @@ if (!xml.includes('android.speech.RecognitionService')) {
 // La app gira libremente (vertical u horizontal)
 xml = xml.replace(/ android:screenOrientation="[^"]*"/g, '');
 xml = xml.replace(/<activity\b/, '<activity android:screenOrientation="fullSensor"');
+// Privacidad: los datos de la app (ventas, caja, facturas) no salen en copias de Google ni por cable (adb), y nada sin cifrar (http)
+const attrsApp = {
+  'android:allowBackup': 'false',
+  'android:fullBackupContent': 'false',
+  'android:dataExtractionRules': '@xml/sin_copias',
+  'android:usesCleartextTraffic': 'false'
+};
+for (const [k, v] of Object.entries(attrsApp)) {
+  const re = new RegExp('\\s' + k + '="[^"]*"', 'g');
+  xml = xml.replace(re, '');
+  xml = xml.replace(/<application\b/, '<application ' + k + '="' + v + '"');
+}
+const resXml = path.join('android', 'app', 'src', 'main', 'res', 'xml');
+fs.mkdirSync(resXml, { recursive: true });
+const excluir = ['root', 'file', 'database', 'sharedpref', 'external'].map(d => '        <exclude domain="' + d + '" path="." />').join('\n');
+fs.writeFileSync(path.join(resXml, 'sin_copias.xml'), '<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n    <cloud-backup>\n' + excluir + '\n    </cloud-backup>\n    <device-transfer>\n' + excluir + '\n    </device-transfer>\n</data-extraction-rules>\n');
 fs.writeFileSync(ruta, xml);
 console.log('Permisos añadidos: ' + añadidos);
 
@@ -80,6 +96,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.view.WindowManager;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -94,10 +111,30 @@ import java.net.URL;
 
 @CapacitorPlugin(name = "Instalador")
 public class InstaladorPlugin extends Plugin {
+    // Solo se descargan actualizaciones de GitHub y por https
+    private static boolean hostOk(String u) {
+        try {
+            URL x = new URL(u);
+            if (!"https".equals(x.getProtocol())) return false;
+            String h = x.getHost().toLowerCase();
+            return h.equals("github.com") || h.equals("api.github.com") || h.endsWith(".githubusercontent.com");
+        } catch (Exception e) { return false; }
+    }
+    // Pantalla protegida: sin capturas, grabaciones ni vista previa en apps recientes
+    @PluginMethod
+    public void pantallaSegura(PluginCall call) {
+        boolean on = call.getBoolean("on", false);
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            call.resolve();
+        });
+    }
     @PluginMethod
     public void instalar(PluginCall call) {
         String url = call.getString("url");
         if (url == null) { call.reject("sin url"); return; }
+        if (!hostOk(url)) { call.reject("destino no autorizado"); return; }
         if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
             Intent ajustes = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getContext().getPackageName()));
             ajustes.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -108,8 +145,8 @@ public class InstaladorPlugin extends Plugin {
             try {
                 File apk = new File(getContext().getCacheDir(), "Bettarea-actualizacion.apk");
                 HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setInstanceFollowRedirects(true);
-                for (int i = 0; i < 5; i++) { int code = c.getResponseCode(); if (code / 100 != 3) break; c = (HttpURLConnection) new URL(c.getHeaderField("Location")).openConnection(); }
+                c.setInstanceFollowRedirects(false);
+                for (int i = 0; i < 5; i++) { int code = c.getResponseCode(); if (code / 100 != 3) break; String sig = c.getHeaderField("Location"); if (sig == null || !hostOk(sig)) throw new Exception("redirección no autorizada"); c = (HttpURLConnection) new URL(sig).openConnection(); c.setInstanceFollowRedirects(false); }
                 long total = c.getContentLengthLong(), hecho = 0; int ultimo = -1;
                 try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(apk)) {
                     byte[] b = new byte[65536]; int n;

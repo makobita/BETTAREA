@@ -2,11 +2,20 @@
   "appId": "es.bettarea.app",
   "appName": "Bettarea",
   "webDir": "www",
+  "loggingBehavior": "none",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
   "android": {
     "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
     "backgroundColor": "#FF6600"
   },
   "plugins": {
+    "CapacitorHttp": {
+      "enabled": false
+    },
     "LocalNotifications": {
       "iconColor": "#FF6600"
     }
