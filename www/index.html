@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.42">
+<meta name="app-version" content="0.9.43">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -123,6 +123,27 @@ html[data-noavisos] #rmBtn{display:none}
 .redlog{margin-top:10px;max-height:300px;overflow:auto;border-radius:12px;border:1px solid var(--line)}.redlog>div{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
 .redlog .t{color:var(--muted);font-variant-numeric:tabular-nums}.redlog .h b{display:block;word-break:break-all}.redlog .h small{color:var(--muted)}.redlog .s{font-size:11.5px;font-weight:800;color:#2f9e44}.redlog .ko .s,.redlog .ko .h small{color:var(--danger)}
 @media (max-width:640px){.redl{grid-template-columns:1fr}}
+.dicf{grid-template-rows:none!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);align-items:stretch}.dicf .mcol.r{min-height:0}
+.segm button svg{width:15px;height:15px;margin-right:6px;vertical-align:-2px}
+.dcmicw{display:flex;gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--line-2)}.dcmicw b{display:block;font-size:16px}.dcmicw small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}.dcest{color:var(--orange)!important;font-weight:700;margin-top:2px}
+.dcmic{width:64px;height:64px;flex:none;border-radius:50%;border:0;background:var(--orange);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -8px var(--orange)}.dcmic svg{width:28px;height:28px}
+.dcmic.on{animation:dcpulse 1.2s ease-in-out infinite}@keyframes dcpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--orange) 55%,transparent)}50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--orange) 0%,transparent)}}
+.dclist{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.dcl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;overflow:hidden;gap:10px;align-items:center;padding:8px;border-radius:14px;border:1.5px solid var(--line)}
+.dcl.duda,.dcl.nada{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 7%,transparent)}
+.dcl .qty button{width:30px;height:30px}.dcl .qty .num{min-width:22px}.dcl{padding:8px 6px 8px 8px!important;gap:8px!important}
+.dcprod{display:flex;gap:10px;align-items:center;min-width:0;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
+.dcprod>span:not(.dcimg){min-width:0;flex:1;overflow:hidden}.dcprod b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.25}.dcprod small{display:block}.dcprod small{color:var(--muted);font-size:12px}.dcprod em{color:var(--danger);font-style:normal;font-weight:700}
+.dcimg{width:42px;height:42px;flex:none;border-radius:10px;overflow:hidden;background:var(--ph-bg,var(--line-2));display:grid;place-items:center;color:var(--ph-icon)}.dcimg img{width:100%;height:100%;object-fit:cover}.dcimg svg{width:80%;height:80%}
+.dcprod.dud{flex-direction:column;align-items:flex-start;gap:2px}.dcq{font-weight:700;font-size:14px}.dcask{font-size:12.5px;font-weight:800;color:var(--orange)}
+.dcimp{font-size:14px;white-space:nowrap}.dcpend{font-size:13px;font-weight:700;color:var(--orange)}
+.dcempty{flex:1;display:flex;flex-direction:column;justify-content:center;border:1.5px dashed var(--line);border-radius:16px}
+.dch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.dch h3{margin:0}.dch .dcq{color:var(--orange)}
+.dcbus{position:relative}.dcbus>span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex}.dcbus>span svg{width:18px;height:18px}.dcbus .inp{padding-left:40px}
+.dcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px;max-height:52vh;overflow:auto;padding:2px}
+.dcp{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;color:inherit;font:inherit}
+.dcp.on,.dcp:hover{border-color:var(--orange)}.dcp .dcimg{width:100%;height:auto;aspect-ratio:4/3}.dcp b{font-size:13.5px;line-height:1.25}.dcp small{color:var(--muted);font-size:12px}.dcp em{color:var(--danger);font-style:normal}
+@media (max-width:760px){.dicf{grid-template-columns:1fr}}
 .gf-logo{display:block;align-self:flex-start;height:46px;width:auto;max-width:100%;margin:2px 0 6px}.gf-d{display:none}
 [data-theme="dark"] .gf-l{display:none}[data-theme="dark"] .gf-d{display:block}
 .devcard{border:1px solid var(--line);border-radius:var(--r-sm);padding:16px}
@@ -1369,10 +1390,11 @@ const VOZ={on:false,rec:null,dest:'q'};
 const vozPlugin=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
 function vozPoner(t){ t=String(t||'').trim().replace(/[.,;:!?¿¡]+/g,''); if(!t) return;
   if(VOZ.dest==='name'){ if(!F) return; t=t.charAt(0).toUpperCase()+t.slice(1); F.name=t; const i=$('#f-name'); if(i) i.value=t; silHint(); return; }
+  if(VOZ.dest==='dict'){ if(!M) return; M.dict=(M.dictBase?M.dictBase+', ':'')+t; const i=$('#dc-txt'); if(i) i.value=M.dict; return; }
   U.q=t; render(); }
 function vozMic(){ const b=$('#f-mic'); if(b){ b.classList.toggle('on',VOZ.on&&VOZ.dest==='name'); } const i=$('#f-name'); if(i) i.placeholder=VOZ.on&&VOZ.dest==='name'?'Te escucho…':'Ej. Betta Halfmoon Koi'; }
 function vozNombre(){ if(VOZ.on) return vozParar(); VOZ.dest='name'; vozBuscar(true); }
-function vozFin(){ clearTimeout(VOZ.t); clearTimeout(VOZ.st); const d=VOZ.dest; VOZ.on=false; VOZ.rec=null; VOZ.dest='q'; if(d==='name') vozMic(); else render(); }
+function vozFin(){ clearTimeout(VOZ.t); clearTimeout(VOZ.st); const d=VOZ.dest; VOZ.on=false; VOZ.rec=null; VOZ.dest='q'; if(d==='name') vozMic(); else if(d==='dict'){ dicMic(); if(M&&M.mode==='dictar'&&(M.dict||'').trim()&&VOZ.got) dicInterpretar(); } else render(); }
 /* Segundo toque: se corta siempre, aunque el reconocimiento no conteste */
 function vozParar(){
   try{ VOZ.rec&&VOZ.rec.stop(); }catch(e){}
@@ -1384,7 +1406,7 @@ function vozVigilar(ms){ clearTimeout(VOZ.t); VOZ.t=setTimeout(()=>{ if(!VOZ.on)
 async function vozBuscar(nombre){
   if(VOZ.on) return vozParar();
   if(!nombre) VOZ.dest='q';
-  const empezar=()=>{ VOZ.on=true; VOZ.got=false; if(VOZ.dest==='name'){ vozMic(); } else { U.q=''; render(); } vozVigilar(8000); };
+  const empezar=()=>{ VOZ.on=true; VOZ.got=false; if(VOZ.dest==='name'){ vozMic(); } else if(VOZ.dest==='dict'){ dicMic(); } else { U.q=''; render(); } vozVigilar(8000); };
   if(enApp()){
     const SR=vozPlugin();
     if(!SR) return toast('Falta el complemento de voz en la app: sube package.json y scripts/permisos-android.js (de la 0.3.4) y deja que GitHub compile');
@@ -4884,7 +4906,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.42';
+const APP_VERSION='0.9.43';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
@@ -4972,6 +4994,116 @@ function cfgUpd(){
   </div></div>`;
 }
 
+/* ================= DICTAR PEDIDO (Forzar venta › Dictar) =================
+   «3 escalares albinos, 2 cardenales y un pleco» → líneas con cantidad y producto del inventario.
+   Si una línea encaja con varios productos (o con ninguno) se marca «¿Cuál es?» y se abre una ventana con las opciones para que el cliente elija. */
+const DIC_NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veinticinco:25,treinta:30,cuarenta:40,cincuenta:50,cien:100,docena:12};
+const DIC_STOP=new Set(['de','del','la','el','los','las','con','para','por','y','e','mas','tambien','otro','otra','otros','otras','unos','unas','me','pon','ponme','dame','quiero','le','les','a','al','en','que']);
+const dicStem=w=>{ w=normTx(w).replace(/[^a-z0-9ñ]/g,''); if(w.length>5&&/[^aeiou]es$/.test(w)) return w.slice(0,-2); if(w.length>3&&/[aeiou]s$/.test(w)) return w.slice(0,-1); return w; };
+const dicToks=t=>normTx(t).replace(/[^a-z0-9ñ\s]/g,' ').split(/\s+/).filter(w=>w&&!DIC_STOP.has(w)).map(dicStem).filter(w=>w.length>1);
+const dicIgual=(a,b)=>a===b||(a.length>=4&&b.length>=4&&(a.startsWith(b)||b.startsWith(a)));
+/* Trocea el dictado en {qty, texto} */
+function dicTrocear(txt){
+  const w=normTx(txt).replace(/(\d)([a-z])/g,'$1 $2').replace(/[,;.]+/g,' , ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+  const L=[]; let cur=null;
+  const cierra=()=>{ if(cur&&cur.t.length) L.push({qty:cur.q,txt:cur.t.join(' ')}); cur=null; };
+  for(let i=0;i<w.length;i++){
+    const x=w[i];
+    if(x===','){ cierra(); continue; }
+    const esNum=/^\d+$/.test(x)||DIC_NUM[x]!=null;
+    if(esNum){
+      let q=/^\d+$/.test(x)?+x:DIC_NUM[x];
+      if(x==='media'&&w[i+1]==='docena'){ q=6; i++; }
+      else if((x==='una'||x==='un')&&w[i+1]==='docena'){ q=12; i++; }
+      else if(x==='un'&&w[i+1]==='par'){ q=2; i++; }
+      if(cur&&!cur.t.length){ cur.q=q; continue; }
+      cierra(); cur={q,t:[]}; if(w[i+1]==='de') i++; continue; }
+    if(x==='media'&&w[i+1]==='docena'){ cierra(); cur={q:6,t:[]}; i++; if(w[i+1]==='de') i++; continue; }
+    if(x==='y'&&(w[i+1]&&(/^\d+$/.test(w[i+1])||DIC_NUM[w[i+1]]!=null))){ continue; }
+    if(!cur) cur={q:1,t:[]};
+    cur.t.push(x);
+  }
+  cierra();
+  return L.map(l=>({qty:Math.max(1,Math.min(999,l.qty)),txt:l.txt.replace(/^(y|e)\s+/,'').trim()})).filter(l=>l.txt);
+}
+/* Busca en el inventario: puntúa por palabras que coinciden */
+function dicBuscar(txt){
+  const q=dicToks(txt); if(!q.length) return [];
+  const out=[];
+  for(const p of S.products){
+    const pt=dicToks((p.name||'')+' '+(p.tech||'')), sec=dicToks(catPath(p.catId).map(c=>c.name).join(' '));
+    let m=0; for(const t of q) if(pt.some(x=>dicIgual(t,x))||sec.some(x=>x===t)) m++;
+    if(!m) continue;
+    const exact=q.length===pt.length&&m===q.length;
+    out.push({p, s:m/q.length+(m/Math.max(1,pt.length))*0.25+(exact?0.5:0)+((+p.stock||0)>0?0.05:0)});
+  }
+  return out.sort((a,b)=>b.s-a.s);
+}
+function dicResolver(l){
+  const c=dicBuscar(l.txt); l.cands=c.slice(0,12).map(x=>x.p.id);
+  if(!c.length){ l.pid=null; l.est='nada'; return l; }
+  const top=c[0], seg=c[1], q=dicToks(l.txt).length;
+  const completo=top.s>=1; // todas las palabras dichas están en el nombre
+  if(completo&&(!seg||top.s-seg.s>=0.2)){ l.pid=top.p.id; l.est='ok'; }
+  else { l.pid=null; l.est='duda'; }
+  return l;
+}
+function dicInterpretar(){
+  if(!M) return; const t=(M.dict||'').trim();
+  M.lin=dicTrocear(t).map(dicResolver);
+  drawManual();
+  const d=M.lin.findIndex(l=>l.est!=='ok'); if(d>=0) setTimeout(()=>dicElegir(d),250);
+}
+/* Ventana para que el cliente elija */
+let DE=null;
+function dicElegir(i){ if(!M||!M.lin||!M.lin[i]) return; DE={i,q:''}; dicElegirPintar(); $('#modal').classList.add('on'); $('#ov').classList.add('on'); }
+function dicElegirPintar(){
+  const l=M.lin[DE.i]; if(!l) return closeModal();
+  let ps=DE.q.trim()?dicBuscar(DE.q).slice(0,24).map(x=>x.p):(l.cands||[]).map(id=>S.products.find(p=>p.id===id)).filter(Boolean);
+  const pend=M.lin.filter((x,k)=>k!==DE.i&&x.est!=='ok').length;
+  $('#modal').innerHTML=`<div class="dch"><h3>¿Cuál es?</h3><span class="dcq">${l.qty} × «${esc(l.txt)}»</span></div>
+    <p class="note" style="margin:2px 0 10px">${l.est==='nada'&&!DE.q?'No he encontrado nada parecido. Busca el producto o quita la línea.':'Toca el producto correcto.'}${pend?` Quedan ${pend} línea${pend===1?'':'s'} por confirmar.`:''}</p>
+    <div class="dcbus"><span>${I.search}</span><input class="inp" id="dc-q" value="${esc(DE.q)}" placeholder="Buscar otro producto…" oninput="DE.q=this.value;clearTimeout(DE.t);DE.t=setTimeout(()=>{dicElegirPintar();const i=$('#dc-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)"></div>
+    <div class="dcgrid">${ps.length?ps.map(p=>{ const st=+p.stock||0; return `<button class="dcp ${l.pid===p.id?'on':''}" onclick="dicPoner('${p.id}')"><span class="dcimg">${thumb(p)}</span><b>${esc(p.name)}</b><small>${eur(+p.price||0)} · ${st>0?st+' en stock':'<em>sin stock</em>'}</small></button>`; }).join(''):`<div class="empty" style="grid-column:1/-1"><b>Sin resultados</b><span>Prueba con otra palabra.</span></div>`}</div>
+    <div class="acts"><button class="btn btn-t" style="margin-right:auto" onclick="dicQuitar(${DE.i})">${I.trash}Quitar línea</button><button class="btn btn-g" onclick="DE=null;closeModal()">Decidir luego</button></div>`;
+}
+function dicPoner(pid){ const l=M&&DE&&M.lin[DE.i]; if(!l) return; l.pid=pid; l.est='ok'; const sig=M.lin.findIndex(x=>x.est!=='ok'); DE=null;
+  if(sig>=0){ DE={i:sig,q:''}; dicElegirPintar(); } else closeModal(); drawManual(); }
+function dicQuitar(i){ if(!M||!M.lin) return; M.lin.splice(i,1); const sig=M.lin.findIndex(x=>x.est!=='ok'); DE=null;
+  if(sig>=0&&$('#modal').classList.contains('on')){ DE={i:sig,q:''}; dicElegirPintar(); } else closeModal(); drawManual(); }
+function dicQty(i,d){ const l=M&&M.lin&&M.lin[i]; if(!l) return; l.qty=Math.max(1,l.qty+d); drawManual(); }
+function dicMic(){ const b=$('#dc-mic'); if(b) b.classList.toggle('on',VOZ.on&&VOZ.dest==='dict'); const t=$('#dc-txt'); if(t) t.placeholder=VOZ.on&&VOZ.dest==='dict'?'Te escucho…':'Ej. 3 escalares albinos, 2 cardenales y un pleco'; const s=$('#dc-est'); if(s) s.textContent=VOZ.on&&VOZ.dest==='dict'?'Escuchando… habla y haz una pausa al terminar':''; }
+function dicDictar(){ if(VOZ.on) return vozParar(); if(!M) return; M.dictBase=(M.dict||'').trim(); VOZ.dest='dict'; vozBuscar(true); }
+function dicTotal(){ return r2((M.lin||[]).filter(l=>l.est==='ok').reduce((a,l)=>{ const p=S.products.find(x=>x.id===l.pid); return a+(p?(+p.price||0)*l.qty:0); },0)); }
+function dicVista(){
+  const L=M.lin||[], ok=L.filter(l=>l.est==='ok').length, pend=L.length-ok;
+  return `<div class="mform dicf"><div class="mcol">
+      <div class="segm full">${MODOS_FV()}</div>
+      <div class="dcmicw"><button class="dcmic ${VOZ.on&&VOZ.dest==='dict'?'on':''}" id="dc-mic" onclick="dicDictar()" aria-label="Dictar">${I.mic}</button>
+        <div><b>Dicta el pedido</b><small>Cantidad y producto: «3 escalares albinos, 2 cardenales y un pleco»</small><small class="dcest" id="dc-est"></small></div></div>
+      <div class="field"><label>Lo que he entendido (puedes corregirlo)</label>
+        <textarea class="inp ta" id="dc-txt" rows="3" oninput="M.dict=this.value" placeholder="Ej. 3 escalares albinos, 2 cardenales y un pleco">${esc(M.dict||'')}</textarea></div>
+      <button class="btn btn-g" onclick="M.dict=$('#dc-txt').value;dicInterpretar()">${I.check}Buscar los productos</button>
+    </div><div class="mcol r">
+      <div class="dclist">${L.length?L.map((l,i)=>{ const p=l.pid&&S.products.find(x=>x.id===l.pid), st=p?(+p.stock||0):0;
+        return `<div class="dcl ${l.est}"><div class="qty"><button onclick="dicQty(${i},-1)" aria-label="Restar">${I.minus}</button><span class="num">${l.qty}</span><button onclick="dicQty(${i},1)" aria-label="Sumar">${I.plus}</button></div>
+          ${p?`<button class="dcprod" onclick="dicElegir(${i})"><span class="dcimg">${thumb(p)}</span><span><b>${esc(p.name)}</b><small>${eur(+p.price||0)} / ud${st<l.qty?` · <em>${st>0?'solo hay '+st:'sin stock'}</em>`:''}</small></span></button><b class="num dcimp">${eur(r2((+p.price||0)*l.qty))}</b>`
+             :`<button class="dcprod dud" onclick="dicElegir(${i})"><span class="dcq">«${esc(l.txt)}»</span><span class="dcask">${l.est==='nada'?'No encontrado · buscar':'¿Cuál es? · elegir'}</span></button><span></span>`}
+          <button class="icon-btn" onclick="dicQuitar(${i})" aria-label="Quitar">${I.x}</button></div>`; }).join('')
+        :`<div class="empty dcempty"><b>Aquí saldrá el pedido</b><span>Pulsa el micrófono y di cantidades y productos. Lo que no tenga claro te lo preguntaré.</span></div>`}</div>
+      ${pend?`<div class="dcpend">${pend} línea${pend===1?'':'s'} sin confirmar: tócala${pend===1?'':'s'} para elegir el producto.</div>`:''}
+      <div class="mtot"><span>Total${ok?` · ${L.filter(l=>l.est==='ok').reduce((a,l)=>a+l.qty,0)} uds`:''}</span><b class="num">${eur(dicTotal())}</b></div>
+      <div class="macts"><button class="btn btn-g" ${ok&&!pend?'':'disabled'} onclick="dicAdd(true)">${I.check}Cobrar ya</button><button class="btn btn-p" ${ok&&!pend?'':'disabled'} onclick="dicAdd(false)">${I.bag}Añadir a la cesta</button></div>
+    </div></div>`;
+}
+async function dicAdd(now){
+  const L=(M.lin||[]).filter(l=>l.est==='ok'); if(!L.length) return;
+  for(const l of L){ const p=S.products.find(x=>x.id===l.pid); if(!p) continue; const x=U.cart.find(y=>y.id===p.id&&!y.custom);
+    if(x) x.qty+=l.qty; else U.cart.push({id:p.id,qty:l.qty}); const y=U.cart.find(z=>z.id===p.id&&!z.custom); if(y&&y.qty>(+p.stock||0)) y.force=true; }
+  const n=L.reduce((a,l)=>a+l.qty,0); M=null; closeDrawer(); render();
+  if(now){ await new Promise(r=>setTimeout(r,60)); confirmSale(); } else toast(`${n} artículo${n===1?'':'s'} añadido${n===1?'':'s'} a la cesta`);
+}
+
 /* ================= FORZAR VENTA (venta manual) ================= */
 const BETTA_TYPES=['Crowntail','Longtail','Shorttail','Doble cola','Dumbo','Veiltail'];
 let M=null;
@@ -4981,13 +5113,17 @@ function openManual(){
   M={ mode:'libre', text:'', secId:'', extra:'', sex:'macho', type:'Crowntail', sel:false, qty:1, price:'' };
   $('#drawer').classList.add('mwide'); drawManual(); $('#drawer').classList.add('on'); $('#ov').classList.add('on');
 }
+const MODOS_FV=()=>[['libre','Texto libre'],['betta','Betta'],['dictar','Dictar pedido']].map(([k,t])=>`<button class="${M.mode===k?'on':''}" onclick="if(VOZ.on)vozParar();M.mode='${k}';drawManual()">${k==='dictar'?I.mic:''}${t}</button>`).join('');
 function drawManual(){
   if(!M) return;
+  if(M.mode==='dictar'){
+    $('#drawer').innerHTML=`<div class="dh mdh"><b>Forzar venta</b><button class="icon-btn" onclick="if(VOZ.on)vozParar();M=null;closeDrawer()">${I.x}</button></div><div class="db mdb">${dicVista()}</div>`;
+    return; }
   const price=num(M.price), total=r2(price*M.qty), nm=mName();
   $('#drawer').innerHTML=`
   <div class="dh mdh"><b>Forzar venta</b><button class="icon-btn" onclick="M=null;closeDrawer()">${I.x}</button></div>
   <div class="db mdb"><div class="mform"><div class="mcol">
-    <div class="segm full">${[['libre','Texto libre'],['betta','Betta']].map(([k,t])=>`<button class="${M.mode===k?'on':''}" onclick="M.mode='${k}';drawManual()">${t}</button>`).join('')}</div>
+    <div class="segm full">${MODOS_FV()}</div>
     ${M.mode==='libre'?`
       <div class="field"><label>Sección (opcional)</label>
         <div class="tgrid">${secList().map(c=>`<button class="tchip ${M.secId===c.id?'on':''}" onclick="M.secId=M.secId==='${c.id}'?'':'${c.id}';drawManual()">${esc(c.name)}</button>`).join('')}</div></div>
