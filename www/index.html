@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.51">
+<meta name="app-version" content="0.9.52">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -3915,6 +3915,7 @@ function drawDev(){
     copia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13l3 3 3-3"/></svg>',
     resumen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>',
     pago:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
+    tienda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.5c-1.4-2.3-3.9-3.4-6.6-3.1-1.8.2-3.2 1-4.4 2.1v3c1.2 1.1 2.6 1.9 4.4 2.1 2.7.3 5.2-.8 6.6-3.1z"/><path d="M11 10.5C9 6.5 5.5 4.8 2.2 5.4c1.3 2.1 1.6 4.3 1 6.6.6 2.3.3 4.5-1 6.6 3.3.6 6.8-1.1 8.8-5.1"/><path d="M13.2 8.8c.4-2.6 2.3-4.2 5-4.3-.7 1.2-.9 2.4-.6 3.8"/><path d="M14 15.4c-.6 2.2-2.1 3.6-4.2 4.1"/><circle cx="19" cy="11" r="1" fill="currentColor" stroke="none"/></svg>',
     datos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'
   };
   const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
@@ -5111,12 +5112,17 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.51';
+const APP_VERSION='0.9.52';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
 UPS.state='idle'; UPS.pct=null; UPS.version=APP_VERSION;
-function updSave(){ lsSet(UPD_KEY,{auto:UPS.auto,last:UPS.last,latest:UPS.latest}); }
+if(UPS.bajado&&semverCmp(UPS.bajado,APP_VERSION)<=0) UPS.bajado=null;
+function updSave(){ lsSet(UPD_KEY,{auto:UPS.auto,last:UPS.last,latest:UPS.latest,bajado:UPS.bajado||null}); }
+/* Actualización en dos pasos: primero «Descargar actualización», luego «Instalar actualización» */
+const updLista=()=>!!(UPS.latest&&UPS.bajado&&UPS.bajado===UPS.latest.version);
+const updBtnTxt=()=>updLista()?'Instalar actualización':'Descargar actualización';
+const updBtnIc=()=>updLista()?I.check:I.down;
 function semverCmp(a,b){ const pa=String(a).replace(/^v/i,'').split('.').map(n=>parseInt(n,10)||0), pb=String(b).replace(/^v/i,'').split('.').map(n=>parseInt(n,10)||0); for(let i=0;i<3;i++){ if((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)>(pb[i]||0)?1:-1; } return 0; }
 function inClaude(){ try{ return window.self!==window.top; }catch(e){ return true; } }
 const updNewer=()=>!!(UPS.latest&&semverCmp(UPS.latest.version,UPS.version)>0);
@@ -5146,32 +5152,60 @@ function updClose(){ if(UM.fase==='bajando') return; UM.open=false; $('#updm').c
 function drawUpdModal(){
   if(!UM.open) return; const L=UPS.latest||{}, pc=UPS.pct;
   const notas=L.notes&&L.notes.length?`<ul class="updnotes">${L.notes.slice(0,6).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'';
+  const bInst=`<button class="btn btn-p" onclick="installUpdate()">${I.check}Instalar actualización</button>`;
   $('#updm').innerHTML = UM.fase==='pregunta' ? `
-      <div class="updmh"><span class="updic">${I.down}</span><div><h3>Nueva versión ${esc(L.version)}</h3><p>Tienes la ${esc(UPS.version)}. ¿Quieres descargarla e instalarla ahora?</p></div></div>
+      <div class="updmh"><span class="updic">${I.down}</span><div><h3>Nueva versión ${esc(L.version)}</h3><p>Tienes la ${esc(UPS.version)}. ${updLista()?'Ya está descargada. ¿Quieres instalarla ahora?':'¿Quieres descargarla ahora?'}</p></div></div>
       ${notas}
-      <div class="acts"><button class="btn btn-g" onclick="updClose()">Ahora no</button><button class="btn btn-p" onclick="installUpdate()">${I.down}Descargar e instalar</button></div>`
+      <div class="acts"><button class="btn btn-g" onclick="updClose()">Ahora no</button><button class="btn btn-p" onclick="installUpdate()">${updBtnIc()}${updBtnTxt()}</button></div>`
     : UM.fase==='bajando' ? `
-      <div class="updmh"><span class="spin"></span><div><h3>Descargando versión ${esc(L.version)}</h3><p>No cierres la app. Al terminar se abrirá el instalador.</p></div></div>
+      <div class="updmh"><span class="spin"></span><div><h3>Descargando versión ${esc(L.version)}</h3><p>No cierres la app. Al terminar podrás instalarla.</p></div></div>
       <div class="prog big"><i class="updbar" style="width:${pc==null?0:pc}%"></i></div>
       <div class="updpct">${pc==null?'Empezando…':pc+' %'}</div>`
+    : UM.fase==='listo' ? `
+      <div class="updmh"><span class="updic ok">${I.check}</span><div><h3>Descarga completada</h3><p>Ya puedes instalar la versión ${esc(L.version)}. No se pierde ningún dato.</p></div></div>
+      <div class="acts"><button class="btn btn-g" onclick="updClose()">Más tarde</button>${bInst}</div>`
+    : UM.fase==='error' ? `
+      <div class="updmh"><span class="updic ok">!</span><div><h3>No se pudo descargar</h3><p>${esc(UM.msg)}</p></div></div>
+      <div class="acts"><button class="btn btn-g" onclick="updClose()">Cerrar</button><button class="btn btn-p" onclick="installUpdate()">${I.refresh}Reintentar</button></div>`
     : `
-      <div class="updmh"><span class="updic ok">${UM.msg?'!':I.check}</span><div><h3>${UM.msg?'No se pudo instalar':'Descarga completada'}</h3><p>${UM.msg?esc(UM.msg):'Pulsa «Instalar» en la ventana de Android. No se pierde ningún dato.'}</p></div></div>
-      <div class="acts">${UM.msg?`<button class="btn btn-g" onclick="updClose()">Cerrar</button><button class="btn btn-p" onclick="installUpdate()">${I.refresh}Reintentar</button>`:`<button class="btn btn-p" onclick="updClose()">Entendido</button>`}</div>`;
+      <div class="updmh"><span class="updic ok">${UM.msg?'!':I.check}</span><div><h3>${UM.msg?'Falta un permiso':'Instalando…'}</h3><p>${UM.msg?esc(UM.msg):'Pulsa «Instalar» en la ventana de Android. Si la cerraste, vuelve a pulsar «Instalar actualización».'}</p></div></div>
+      <div class="acts"><button class="btn btn-g" onclick="updClose()">Cerrar</button>${bInst}</div>`;
 }
+function updPlugin(){ const C=window.Capacitor; return enApp()?(C.Plugins.Instalador||(C.registerPlugin&&C.registerPlugin('Instalador'))):null; }
+function updModalOn(){ if(!UM.open){ UM.open=true; $('#updm').classList.add('on'); $('#ov').classList.add('on'); } }
+/* Comprueba al arrancar que el archivo descargado sigue ahí (Android puede vaciar la caché) */
+async function updComprobarBajado(){ if(!UPS.bajado) return; const P=updPlugin(); if(!P||!P.hayDescarga) return;
+  try{ const r=await P.hayDescarga({version:UPS.bajado}); if(!r||!r.ok){ UPS.bajado=null; updSave(); updRedraw(); } }catch(_){} }
+setTimeout(updComprobarBajado,1500);
 async function installUpdate(){
   if(!UPS.latest||!UPS.latest.apk) return;
-  const C=window.Capacitor, I=enApp()?(C.Plugins.Instalador||(C.registerPlugin&&C.registerPlugin('Instalador'))):null;
-  if(!I){ const a=document.createElement('a'); a.href=UPS.latest.apk; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); return; }
-  UPS.state='downloading'; UPS.pct=0; updRedraw(); let esc=null;
-  if(!UM.open){ UM.open=true; $('#updm').classList.add('on'); $('#ov').classList.add('on'); }
-  UM.fase='bajando'; UM.msg=''; drawUpdModal();
-  try{ esc=await I.addListener('progreso',p=>{ UPS.pct=p&&p.pct>=0?p.pct:null;
+  const P=updPlugin();
+  if(!P){ const a=document.createElement('a'); a.href=UPS.latest.apk; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); return; }
+  if(!P.descargar||!P.abrir){ /* instalador antiguo: descarga y abre de una vez */
+    UPS.state='downloading'; UPS.pct=0; updRedraw(); updModalOn(); UM.fase='bajando'; UM.msg=''; drawUpdModal();
+    try{ redPasa(UPS.latest.apk,'actualizar'); const res=await P.instalar({url:UPS.latest.apk}); UM.fase='hecho'; UM.msg=(res&&res.permiso===false)?'Android necesita permiso: activa «Permitir de esta fuente» para Bettarea y vuelve a pulsar «Instalar actualización».':''; }
+    catch(e){ UM.fase='error'; UM.msg='Revisa la conexión a internet.'; }
+    finally{ UPS.state='available'; updRedraw(); drawUpdModal(); } return;
+  }
+  const ver=UPS.latest.version;
+  if(updLista()) return updAbrir(P,ver);
+  UPS.state='downloading'; UPS.pct=0; updRedraw(); let lis=null;
+  updModalOn(); UM.fase='bajando'; UM.msg=''; drawUpdModal();
+  try{ lis=await P.addListener('progreso',p=>{ UPS.pct=p&&p.pct>=0?p.pct:null;
     document.querySelectorAll('#updbar,.updbar').forEach(b=>b.style.width=(UPS.pct==null?50:UPS.pct)+'%');
     const txt=UPS.pct==null?Math.round((p.bytes||0)/104857.6)/10+' MB':UPS.pct+' %';
     document.querySelectorAll('#updpct,.updpct').forEach(t=>t.textContent=txt); }); }catch(_){}
-  try{ redPasa(UPS.latest.apk,'actualizar'); const res=await I.instalar({url:UPS.latest.apk}); UM.fase='hecho'; UM.msg=(res&&res.permiso===false)?'Android necesita permiso: activa «Permitir de esta fuente» para Bettarea y pulsa Reintentar.':''; }
-  catch(e){ UM.fase='hecho'; UM.msg='No se pudo descargar la actualización. Revisa la conexión a internet.'; }
-  finally{ UPS.state='available'; try{ esc&&esc.remove(); }catch(_){} updRedraw(); drawUpdModal(); }
+  try{ redPasa(UPS.latest.apk,'actualizar'); await P.descargar({url:UPS.latest.apk,version:ver}); UPS.bajado=ver; updSave(); UM.fase='listo'; UM.msg=''; }
+  catch(e){ UM.fase='error'; UM.msg='Revisa la conexión a internet y vuelve a intentarlo.'; }
+  finally{ UPS.state='available'; try{ lis&&lis.remove(); }catch(_){} updModalOn(); updRedraw(); drawUpdModal(); }
+}
+async function updAbrir(P,ver){
+  updModalOn();
+  try{ const r=await P.abrir({version:ver});
+    if(r&&r.falta){ UPS.bajado=null; updSave(); return installUpdate(); }
+    UM.fase='hecho'; UM.msg=(r&&r.permiso===false)?'Android necesita permiso: activa «Permitir de esta fuente» para Bettarea, vuelve a la app y pulsa «Instalar actualización».':''; }
+  catch(e){ UPS.bajado=null; updSave(); return installUpdate(); }
+  updRedraw(); drawUpdModal();
 }
 function agoTxt(ts){ if(!ts) return 'nunca'; const m=Math.round((Date.now()-ts)/60000); if(m<1) return 'hace un momento'; if(m<60) return `hace ${m} min`; const h=Math.round(m/60); if(h<24) return `hace ${h} h`; return new Date(ts).toLocaleDateString('es-ES',{day:'2-digit',month:'short'}); }
 function cfgUpd(){
@@ -5181,8 +5215,8 @@ function cfgUpd(){
   : st==='downloading' ? `<div class="updst new"><span class="spin"></span><div style="flex:1"><b>Descargando versión ${esc(L.version)}…</b><small id="updpct">${UPS.pct==null?'':UPS.pct+' %'}</small><div class="prog"><i id="updbar" style="width:${UPS.pct||0}%"></i></div></div></div>`
   : nw ? `<div class="updst new"><span class="updic">${I.down}</span><div><b>Nueva versión ${esc(L.version)}</b><small>${L.date?esc(fdate(L.date)):''}</small></div></div>
       ${L.notes&&L.notes.length?`<div class="devcard"><h4>Novedades</h4><ul class="updnotes">${L.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
-      <button class="btn btn-p" style="height:52px" onclick="installUpdate()">${I.down}Descargar e instalar ${esc(L.version)}</button>
-      <p class="note" style="margin:0;font-size:12.5px">Se descarga el instalador; al terminar pulsa «Instalar». No se pierde ningún dato.</p>`
+      <button class="btn btn-p" style="height:52px" onclick="installUpdate()">${updBtnIc()}${updBtnTxt()} ${esc(L.version)}</button>
+      <p class="note" style="margin:0;font-size:12.5px">${updLista()?'Ya está descargada: pulsa para abrir el instalador de Android.':'Primero se descarga; después podrás instalarla.'} No se pierde ningún dato.</p>`
   : st==='uptodate' ? `<div class="updst ok"><span class="updic">${I.check}</span><div><b>La app está al día</b><small>Tienes la última versión publicada</small></div></div>`
   : st==='empty' ? `<div class="updst"><span class="updic">${I.box}</span><div><b>Aún no hay versiones publicadas</b><small>GitHub compila la primera al subir el proyecto</small></div></div>`
   : st==='blocked' ? `<div class="infobox"><b>Desde aquí no se puede consultar GitHub.</b> La búsqueda de actualizaciones funciona en la app de Android.</div>`

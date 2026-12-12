@@ -165,6 +165,59 @@ public class InstaladorPlugin extends Plugin {
             } catch (Exception e) { call.reject("descarga: " + e.getMessage()); }
         }).start();
     }
+    // Actualización en dos pasos: 1) descargar (sin abrir nada) · 2) abrir el instalador con el archivo ya descargado
+    private File apkDe(String v) { return new File(getContext().getCacheDir(), "Bettarea-" + (v == null ? "x" : v.replaceAll("[^0-9A-Za-z.]", "")) + ".apk"); }
+    @PluginMethod
+    public void hayDescarga(PluginCall call) {
+        File f = apkDe(call.getString("version"));
+        JSObject r = new JSObject(); r.put("ok", f.exists() && f.length() > 0); call.resolve(r);
+    }
+    @PluginMethod
+    public void descargar(PluginCall call) {
+        String url = call.getString("url"), v = call.getString("version");
+        if (url == null || v == null) { call.reject("faltan datos"); return; }
+        if (!hostOk(url)) { call.reject("destino no autorizado"); return; }
+        new Thread(() -> {
+            File fin = apkDe(v), tmp = new File(fin.getPath() + ".part");
+            try {
+                File[] viejos = getContext().getCacheDir().listFiles();
+                if (viejos != null) for (File x : viejos) { String n = x.getName(); if (n.startsWith("Bettarea-") && (n.endsWith(".apk") || n.endsWith(".part"))) x.delete(); }
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setInstanceFollowRedirects(false);
+                for (int i = 0; i < 5; i++) { int code = c.getResponseCode(); if (code / 100 != 3) break; String sig = c.getHeaderField("Location"); if (sig == null || !hostOk(sig)) throw new Exception("redirección no autorizada"); c = (HttpURLConnection) new URL(sig).openConnection(); c.setInstanceFollowRedirects(false); }
+                if (c.getResponseCode() / 100 != 2) throw new Exception("HTTP " + c.getResponseCode());
+                long total = c.getContentLengthLong(), hecho = 0; int ultimo = -1;
+                try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
+                    byte[] b = new byte[65536]; int n;
+                    while ((n = in.read(b)) > 0) {
+                        out.write(b, 0, n); hecho += n;
+                        int pct = total > 0 ? (int) (hecho * 100 / total) : -1;
+                        if (pct != ultimo) { ultimo = pct; JSObject pr = new JSObject(); pr.put("pct", pct); pr.put("bytes", hecho); notifyListeners("progreso", pr); }
+                    }
+                }
+                if (total > 0 && hecho != total) throw new Exception("descarga incompleta");
+                if (!tmp.renameTo(fin)) throw new Exception("no se pudo guardar");
+                JSObject r = new JSObject(); r.put("ok", true); call.resolve(r);
+            } catch (Exception e) { tmp.delete(); call.reject("descarga: " + e.getMessage()); }
+        }).start();
+    }
+    @PluginMethod
+    public void abrir(PluginCall call) {
+        File apk = apkDe(call.getString("version"));
+        if (!apk.exists() || apk.length() == 0) { JSObject r = new JSObject(); r.put("falta", true); call.resolve(r); return; }
+        if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
+            Intent ajustes = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getContext().getPackageName()));
+            ajustes.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(ajustes);
+            JSObject r = new JSObject(); r.put("permiso", false); call.resolve(r); return;
+        }
+        Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
+        Intent i = new Intent(Intent.ACTION_VIEW);
+        i.setDataAndType(uri, "application/vnd.android.package-archive");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        JSObject r = new JSObject(); r.put("permiso", true); call.resolve(r);
+    }
 }
 `);
 console.log('Pantalla encendida, pantalla completa e instalador configurados');
