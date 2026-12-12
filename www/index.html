@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.52">
+<meta name="app-version" content="0.9.53">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -903,6 +903,7 @@ tbody tr:hover{background:var(--soft)}
 .updic svg{width:18px;height:18px}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--orange);animation:spin .8s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
+.betapill{display:inline-block;vertical-align:middle;font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:#6D3FD1;color:#fff;margin-left:4px}
 .updnotes{margin:8px 0 0 18px;color:var(--ink-2);font-size:13px;line-height:1.6}
 .lnk{color:var(--orange-d);text-decoration:none}
 code{font-size:12px;background:var(--surface);padding:1px 5px;border-radius:5px}
@@ -1862,8 +1863,14 @@ function cfgAcerca(){
   </div>
   <p class="note" style="margin:0;text-align:center">© ${new Date().getFullYear()} GestFeria · Hecho para Bettarea</p>`;
 }
+function betaCardDesa(){ const on=betaOn();
+  return `<div class="devcard"><h4>Actualizaciones beta</h4>
+    <p>Las versiones nuevas se publican primero como <b>beta</b> (de prueba): solo las ve esta tablet si activas esto. Los usuarios solo reciben las <b>oficiales</b>, cuando se lancen.</p>
+    <div class="toggle ${on?'on':''}" style="margin-top:12px" onclick="setBeta(${!on})"><div><b>Descargar actualizaciones beta</b><small>${on?'Esta tablet recibe las beta y las oficiales. Se queda activado aunque salgas del modo desarrollador.':'Solo versiones oficiales, como los usuarios.'}</small></div><span class="sw"></span></div>
+    <div class="devkv" style="margin-top:10px"><span>Versión instalada</span><b>v${esc(UPS.version)}</b><span>Última encontrada</span><b>${UPS.latest?'v'+esc(UPS.latest.version)+(UPS.latest.beta?' (beta)':' (oficial)'):'—'}</b></div>
+    <button class="btn btn-g" style="margin-top:12px" onclick="DEV.tab='upd';drawDev();checkUpdate(true)">${I.refresh}Buscar actualización ahora</button></div>`; }
 function cfgDesa(){
-  return vfCardDesa()+prbCardDesa()+`<div class="devcard"><h4>Registro de la app</h4><div class="devkv" style="margin-top:8px"><span>Estado</span><b>${regOk()?'Registrada':'Sin registrar'}</b><span>Clave</span><b>${REG.k3?esc(REG.k3)+'-•••-•••':'—'}</b><span>Intentos fallidos</span><b>${REG.fails||0}</b></div>
+  return betaCardDesa()+vfCardDesa()+prbCardDesa()+`<div class="devcard"><h4>Registro de la app</h4><div class="devkv" style="margin-top:8px"><span>Estado</span><b>${regOk()?'Registrada':'Sin registrar'}</b><span>Clave</span><b>${REG.k3?esc(REG.k3)+'-•••-•••':'—'}</b><span>Intentos fallidos</span><b>${REG.fails||0}</b></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-t" onclick="regAnular()">Anular el registro de esta tablet</button></div></div>
     <div class="devcard devon"><h4>${I.check} Sesión de desarrollador activa</h4><p>Mientras esté activa no se pide ninguna contraseña (Productos, Contabilidad y Seguridad) y no hay bloqueos por intentos. Se cierra al salir o al cerrar la app.</p>
       <button class="btn btn-d" style="margin-top:12px" onclick="devSalir()">Salir del modo desarrollador</button></div>
@@ -2187,7 +2194,7 @@ try{ BK.ultima=JSON.parse(localStorage.getItem('bettarea-ultimacopia')||'null');
 function bkStamp(d=new Date()){ const z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; }
 async function bkDatos(sinFotos){
   const fotos={}; if(!sinFotos){ try{ await fotosCargar(); }catch(e){} Object.assign(fotos,FOTOS); }
-  const extra={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('bettarea-')&&k!==LS_KEY&&k!=='bettarea-seg'&&k!=='bettarea-ultimacopia'&&k!=='bettarea-reg'&&k!=='bettarea-prueba'&&k!=='bettarea-red') extra[k]=localStorage.getItem(k); } }catch(e){}
+  const extra={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('bettarea-')&&k!==LS_KEY&&k!=='bettarea-seg'&&k!=='bettarea-ultimacopia'&&k!=='bettarea-reg'&&k!=='bettarea-prueba'&&k!=='bettarea-beta'&&k!=='bettarea-red') extra[k]=localStorage.getItem(k); } }catch(e){}
   return { app:'bettarea', tipo:'copia', version:APP_VERSION, fecha:new Date().toISOString(),
     datos:{ cats:S.cats, products:S.products, sales:S.sales, closures:S.closures, reminders:S.reminders||[], bajas:S.bajas||[], vfreg:S.vfreg||[], settings:S.settings }, fotos, extra };
 }
@@ -5112,12 +5119,20 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.52';
+const APP_VERSION='0.9.53';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
 UPS.state='idle'; UPS.pct=null; UPS.version=APP_VERSION;
 if(UPS.bajado&&semverCmp(UPS.bajado,APP_VERSION)<=0) UPS.bajado=null;
+/* Canal de actualizaciones: «oficial» (para todos) o «beta» (solo el desarrollador, se activa en Desarrollador).
+   En GitHub cada subida se publica como pre-release (beta); la oficial es la que se marca como versión normal (Latest). */
+const BETA_K='bettarea-beta';
+const betaOn=()=>{ try{ return localStorage.getItem(BETA_K)==='1'; }catch(e){ return false; } };
+function setBeta(on){ if(!DEVM) return toast('Solo el desarrollador puede cambiar el canal');
+  try{ on?localStorage.setItem(BETA_K,'1'):localStorage.removeItem(BETA_K); }catch(e){}
+  UPS.latest=null; UPS.bajado=null; UPS.state='idle'; updSave(); drawDev(); updBadge();
+  toast(on?'Recibirás también las versiones beta':'Solo versiones oficiales'); checkUpdate(true); }
 function updSave(){ lsSet(UPD_KEY,{auto:UPS.auto,last:UPS.last,latest:UPS.latest,bajado:UPS.bajado||null}); }
 /* Actualización en dos pasos: primero «Descargar actualización», luego «Instalar actualización» */
 const updLista=()=>!!(UPS.latest&&UPS.bajado&&UPS.bajado===UPS.latest.version);
@@ -5133,15 +5148,22 @@ async function checkUpdate(manual){
   if(UPS.state==='checking'||UPS.state==='downloading') return;
   UPS.state='checking'; updRedraw();
   try{
-    const uUrl='https://api.github.com/repos/'+UPD.repo+'/releases/latest'; redPasa(uUrl,'actualizar');
+    const beta=betaOn();
+    /* oficial: /releases/latest (GitHub nunca devuelve ahí una pre-release) · beta: la más alta de todas */
+    const uUrl='https://api.github.com/repos/'+UPD.repo+(beta?'/releases?per_page=20':'/releases/latest'); redPasa(uUrl,'actualizar');
     const r=await withTimeout(RED_FETCH(uUrl,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}),12000);
     UPS.last=Date.now();
     if(r.status===404){ UPS.state='empty'; updSave(); updRedraw(); if(manual) toast('Aún no hay versiones publicadas en GitHub'); return; }
     if(!r.ok) throw new Error('http '+r.status);
-    const d=await r.json(), apk=(d.assets||[]).find(a=>/\.apk$/i.test(a.name));
-    UPS.latest={ version:String(d.tag_name||'').replace(/^v/i,''), date:(d.published_at||'').slice(0,10), notes:String(d.body||'').split('\n').map(s=>s.replace(/^[-*•\s]+/,'').trim()).filter(Boolean).slice(0,12), apk:apk?apk.browser_download_url:'' };
+    const apkDe=x=>(x.assets||[]).find(a=>/\.apk$/i.test(a.name));
+    let d=await r.json();
+    if(beta){ const L=(Array.isArray(d)?d:[]).filter(x=>!x.draft&&apkDe(x)&&/^v?\d+\.\d+\.\d+$/.test(x.tag_name||''));
+      L.sort((a,b)=>semverCmp(b.tag_name,a.tag_name)); d=L[0];
+      if(!d){ UPS.state='empty'; updSave(); updRedraw(); if(manual) toast('Aún no hay versiones publicadas en GitHub'); return; } }
+    const apk=apkDe(d);
+    UPS.latest={ version:String(d.tag_name||'').replace(/^v/i,''), date:(d.published_at||'').slice(0,10), notes:String(d.body||'').split('\n').map(s=>s.replace(/^[-*•\s]+/,'').trim()).filter(Boolean).slice(0,12), apk:apk?apk.browser_download_url:'', beta:!!d.prerelease };
     UPS.state=updNewer()&&UPS.latest.apk?'available':'uptodate'; updSave(); updRedraw();
-    if(manual) toast(UPS.state==='available'?`Nueva versión ${UPS.latest.version} disponible`:`Ya tienes la última versión (${UPS.version})`);
+    if(manual) toast(UPS.state==='available'?`Nueva versión ${UPS.latest.beta?'beta ':''}${UPS.latest.version} disponible`:`Ya tienes la última versión${beta?' (beta incluidas)':''} (${UPS.version})`);
     else if(UPS.state==='available') updAsk();
   }catch(e){ UPS.state=inClaude()?'blocked':'error'; updRedraw(); if(manual&&UPS.state==='error') toast('No se pudo comprobar: revisa la conexión a internet'); }
 }
@@ -5154,7 +5176,7 @@ function drawUpdModal(){
   const notas=L.notes&&L.notes.length?`<ul class="updnotes">${L.notes.slice(0,6).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'';
   const bInst=`<button class="btn btn-p" onclick="installUpdate()">${I.check}Instalar actualización</button>`;
   $('#updm').innerHTML = UM.fase==='pregunta' ? `
-      <div class="updmh"><span class="updic">${I.down}</span><div><h3>Nueva versión ${esc(L.version)}</h3><p>Tienes la ${esc(UPS.version)}. ${updLista()?'Ya está descargada. ¿Quieres instalarla ahora?':'¿Quieres descargarla ahora?'}</p></div></div>
+      <div class="updmh"><span class="updic">${I.down}</span><div><h3>Nueva versión ${esc(L.version)}${L.beta?' <span class="betapill">BETA</span>':''}</h3><p>Tienes la ${esc(UPS.version)}. ${updLista()?'Ya está descargada. ¿Quieres instalarla ahora?':'¿Quieres descargarla ahora?'}</p></div></div>
       ${notas}
       <div class="acts"><button class="btn btn-g" onclick="updClose()">Ahora no</button><button class="btn btn-p" onclick="installUpdate()">${updBtnIc()}${updBtnTxt()}</button></div>`
     : UM.fase==='bajando' ? `
@@ -5213,11 +5235,11 @@ function cfgUpd(){
   const stateCard =
     st==='checking' ? `<div class="updst"><span class="spin"></span><div><b>Buscando actualizaciones…</b><small>Consultando GitHub</small></div></div>`
   : st==='downloading' ? `<div class="updst new"><span class="spin"></span><div style="flex:1"><b>Descargando versión ${esc(L.version)}…</b><small id="updpct">${UPS.pct==null?'':UPS.pct+' %'}</small><div class="prog"><i id="updbar" style="width:${UPS.pct||0}%"></i></div></div></div>`
-  : nw ? `<div class="updst new"><span class="updic">${I.down}</span><div><b>Nueva versión ${esc(L.version)}</b><small>${L.date?esc(fdate(L.date)):''}</small></div></div>
+  : nw ? `<div class="updst new"><span class="updic">${I.down}</span><div><b>Nueva versión ${esc(L.version)}${L.beta?' <span class="betapill">BETA</span>':''}</b><small>${L.date?esc(fdate(L.date)):''}${L.beta?' · versión de prueba, solo para el desarrollador':''}</small></div></div>
       ${L.notes&&L.notes.length?`<div class="devcard"><h4>Novedades</h4><ul class="updnotes">${L.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
       <button class="btn btn-p" style="height:52px" onclick="installUpdate()">${updBtnIc()}${updBtnTxt()} ${esc(L.version)}</button>
       <p class="note" style="margin:0;font-size:12.5px">${updLista()?'Ya está descargada: pulsa para abrir el instalador de Android.':'Primero se descarga; después podrás instalarla.'} No se pierde ningún dato.</p>`
-  : st==='uptodate' ? `<div class="updst ok"><span class="updic">${I.check}</span><div><b>La app está al día</b><small>Tienes la última versión publicada</small></div></div>`
+  : st==='uptodate' ? `<div class="updst ok"><span class="updic">${I.check}</span><div><b>La app está al día</b><small>${betaOn()?'Tienes la última versión (oficial o beta)':'Tienes la última versión oficial'}</small></div></div>`
   : st==='empty' ? `<div class="updst"><span class="updic">${I.box}</span><div><b>Aún no hay versiones publicadas</b><small>GitHub compila la primera al subir el proyecto</small></div></div>`
   : st==='blocked' ? `<div class="infobox"><b>Desde aquí no se puede consultar GitHub.</b> La búsqueda de actualizaciones funciona en la app de Android.</div>`
   : st==='error' ? `<div class="warnbox">No se pudo comprobar. Revisa la conexión a internet y vuelve a intentarlo.</div>` : '';
@@ -5228,7 +5250,8 @@ function cfgUpd(){
   <div class="toggle ${UPS.auto?'on':''}" onclick="UPS.auto=!UPS.auto;updSave();drawDev()"><div><b>Buscar al abrir la app</b><small>Comprueba en silencio y solo te pregunta si hay una versión nueva</small></div><span class="sw"></span></div>
   <div class="devcard"><div class="devkv">
     <span>Repositorio</span><b>${esc(UPD.repo)}</b>
-    <span>Última versión publicada</span><b>${L?'v'+esc(L.version):'—'}</b>
+    <span>Canal</span><b>${betaOn()?'<span class="betapill">BETA</span> Oficiales y beta':'Oficial'}</b>
+    <span>Última versión publicada</span><b>${L?'v'+esc(L.version)+(L.beta?' (beta)':''):'—'}</b>
     <span>Última comprobación</span><b>${agoTxt(UPS.last)}</b>
   </div></div>`;
 }

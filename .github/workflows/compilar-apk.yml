@@ -1,7 +1,16 @@
 name: Compilar APK
 
 on:
-  workflow_dispatch: {}
+  # Cada subida a main se publica como BETA (pre-release): solo la ve el desarrollador con «Descargar actualizaciones beta».
+  # Para lanzarla como OFICIAL (la reciben todos): en GitHub › Releases › editar la versión › quitar «Set as a pre-release»
+  # y marcar «Set as the latest release». O ejecutar este flujo a mano con canal = oficial.
+  workflow_dispatch:
+    inputs:
+      canal:
+        description: 'Canal de la versión'
+        type: choice
+        options: [beta, oficial]
+        default: beta
   push:
     branches: [ main, master ]
 
@@ -63,4 +72,5 @@ jobs:
           tag_name: v${{ env.VERSION }}
           name: Bettarea ${{ env.VERSION }}
           files: Bettarea-${{ env.VERSION }}.apk
-          make_latest: true
+          prerelease: ${{ github.event.inputs.canal != 'oficial' }}
+          make_latest: ${{ github.event.inputs.canal == 'oficial' && 'true' || 'false' }}
