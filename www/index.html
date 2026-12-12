@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.43">
+<meta name="app-version" content="0.9.45">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -144,6 +144,15 @@ html[data-noavisos] #rmBtn{display:none}
 .dcp{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;color:inherit;font:inherit}
 .dcp.on,.dcp:hover{border-color:var(--orange)}.dcp .dcimg{width:100%;height:auto;aspect-ratio:4/3}.dcp b{font-size:13.5px;line-height:1.25}.dcp small{color:var(--muted);font-size:12px}.dcp em{color:var(--danger);font-style:normal}
 @media (max-width:760px){.dicf{grid-template-columns:1fr}}
+.cfgbus{position:relative;margin:2px 0 16px}.cfgbus>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex;pointer-events:none}.cfgbus>span svg{width:19px;height:19px}
+.cfgbus .inp{padding-left:44px;padding-right:44px;height:48px;border-radius:14px}.cfgbus .icon-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%)}.cfgbus .icon-btn[hidden]{display:none}
+#cfgres[hidden],#cfgmain[hidden]{display:none}
+.cfgr .cfgtx{gap:2px}.cfgpath{font-size:11px!important;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--orange)!important}.cfgr mark{background:color-mix(in srgb,var(--orange) 22%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.cfgr .cfgch{width:18px;height:18px;color:var(--muted);flex:none;margin-left:auto}
+.cfgflash{animation:cfgfl 1.8s ease}@keyframes cfgfl{0%,60%{box-shadow:0 0 0 3px var(--orange);background:color-mix(in srgb,var(--orange) 12%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.dcult{font-size:13px;color:var(--ink-2);padding:8px 12px;border-radius:12px;background:var(--line-2)}.dcult span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nostk{font-size:12.5px;font-weight:800;color:var(--muted);padding:6px 12px;border-radius:999px;background:var(--line-2);white-space:nowrap}.segm[hidden]{display:none}
+.nostkrow{grid-template-columns:1fr!important}
 .gf-logo{display:block;align-self:flex-start;height:46px;width:auto;max-width:100%;margin:2px 0 6px}.gf-d{display:none}
 [data-theme="dark"] .gf-l{display:none}[data-theme="dark"] .gf-d{display:block}
 .devcard{border:1px solid var(--line);border-radius:var(--r-sm);padding:16px}
@@ -1204,6 +1213,7 @@ function normSettings(raw){
   for(const b of out.ticket.blocks) if(b.k==='hand'&&/^\s*enjoy your betta!*\s*$/i.test(b.text||'')) b.text='Enjoy the Betta!';
   for(const b of d.ticket.blocks) if(!seen.has(b.k)) out.ticket.blocks.push(b);
   const to=(r.ticket&&r.ticket.opt)||{}, ip=+to.ivaPct;
+  out.sinStock=!!r.sinStock;
   const rv=r.vf||{}; out.vf={ on:!!rv.on, nombre:String(rv.nombre||''), nif:String(rv.nif||''), serie:rv.serie||'T', serieR:rv.serieR||'R', ent:rv.ent==='real'?'real':'pruebas', desde:+rv.desde||0, inst:rv.inst||'', nifProd:rv.nifProd||'', hist:Array.isArray(rv.hist)?rv.hist:[] };
   out.ticket.opt={ iva:!!to.iva, ivaPct:ip>0&&ip<100?ip:21, pago:!!to.pago, arts:!!to.arts, fin:Math.max(0,Math.min(12,Math.round(+to.fin||0))) };
   return out;
@@ -1390,7 +1400,7 @@ const VOZ={on:false,rec:null,dest:'q'};
 const vozPlugin=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
 function vozPoner(t){ t=String(t||'').trim().replace(/[.,;:!?¿¡]+/g,''); if(!t) return;
   if(VOZ.dest==='name'){ if(!F) return; t=t.charAt(0).toUpperCase()+t.slice(1); F.name=t; const i=$('#f-name'); if(i) i.value=t; silHint(); return; }
-  if(VOZ.dest==='dict'){ if(!M) return; M.dict=(M.dictBase?M.dictBase+', ':'')+t; const i=$('#dc-txt'); if(i) i.value=M.dict; return; }
+  if(VOZ.dest==='dict'){ if(!M) return; M.dict=t; const i=$('#dc-txt'); if(i) i.value=M.dict; return; }
   U.q=t; render(); }
 function vozMic(){ const b=$('#f-mic'); if(b){ b.classList.toggle('on',VOZ.on&&VOZ.dest==='name'); } const i=$('#f-name'); if(i) i.placeholder=VOZ.on&&VOZ.dest==='name'?'Te escucho…':'Ej. Betta Halfmoon Koi'; }
 function vozNombre(){ if(VOZ.on) return vozParar(); VOZ.dest='name'; vozBuscar(true); }
@@ -1507,7 +1517,7 @@ const BT_FORMAS=['halfmoon','crowntail','doubletail','plakat','shorttail','longt
 const btTipos=p=>{ const t=btTxt(p); const d=BT_TIPOS.filter(x=>x[2].test(t)).map(x=>x[0]); if(p.btipo){ return [p.btipo,...d.filter(k=>!BT_FORMAS.includes(k))]; } return d; };
 function btPasa(p){ if(U.bsex&&U.bsex!=='all'&&btSexo(p)!==U.bsex) return false; if(U.btipo&&U.btipo!=='all'&&!btTipos(p).includes(U.btipo)) return false; return true; }
 function btFiltros(base){
-  const st=base.filter(p=>U.showOut||(+p.stock||0)>0);
+  const st=base.filter(p=>U.showOut||hayStock(p));
   const nS=k=>st.filter(p=>btSexo(p)===k).length;
   const pool=st.filter(p=>(!U.bsex||U.bsex==='all'||btSexo(p)===U.bsex)&&(!U.bsel||isSel(p)));
   const tipos=BT_TIPOS.filter(t=>pool.some(p=>btTipos(p).includes(t[0]))||U.btipo===t[0]);
@@ -1524,12 +1534,12 @@ function viewVenta(){
     .filter(p => !esB || btPasa(p))
     .filter(p => !U.bsel || isSel(p))
     .filter(p => matchQ(p, U.q))
-    .filter(p => U.showOut || (+p.stock||0)>0)
+    .filter(p => U.showOut || hayStock(p))
     .sort((a,b)=>a.name.localeCompare(b.name,'es'));
   const cats = secList().filter(c=>countIn(c.id)>0);
   const subs = (U.cat!=='all'&&U.cat!=='fav'&&!esB) ? subsOf(U.cat).filter(c=>countIn(c.id)>0) : [];
   const subs2 = (subs.length&&U.sub!=='all') ? subsOf(U.sub).filter(c=>countIn(c.id)>0) : [];
-  const favs = favList().filter(p=>U.showOut||(+p.stock||0)>0);
+  const favs = favList().filter(p=>U.showOut||hayStock(p));
   const showFavSec = favs.length && U.cat==='all' && !U.q;
   const favSec = showFavSec ? `<div class="sec-h fav"><b>${I.starF}Favoritos</b><small>ordenados por lo que más vendes</small></div><div class="grid favgrid">${favs.map(pcard).join('')}</div>` : '';
 
@@ -1538,14 +1548,14 @@ function viewVenta(){
       <div class="pos-top">
         <div><div class="h1">Venta</div></div>
         <div class="search voz"> ${I.search}<input class="inp" id="q" placeholder="${VOZ.on?'Te escucho…':'Buscar o dictar…'}" value="${esc(U.q)}" oninput="U.q=this.value;render()">${U.q?`<button class="clr" onclick="U.q='';render()" aria-label="Borrar búsqueda">${I.x}</button>`:''}<button class="mic ${VOZ.on?'on':''}" onclick="vozBuscar()" aria-label="Buscar por voz" title="Buscar por voz">${I.mic}</button></div>
-        <button class="stkt ${U.showOut?'on':''}" onclick="toggleShowOut()" title="Mostrar también los productos sin stock">Sin stock<span class="sw"></span></button>
+        ${stockOn()?`<button class="stkt ${U.showOut?'on':''}" onclick="toggleShowOut()" title="Mostrar también los productos sin stock">Sin stock<span class="sw"></span></button>`:''}
         <button class="btn btn-p force" onclick="openManual()">${I.bolt}<span>Forzar venta</span></button>
       </div>
       <div class="chips vchips">
         <button class="chip ${U.cat==='all'?'on':''}" onclick="U.cat='all';U.sub='all';U.sub2='all';render()">Todos</button>
         ${favs.length?`<button class="chip favchip ${U.cat==='fav'?'on':''}" onclick="U.cat='fav';U.sub='all';U.sub2='all';render()">${I.starF}Favoritos</button>`:''}
         ${cats.map(c=>`<button class="chip ${U.cat===c.id?'on':''}" onclick="U.cat='${c.id}';U.sub='all';U.sub2='all';U.bsex='all';U.btipo='all';render()">${esc(c.name)}</button>`).join('')}
-        ${(()=>{ const hay=S.products.some(p=>isSel(p)&&(U.showOut||(+p.stock||0)>0)); return hay||U.bsel?`<button class="chip selico ${U.bsel?'on':''}" onclick="U.bsel=!U.bsel;render()" title="Selección Bettarea" aria-label="Selección Bettarea">${SELLO}</button>`:''; })()}
+        ${(()=>{ const hay=S.products.some(p=>isSel(p)&&(U.showOut||hayStock(p))); return hay||U.bsel?`<button class="chip selico ${U.bsel?'on':''}" onclick="U.bsel=!U.bsel;render()" title="Selección Bettarea" aria-label="Selección Bettarea">${SELLO}</button>`:''; })()}
       </div>
       ${esB?btFiltros(S.products.filter(p=>inCat(p,BS.id)&&matchQ(p,U.q))):''}
       ${subs.length?`<div class="chips vchips subchips">
@@ -1569,8 +1579,16 @@ function viewVenta(){
 /* Favoritos: ordenados por unidades vendidas (últimas ventas) */
 function soldMap(){ const m={}; for(const s of S.sales) for(const i of (s.items||[])) if(i.pid) m[i.pid]=(m[i.pid]||0)+(+i.qty||0); return m; }
 function favList(){ const m=soldMap(); return S.products.filter(p=>p.fav).sort((a,b)=>((+b.stock>0)-(+a.stock>0))||(m[b.id]||0)-(m[a.id]||0)||a.name.localeCompare(b.name,'es')); }
+/* ---------- Control de stock (Configuración › Personalización › Stock). Apagado: productos sin cantidades ---------- */
+const stockOn=()=>!(S.settings&&S.settings.sinStock);
+const hayStock=p=>!stockOn()||(+p.stock||0)>0;
+function setStockOn(on){
+  const ap=()=>{ S.settings.sinStock=!on; saveSettings(); if(!on){ U.gstk='all'; U.cart.forEach(l=>delete l.force); } render(); drawDev(); toast(on?'Control de stock activado':'Trabajando sin stock: solo productos y precios'); };
+  if(on) return ap();
+  modal('Trabajar sin stock','La app dejará de llevar cantidades: en Venta salen <b>todos los productos</b> y se venden sin avisos, y en Productos desaparecen el stock y sus filtros. Las ventas no descuentan nada.<br><br>Las cantidades que tengas ahora <b>no se borran</b>: si vuelves a activar el control de stock, aparecen como estaban.',ap,'Trabajar sin stock','btn-p');
+}
 function pcard(p){
-  const st=+p.stock||0, ic=(U.cart.find(l=>l.id===p.id)||{}).qty||0;
+  const so=stockOn(), st=so?(+p.stock||0):1, ic=(U.cart.find(l=>l.id===p.id)||{}).qty||0;
   const lot=(p.lotsOn&&p.lots&&p.lots.length)?p.lots.slice().sort((a,b)=>a.qty-b.qty)[0]:null;
   return `<button class="pc ${st<=0?'dis':''} ${isSel(p)?'esp':''}" data-pid="${p.id}" onclick="addToCart('${p.id}')">
     <div class="ph">${thumb(p)}${st<=0?`<span class="agx" title="Sin stock"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="36" cy="36" r="33"/><path d="M24 24l24 24M48 24 24 48"/></svg></span>`:''}${isSel(p)?`<span class="selb" title="Selección Bettarea">${SELLO}</span>`:''}</div>
@@ -1579,7 +1597,7 @@ function pcard(p){
     <div class="bd">
       <div class="nm">${esc(p.name)}</div>
       <div class="tc">${esc(p.tech||'')}&nbsp;</div>
-      <div class="ft"><span class="pr">${eur(p.price)}</span><span class="stk ${st<=0?'out':st<=3?'low':''}">${st<=0?'Agotado':st+' uds'}</span></div>
+      <div class="ft"><span class="pr">${eur(p.price)}</span>${so?`<span class="stk ${st<=0?'out':st<=3?'low':''}">${st<=0?'Agotado':st+' uds'}</span>`:''}</div>
     </div></button>`;
 }
 async function toggleFav(id){ const p=S.products.find(x=>x.id===id); if(!p) return; const v=!p.fav; await safe(()=>Store.patch('products',id,{fav:v})); toast(v?'Añadido a favoritos':'Quitado de favoritos'); }
@@ -1703,12 +1721,12 @@ function addToCart(id){
   const p=S.products.find(x=>x.id===id); if(!p) return;
   const l=U.cart.find(x=>x.id===id); const cur=l?l.qty:0;
   const add=()=>{ const x=U.cart.find(y=>y.id===id); x ? x.qty++ : U.cart.push({id,qty:1}); render(); };
-  if (cur>=(+p.stock||0) && !(l&&l.force)) return askNoStock(p,()=>{ add(); const x=U.cart.find(y=>y.id===id); if(x) x.force=true; render(); });
+  if (stockOn() && cur>=(+p.stock||0) && !(l&&l.force)) return askNoStock(p,()=>{ add(); const x=U.cart.find(y=>y.id===id); if(x) x.force=true; render(); });
   add();
 }
 function chg(id,d){ const l=U.cart.find(x=>x.id===id); const p=S.products.find(x=>x.id===id); if(!l) return; d=+d;
   if(l.custom){ l.qty+=d; if(l.qty<=0) U.cart=U.cart.filter(x=>x!==l); render(); return; }
-  if(d>0 && l.qty+d>(+p.stock||0) && !l.force) return askNoStock(p,()=>{ l.force=true; l.qty+=d; render(); });
+  if(stockOn() && d>0 && l.qty+d>(+p.stock||0) && !l.force) return askNoStock(p,()=>{ l.force=true; l.qty+=d; render(); });
   l.qty+=d; if(l.qty<=0) U.cart=U.cart.filter(x=>x!==l); render(); }
 function rm(id){ U.cart=U.cart.filter(x=>x.id!==id); render(); }
 
@@ -1732,10 +1750,10 @@ async function registerSale(pago){
       const p=S.products.find(x=>x.id===l.id); if(!p) continue;
       if(l.price!=null){ const u=+p.price||0, tot=r2(l.qty*l.price), sv=r2(l.qty*u-tot);
         items.push(Object.assign(sv>0?{pid:p.id,name:p.name,qty:l.qty,unit:u,total:tot,saved:sv,dto:l.disc?l.disc+'%':'Precio especial'}:{pid:p.id,name:p.name,qty:l.qty,unit:l.price,total:tot,saved:0},isSel(p)?{sel:true}:{}));
-        await Store.patch('products', p.id, {stock: Math.max(0,(+p.stock||0)-l.qty)}); continue; }
+        if(stockOn()) await Store.patch('products', p.id, {stock: Math.max(0,(+p.stock||0)-l.qty)}); continue; }
       const pr=priceFor(p,l.qty);
       items.push(Object.assign({pid:p.id,name:p.name,qty:l.qty,unit:+p.price||0,total:pr.total,saved:pr.saved||0,lots:lotBreak(p,l.qty).short},isSel(p)?{sel:true}:{}));
-      await Store.patch('products', p.id, {stock: Math.max(0,(+p.stock||0)-l.qty)});
+      if(stockOn()) await Store.patch('products', p.id, {stock: Math.max(0,(+p.stock||0)-l.qty)});
     }
     const sub=r2(items.reduce((a,i)=>a+i.total,0)), dto=cartDescuento(sub), total=r2(sub-dto);
     const ts=Date.now(), sale={id:uid(),ts,no:ticketNo(ts),items,total};
@@ -2575,7 +2593,7 @@ async function teGuardarVf(){
     const rect={id:uid(), ts, items, total, pay:newPay||undefined, rect:{id:s.id, num:s.vf?s.vf.num:(s.no||ticketNo(s.ts)), fecha:s.vf?s.vf.fecha:vfFecha(s.ts)}};
     if(!rect.pay) delete rect.pay;
     rect.vf=await vfAlta(rect,{rect:rect.rect}); rect.no=rect.vf.num;
-    for(const i of items){ const p=i.pid&&S.products.find(x=>x.id===i.pid); if(p) await Store.patch('products',p.id,{stock:(+p.stock||0)-i.qty}); }
+    for(const i of items){ const p=i.pid&&S.products.find(x=>x.id===i.pid); if(p&&stockOn()) await Store.patch('products',p.id,{stock:(+p.stock||0)-i.qty}); }
     await Store.put('sales',rect);
     if(U.acc&&U.acc.sales&&!U.acc.sales.includes(rect)) U.acc.sales.unshift(rect);
     TE=null; closeModal(); render();
@@ -2618,7 +2636,7 @@ function prbCardDesa(){ const x=prbLeer(), min=Math.round(x.ms/60000);
 
 /* ================= BAJAS DE STOCK (peces muertos, regalos, roturas…) ================= */
 const BAJA_MOT=[['muerte','Muerte','#2B2622'],['enfermo','Enfermo / retirado','#8C7B6E'],['regalo','Regalo','#FF6600'],['propio','Uso propio','#F2A15F'],['rotura','Rotura / defecto','#5A4E45'],['caduca','Caducado','#D9480F'],['otro','Otro','#BFB3A8']];
-const bajasOn=()=>{ try{ return localStorage.getItem('bettarea-bajas')==='1'; }catch(e){ return false; } };
+const bajasOn=()=>{ try{ return stockOn()&&localStorage.getItem('bettarea-bajas')==='1'; }catch(e){ return false; } };
 function setBajas(on){ try{ localStorage.setItem('bettarea-bajas',on?'1':'0'); }catch(e){} if(!on&&U.gtab==='baj') U.gtab='inv'; render(); drawDev(); }
 const motN=k=>(BAJA_MOT.find(m=>m[0]===k)||BAJA_MOT[BAJA_MOT.length-1])[1];
 let BJ=null;
@@ -3099,23 +3117,23 @@ function viewInv(){
   const list=S.products
     .filter(p=>gf==='all'||inCat(p,gf))
     .filter(p=>matchQ(p,U.gq))
-    .filter(p=>{ const k=U.gstk||'all', st=+p.stock||0; return k==='all'||(k==='con'?st>0:st<=0); })
+    .filter(p=>{ const k=stockOn()?(U.gstk||'all'):'all', st=+p.stock||0; return k==='all'||(k==='con'?st>0:st<=0); })
     .sort((a,b)=>cmpKey(catOrderKey(a.catId),catOrderKey(b.catId))||a.name.localeCompare(b.name,'es'));
   return `
   <div class="toolbar gtool">
     <div class="search">${I.search}<input class="inp" id="gq" placeholder="Buscar en inventario…" value="${esc(U.gq)}" oninput="U.gq=this.value;render()">${U.gq?`<button class="clr" onclick="U.gq='';render()" aria-label="Borrar búsqueda">${I.x}</button>`:''}</div>
-    <div class="segm gstkf">${[['all','Todos'],['con','En stock'],['sin','Sin stock']].map(([k,t])=>`<button class="${(U.gstk||'all')===k?'on':''}" onclick="U.gstk='${k}';try{localStorage.setItem('bettarea-gstk','${k}')}catch(e){};render()">${t}</button>`).join('')}</div>
+    ${stockOn()?'':'<span class="nostk">Sin control de stock</span>'}<div class="segm gstkf" ${stockOn()?'':'hidden'}>${[['all','Todos'],['con','En stock'],['sin','Sin stock']].map(([k,t])=>`<button class="${(U.gstk||'all')===k?'on':''}" onclick="U.gstk='${k}';try{localStorage.setItem('bettarea-gstk','${k}')}catch(e){};render()">${t}</button>`).join('')}</div>
     <span class="gcount">${list.length} producto${list.length===1?'':'s'}</span>
     <button class="btn btn-g wsync" onclick="webSync()" title="Descargar productos y cambios de bettarea.es">${I.down}<span>Descargar de la web</span></button>
     <button class="btn btn-p" onclick="openProduct()">${I.plus}Nuevo producto</button>
   </div>
   ${gChips()}
   ${list.length?`<div class="card tbl-wrap"><table>
-    <thead><tr><th>Producto</th><th class="hide-m">Sección</th><th>Stock</th><th>Precio</th><th class="hide-m">Lotes</th>${fechaOn()?'<th class="hide-m hide-t">Entrada</th>':''}<th></th></tr></thead>
+    <thead><tr><th>Producto</th><th class="hide-m">Sección</th>${stockOn()?'<th>Stock</th>':''}<th>Precio</th><th class="hide-m">Lotes</th>${fechaOn()?'<th class="hide-m hide-t">Entrada</th>':''}<th></th></tr></thead>
     <tbody>${list.map(p=>{const st=+p.stock||0;return `<tr>
       <td><div class="pcell"><div class="pthumb">${thumb(p)}</div><div><div style="font-weight:700">${esc(p.name)}</div><div class="tc">${esc(p.tech||'')}</div></div></div></td>
       <td class="hide-m"><span class="tag">${esc(catName(p.catId))}</span></td>
-      <td><div class="gstk"><button class="gsb" onclick="stockAdj('${p.id}',-1)" ${st<=0?'disabled':''} aria-label="Quitar uno">${I.minus}</button><span class="stk ${st<=0?'out':st<=3?'low':''} num">${st} uds</span><button class="gsb" onclick="stockAdj('${p.id}',1)" aria-label="Añadir uno">${I.plus}</button></div></td>
+      ${stockOn()?`<td><div class="gstk"><button class="gsb" onclick="stockAdj('${p.id}',-1)" ${st<=0?'disabled':''} aria-label="Quitar uno">${I.minus}</button><span class="stk ${st<=0?'out':st<=3?'low':''} num">${st} uds</span><button class="gsb" onclick="stockAdj('${p.id}',1)" aria-label="Añadir uno">${I.plus}</button></div></td>`:''}
       <td class="num gprice" ondblclick="editPrice('${p.id}')" title="Doble toque para cambiar el precio">${U.editPrice===p.id?`<input class="inp gpin" id="gpin" inputmode="decimal" value="${esc(String(p.price??'').replace('.',','))}" onkeydown="if(event.key==='Enter'){this.blur()}else if(event.key==='Escape'){U.editPrice=null;render()}" onblur="savePrice('${p.id}',this.value)">`:eur(p.price)}</td>
       <td class="hide-m">${p.lotsOn&&p.lots&&p.lots.length?p.lots.map(l=>`<span class="tag o" style="margin:1px">${l.qty} × ${eur(l.price)}</span>`).join(''):'<span style="color:var(--muted)">—</span>'}</td>
       ${fechaOn()?`<td class="hide-m hide-t" style="color:var(--muted)">${fdate(p.date)}</td>`:''}
@@ -3207,8 +3225,8 @@ function askDelProduct(id){ const p=S.products.find(x=>x.id===id);
   modal('Eliminar producto',`¿Eliminar «${esc(p.name)}» del inventario? Esta acción no se puede deshacer.`,async()=>{ await safe(()=>Store.del('products',id)); toast('Producto eliminado'); }); }
 function askDelSale(id){ const s=findSale(id); if(!s) return;
   if(vfOn()||s.vf) return modal('Factura registrada','Con Verifactu las facturas no se pueden borrar. Abre la venta y emite una <b>factura rectificativa</b> por lo que se devuelva.');
-  modal('Anular venta',`Se eliminará la venta de ${eur(s.total)} y se devolverán las unidades al stock.`,async()=>{
-    await safe(async()=>{ for(const it of (s.items||[])){ const p=S.products.find(x=>x.id===it.pid); if(p) await Store.patch('products',p.id,{stock:(+p.stock||0)+it.qty}); } await Store.del('sales',id); });
+  modal('Anular venta',`Se eliminará la venta de ${eur(s.total)}${stockOn()?' y se devolverán las unidades al stock':''}.`,async()=>{
+    await safe(async()=>{ for(const it of (s.items||[])){ const p=S.products.find(x=>x.id===it.pid); if(p&&stockOn()) await Store.patch('products',p.id,{stock:(+p.stock||0)+it.qty}); } await Store.del('sales',id); });
     if(U.acc.sales) U.acc.sales=U.acc.sales.filter(x=>x.id!==id); render();
     toast('Venta anulada');
   }); }
@@ -3273,8 +3291,8 @@ function drawDrawer(){
     <div class="pcol">
     <div class="field"><label>Nombre</label><div class="fvoz"><input class="inp" id="f-name" value="${esc(F.name)}" oninput="F.name=this.value;silHint()" placeholder="${VOZ.on&&VOZ.dest==='name'?'Te escucho…':(esInerte({catId:F.catId})?'Ej. Filtro interno 300 l/h':'Ej. Betta Halfmoon Koi')}"><button type="button" class="mic ${VOZ.on&&VOZ.dest==='name'?'on':''}" id="f-mic" onclick="vozNombre()" aria-label="Dictar el nombre" title="Dictar el nombre">${I.mic}</button></div></div>
     ${esInerte({catId:F.catId})?'':`<div class="field"><label>Nombre técnico</label><div class="techrow"><input class="inp" id="f-tech" style="font-style:italic" value="${esc(F.tech)}" oninput="F.tech=this.value" placeholder="Ej. Betta splendens"><button type="button" class="btn btn-g techbtn" id="techbtn" onclick="buscarTecnico()" title="Buscar el nombre técnico en internet">${I.search}<span>Buscar</span></button></div></div>`}
-    <div class="row2">
-      <div class="field"><label>${edit?'Stock actual':'Stock que ha entrado'}</label><input class="inp" id="f-stock" inputmode="numeric" value="${esc(F.stock)}" oninput="F.stock=this.value" placeholder="0"></div>
+    <div class="row2 ${stockOn()?'':'nostkrow'}">
+      ${stockOn()?`<div class="field"><label>${edit?'Stock actual':'Stock que ha entrado'}</label><input class="inp" id="f-stock" inputmode="numeric" value="${esc(F.stock)}" oninput="F.stock=this.value" placeholder="0"></div>`:''}
       <div class="field"><label>Precio unidad (€)</label><input class="inp" id="f-price" inputmode="decimal" value="${esc(F.price)}" oninput="F.price=this.value" placeholder="0,00"></div>
     </div>
     ${fechaOn()?`<div class="field"><label>Fecha de entrada</label><input class="inp" type="date" value="${esc(F.date)}" onchange="F.date=this.value"></div>`:''}
@@ -3462,7 +3480,7 @@ async function saveProduct(){
   if(!F) return;
   const errs=[];
   if(!F.name.trim()) errs.push('f-name');
-  if(F.stock===''||num(F.stock)<0) errs.push('f-stock');
+  if(stockOn()&&(F.stock===''||num(F.stock)<0)) errs.push('f-stock');
   if(F.price===''||num(F.price)<0) errs.push('f-price');
   document.querySelectorAll('#pform .inp').forEach(i=>i.classList.remove('err'));
   if(errs.length){ errs.forEach(id=>{const el=document.getElementById(id); el&&el.classList.add('err');}); toast('Revisa los campos marcados'); return; }
@@ -3470,7 +3488,7 @@ async function saveProduct(){
   if(VOZ.on&&VOZ.dest==='name') vozParar();
   if(!F.dupOk){ const k=nomClave(F.name), d=S.products.find(p=>p.id!==F.id&&nomClave(p.name)===k); if(d) return dupAviso(d); }
   const lots=F.lots.map(l=>({qty:Math.round(num(l.qty)),price:r2(num(l.price))})).filter(l=>l.qty>1&&l.price>0).sort((a,b)=>a.qty-b.qty);
-  const doc={ id:F.id||uid(), catId:F.catId, name:F.name.trim(), tech:F.tech.trim(), stock:Math.round(num(F.stock)), price:r2(num(F.price)),
+  const doc={ id:F.id||uid(), catId:F.catId, name:F.name.trim(), tech:F.tech.trim(), stock:stockOn()?Math.round(num(F.stock)):(Math.round(num(F.stock))||0), price:r2(num(F.price)),
     btipo:esBetta({catId:F.catId})?(F.btipo||''):'', sel:esInerte({catId:F.catId})?false:!!F.sel,
     lotsOn:!!(F.lotsOn&&lots.length), lots, fav:!!F.fav, date:F.date||today(), photo:F.photoOn?(F.photo||''):'', color:F.color&&F.color!=='naranja'?F.color:'', updated:Date.now() };
   const isNew=!F.id;
@@ -3533,7 +3551,7 @@ async function withRetry(fn){
 }
 function openDev(){
   if (F) closeDrawer();
-  PR.open=false; PR.fromCfg=false; DEV.open=true; DEV.tab=null; POP=null; $('#drawer').classList.remove('pop'); $('#drawer').classList.add('wide'); drawDev(); $('#drawer').classList.add('on'); $('#ov').classList.add('on');
+  PR.open=false; PR.fromCfg=false; DEV.open=true; DEV.tab=null; DEV.q=""; POP=null; $('#drawer').classList.remove('pop'); $('#drawer').classList.add('wide'); drawDev(); $('#drawer').classList.add('on'); $('#ov').classList.add('on');
 }
 const _closeDrawer = closeDrawer;
 closeDrawer = function(){ if (DEV.busy) return; M=null; RM.open=false; $('#drawer').classList.remove('xwide','mwide','pwide'); DEV.open=false; PR.open=false; PR.fromCfg=false; TK.edit=false; _closeDrawer(); setTimeout(()=>{ if(!$('#drawer').classList.contains('on')) $('#drawer').classList.remove('wide'); },300); };
@@ -3723,6 +3741,94 @@ async function resetDemoStock(){
   for(const p of list){ await withRetry(()=>Store.patch('products',p.id,{stock:ini[p.id]})); step(); }
 }
 function demoResetAsk(){ if(DEV.busy) return; modal('Restablecer stock','Los datos inventados volverán a tener el stock del principio. Se pierden los cambios de stock que hayas hecho en ellos.', ()=>runDev('Restableciendo stock…', resetDemoStock, 'Stock inicial restablecido'),'Restablecer','btn-p'); }
+function cfgCuerpo(tab){
+  return tab==='perso' ? `
+      <div class="sec-t">Tema de la app</div>
+      <div class="themes">${themeCard('light','Claro')}${themeCard('dark','Oscuro')}</div>
+      <div class="toggle ${curTheme()==='dark'?'on':''}" onclick="setTheme(curTheme()==='dark'?'light':'dark')"><div><b>Tema oscuro</b><small>Más cómodo con poca luz y en la zona de acuarios</small></div><span class="sw"></span></div>
+      <div class="sec-t">Forma de usar la app</div>
+      <div class="themes">${navCard('tabs','Pestañas arriba','Venta, Productos y Contabilidad siempre a mano arriba')}${navCard('inicio','Pantalla de inicio','Tres botones grandes y flecha para volver')}</div>
+      <div class="sec-t">Colores</div>
+      <div class="toggle ${coloresOn()?'on':''}" onclick="setColores(!coloresOn())"><div><b>Colores en los productos</b><small>Al dar de alta un producto podrás elegir entre 10 colores para su dibujo (cuando no tiene foto)</small></div><span class="sw"></span></div>
+      ${coloresOn()?`<div class="pcolor" style="margin:-4px 0 6px"><div class="sws" style="pointer-events:none">${COLORES.map(([k,n])=>`<button type="button" class="sc-${k}" title="${n}"></button>`).join('')}</div></div>`:''}
+      <div class="sec-t">Stock</div>
+      <div class="toggle ${stockOn()?'on':''}" onclick="setStockOn(${!stockOn()})"><div><b>Controlar el stock</b><small>${stockOn()?'La app lleva las unidades de cada producto, avisa de lo agotado y descuenta al vender':'Apagado: solo productos y precios, sin cantidades ni avisos. Las cantidades guardadas no se borran'}</small></div><span class="sw"></span></div>
+      <div class="sec-t">Ficha de producto</div>
+      <div class="toggle ${fechaOn()?'on':''}" onclick="setFecha(!fechaOn())"><div><b>Fecha de entrada</b><small>Pedir la fecha de entrada al dar de alta o editar un producto</small></div><span class="sw"></span></div>
+      <div class="sec-t">Venta</div>
+      <div class="toggle ${lpOn()?'on':''}" onclick="setLp(!lpOn())"><div><b>Editar con pulsación larga</b><small>En Venta, mantén pulsado un producto para abrir su ficha y editarla</small></div><span class="sw"></span></div>
+      <div class="sec-t">Pantalla principal</div>
+      <div class="toggle ${avisosOn()?'on':''}" onclick="setAvisos(!avisosOn())"><div><b>Botón de avisos</b><small>Muestra la campana de recordatorios arriba a la derecha</small></div><span class="sw"></span></div>
+      <p class="note" style="margin:0">Estos ajustes se guardan en esta tablet.</p>`
+      : tab==='ticket' ? cfgTicket() : tab==='pago' ? cfgPago() : tab==='seg' ? cfgSeg() : tab==='acerca' ? cfgAcerca() : tab==='desa' ? (DEVM?cfgDesa():'') : tab==='copia' ? cfgCopia() : tab==='reset' ? cfgReset() : tab==='bajas' ? cfgBajas() : tab==='vf' ? cfgVf() : tab==='resumen' ? cfgResumen() : tab==='caja' ? cfgCaja() : tab==='upd' ? cfgUpd() : cfgDatos();
+}
+/* ---------- Buscar dentro de Configuración ---------- */
+const CFG_ITEMS='.sec-t, .toggle, .devcard > h4, .field > label';
+const CFG_FIJOS=[
+  {tab:'printer',tt:'Impresora',sec:'',txt:'Impresora',sub:'Conexión Bluetooth, buscar impresoras, papel 58/80 mm, impresión automática, imprimir prueba'},
+  {tab:'tuto',tt:'Tutorial',sec:'',txt:'Tutorial',sub:'Aprender a usar la app paso a paso, ayuda'},
+  {tab:'datos',tt:'Datos de prueba',sec:'',txt:'Descargar productos de la web',sub:'También en Productos › «Descargar de la web»: precios, fotos y productos nuevos de bettarea.es'},
+  {tab:'perso',tt:'Personalización',sec:'Stock',txt:'Trabajar sin stock (sin cantidades)',sub:'Interruptor «Controlar el stock» en Personalización: apagado, la app solo tiene productos y precios'},
+  {tab:'gstk',tt:'Productos',sec:'Inventario',txt:'Filtro de stock: Todos / En stock / Sin stock',sub:'Está en Productos › Inventario, arriba. Los productos con stock 0 no se borran'},
+  {tab:'desa',tt:'Desarrollador',sec:'Verifactu',txt:'Verifactu (facturas verificables de Hacienda)',sub:'Se activa en Desarrollador › Verifactu. Una vez activo aparece en Configuración › Ventas › Verifactu'},
+  {tab:'vstk',tt:'Venta',sec:'Venta',txt:'Mostrar productos sin stock en Venta',sub:'Interruptor «Sin stock» junto al buscador de Venta (vender sin stock pide confirmación)'}
+];
+let CFGI=null;
+function cfgTabsVisibles(){ const t=['perso','seg','copia','bajas','reset','upd','ticket','pago','caja','resumen','acerca','datos']; if(vfOn()||(S.vfreg||[]).length) t.push('vf'); if(DEVM) t.push('desa'); return t; }
+const CFG_TIT={perso:'Personalización',seg:'Seguridad',copia:'Copia de seguridad',bajas:'Bajas de stock',reset:'Restaurar datos',upd:'Actualizaciones',ticket:'Ticket',pago:'Medios de pago',caja:'Caja y cierre del día',resumen:'Resumen diario',acerca:'Acerca de',datos:'Datos de prueba',vf:'Verifactu',desa:'Desarrollador'};
+function cfgIndexar(){
+  const out=[...CFG_FIJOS.map(x=>({...x,n:-1}))];
+  for(const k of cfgTabsVisibles()){
+    let html=''; try{ html=cfgCuerpo(k); }catch(e){ continue; }
+    const t=document.createElement('template'); t.innerHTML=html;
+    out.push({tab:k,tt:CFG_TIT[k]||k,sec:'',txt:CFG_TIT[k]||k,sub:'',n:-1});
+    let sec='';
+    t.content.querySelectorAll(CFG_ITEMS).forEach((el,n)=>{
+      const tx=s=>String(s||'').replace(/\s+/g,' ').trim();
+      if(el.classList.contains('sec-t')){ sec=tx(el.textContent); out.push({tab:k,tt:CFG_TIT[k]||k,sec:'',txt:sec,sub:'',n}); return; }
+      const b=el.querySelector('b')||el, sm=el.querySelector('small');
+      const txt=tx(el.matches('.toggle')?b.textContent:el.textContent), sub=sm?tx(sm.textContent):'';
+      /* palabras extra para buscar: opciones, textos y ejemplos que hay debajo */
+      const zona=[]; const add=z=>{ if(!z) return; zona.push(z.textContent); z.querySelectorAll('input,textarea').forEach(i=>zona.push(i.getAttribute('value')||'',i.getAttribute('placeholder')||'',i.textContent||'')); };
+      if(el.matches('.field > label')) add(el.parentElement); else if(el.matches('.devcard > h4')) add(el.parentElement); else { const nx=el.nextElementSibling; if(nx&&nx.classList.contains('sub-box')) add(nx); }
+      if(txt) out.push({tab:k,tt:CFG_TIT[k]||k,sec,txt:txt.slice(0,90),sub:sub.slice(0,160),kw:tx(zona.join(' ')).slice(0,600),n});
+    });
+  }
+  return out;
+}
+function cfgBuscar(q){
+  const ws=normTx(q).split(/\s+/).filter(Boolean).map(w=>w.length>4?w.replace(/(es|s)$/,''):w); if(!ws.length) return [];
+  CFGI=CFGI||cfgIndexar();
+  const res=[];
+  CFGI.forEach((e,i)=>{ const T=normTx(e.txt), all=normTx([e.tt,e.sec,e.txt,e.sub].join(' '));
+    const allk=all+' '+normTx(e.kw||'');
+    if(!ws.every(w=>allk.includes(w))) return;
+    const sc=ws.filter(w=>T.includes(w)).length*3+(normTx(e.tt).includes(ws[0])?1:0)+(e.n<0?0.5:0);
+    res.push({e,i,sc}); });
+  const vistos=new Set();
+  return res.sort((a,b)=>b.sc-a.sc).filter(r=>{ const k=r.e.tab+'|'+r.e.txt; if(vistos.has(k)) return false; vistos.add(k); return true; }).slice(0,40);
+}
+function cfgBuscarPintar(){
+  const box=$('#cfgres'), main=$('#cfgmain'); if(!box||!main) return;
+  const q=(DEV.q||'').trim(); const x=$('#cfgqx'); if(x) x.hidden=!q;
+  if(!q){ box.innerHTML=''; box.hidden=true; main.hidden=false; return; }
+  const R=cfgBuscar(q), mk=t=>{ let h=esc(t); for(const w of normTx(q).split(/\s+/).filter(w=>w.length>1)){ const n=normTx(t), i=n.indexOf(w.length>4?w.replace(/(es|s)$/,''):w); if(i>=0){ const L=(w.length>4?w.replace(/(es|s)$/,''):w).length; h=esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+L))+'</mark>'+esc(t.slice(i+L)); break; } } return h; };
+  main.hidden=true; box.hidden=false;
+  box.innerHTML=R.length?`<div class="sec-t">${R.length} resultado${R.length===1?'':'s'}</div><div class="cfgcard">${R.map(r=>`<button class="cfgrow cfgr" onclick="cfgIr(${r.i})"><span class="cfgtx"><small class="cfgpath">${esc([r.e.tt,r.e.sec].filter(Boolean).join(' › '))}</small><b>${mk(r.e.txt)}</b>${r.e.sub?`<small>${mk(r.e.sub)}</small>`:''}</span><svg class="cfgch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</div>`
+    :`<div class="card empty"><b>Nada sobre «${esc(q)}»</b><span>Prueba con otra palabra: ticket, contraseña, copia, stock, impresora…</span></div>`;
+}
+function cfgIr(i){
+  const e=CFGI&&CFGI[i]; if(!e) return;
+  if(e.tab==='printer'){ PR.fromCfg=true; return openPrinter(); }
+  if(e.tab==='tuto') return tutoPreguntar(true);
+  if(e.tab==='gstk'){ closeDrawer(); U.view='gestion'; U.gtab='inv'; render(); return; }
+  if(e.tab==='vstk'){ closeDrawer(); U.view='venta'; render(); setTimeout(()=>{ const b=document.querySelector('.stkt'); if(b){ b.scrollIntoView({block:'center'}); b.classList.add('cfgflash'); setTimeout(()=>b.classList.remove('cfgflash'),1800); } },150); return; }
+  const ir=()=>{ DEV.tab=e.tab; drawDev(); if(e.n<0) return;
+    setTimeout(()=>{ const db=$('#drawer .db'); const el=db&&db.querySelectorAll(CFG_ITEMS)[e.n]; if(!el) return; el.scrollIntoView({block:'center',behavior:'smooth'}); el.classList.add('cfgflash'); setTimeout(()=>el.classList.remove('cfgflash'),1800); },80); };
+  if(e.tab==='seg'&&SEG.hash&&!DEVM) return segPedir('seg',ir,true);
+  if(e.tab==='desa'&&!DEVM) return devEntrar();
+  ir();
+}
 function drawDev(){
   if (!DEV.open) return;
   const tab=DEV.tab||null;
@@ -3754,7 +3860,10 @@ function drawDev(){
   if(!tab){
     const demoN=S.products.filter(p=>p.demo).length;
     head=`<div class="dh"><b>Configuración</b><button class="icon-btn" onclick="closeDrawer()">${I.x}</button></div>`;
-    body=`<div class="cfglist">
+    CFGI=null;
+    body=`<div class="cfgbus"><span>${I.search}</span><input class="inp" id="cfgq" value="${esc(DEV.q||'')}" placeholder="Buscar en Configuración: stock, ticket, contraseña…" autocomplete="off" oninput="DEV.q=this.value;cfgBuscarPintar()"><button class="icon-btn" id="cfgqx" ${DEV.q?'':'hidden'} onclick="DEV.q='';$('#cfgq').value='';cfgBuscarPintar();$('#cfgq').focus()" aria-label="Borrar">${I.x}</button></div>
+    <div id="cfgres" hidden></div>
+    <div class="cfglist" id="cfgmain">
       <div class="cfggrp"><div class="sec-t">General</div><div class="cfgcard">
         ${row('perso','Personalización','Tema, forma de usar la app y avisos', (curTheme()==='dark'?'Oscuro':'Claro')+' · '+(navMode()==='inicio'?'Inicio':'Pestañas'))}
         ${row('printer','Impresora','Conexión Bluetooth, papel e impresión automática', prLabel()+(PR.nombre&&PR.status==='on'?' · '+PR.nombre:''), "PR.fromCfg=true;openPrinter()")}
@@ -3785,27 +3894,12 @@ function drawDev(){
     </div>`;
   } else {
     head=`<div class="dh"><div class="dhl"><button class="icon-btn" onclick="DEV.tab=null;TK.edit=false;drawDev()" aria-label="Volver">${I.back}</button><b>${titles[tab]}</b></div><button class="icon-btn" onclick="closeDrawer()">${I.x}</button></div>`;
-    body = tab==='perso' ? `
-      <div class="sec-t">Tema de la app</div>
-      <div class="themes">${themeCard('light','Claro')}${themeCard('dark','Oscuro')}</div>
-      <div class="toggle ${curTheme()==='dark'?'on':''}" onclick="setTheme(curTheme()==='dark'?'light':'dark')"><div><b>Tema oscuro</b><small>Más cómodo con poca luz y en la zona de acuarios</small></div><span class="sw"></span></div>
-      <div class="sec-t">Forma de usar la app</div>
-      <div class="themes">${navCard('tabs','Pestañas arriba','Venta, Productos y Contabilidad siempre a mano arriba')}${navCard('inicio','Pantalla de inicio','Tres botones grandes y flecha para volver')}</div>
-      <div class="sec-t">Colores</div>
-      <div class="toggle ${coloresOn()?'on':''}" onclick="setColores(!coloresOn())"><div><b>Colores en los productos</b><small>Al dar de alta un producto podrás elegir entre 10 colores para su dibujo (cuando no tiene foto)</small></div><span class="sw"></span></div>
-      ${coloresOn()?`<div class="pcolor" style="margin:-4px 0 6px"><div class="sws" style="pointer-events:none">${COLORES.map(([k,n])=>`<button type="button" class="sc-${k}" title="${n}"></button>`).join('')}</div></div>`:''}
-      <div class="sec-t">Ficha de producto</div>
-      <div class="toggle ${fechaOn()?'on':''}" onclick="setFecha(!fechaOn())"><div><b>Fecha de entrada</b><small>Pedir la fecha de entrada al dar de alta o editar un producto</small></div><span class="sw"></span></div>
-      <div class="sec-t">Venta</div>
-      <div class="toggle ${lpOn()?'on':''}" onclick="setLp(!lpOn())"><div><b>Editar con pulsación larga</b><small>En Venta, mantén pulsado un producto para abrir su ficha y editarla</small></div><span class="sw"></span></div>
-      <div class="sec-t">Pantalla principal</div>
-      <div class="toggle ${avisosOn()?'on':''}" onclick="setAvisos(!avisosOn())"><div><b>Botón de avisos</b><small>Muestra la campana de recordatorios arriba a la derecha</small></div><span class="sw"></span></div>
-      <p class="note" style="margin:0">Estos ajustes se guardan en esta tablet.</p>`
-      : tab==='ticket' ? cfgTicket() : tab==='pago' ? cfgPago() : tab==='seg' ? cfgSeg() : tab==='acerca' ? cfgAcerca() : tab==='desa' ? (DEVM?cfgDesa():'') : tab==='copia' ? cfgCopia() : tab==='reset' ? cfgReset() : tab==='bajas' ? cfgBajas() : tab==='vf' ? cfgVf() : tab==='resumen' ? cfgResumen() : tab==='caja' ? cfgCaja() : tab==='upd' ? cfgUpd() : cfgDatos();
+    body=cfgCuerpo(tab);
   }
   $('#drawer').innerHTML=head+`<div class="db${tab==='ticket'?' tkdb':''}">${body}</div>`;
   const nsc=$('#drawer .db'); if(nsc) nsc.scrollTop=top; const nc=$('#tkctl'); if(nc) nc.scrollTop=ctop; const np=$('#tkprevcol'); if(np) np.scrollTop=ptop;
   if(tab==='ticket') tkPreview();
+  if(!tab&&DEV.q) cfgBuscarPintar();
   updProg();
 }
 
@@ -3934,7 +4028,7 @@ function webSyncFin(){
   const li=(t,n)=>n?`<div class="wsr"><b>${n}</b><span>${t}</span></div>`:'';
   $('#modal').innerHTML=`<h3>${nada?'Todo al día':'Descarga terminada'}</h3>
     <p class="note" style="margin:4px 0 12px">${nada?`Los ${r.total||0} productos de la web coinciden con los de la app.`:`Revisados ${r.total||0} productos de bettarea.es. El stock no se ha tocado.`}</p>
-    ${nada?'':`<div class="wsgrid">${li('producto'+(nu.length===1?' nuevo':'s nuevos')+' (stock 0)',nu.length)}${li('precio'+(pr.length===1?'':'s')+' cambiado'+(pr.length===1?'':'s'),pr.length)}${li('nombre'+(r.nombres===1?'':'s')+' cambiado'+(r.nombres===1?'':'s'),r.nombres)}${li('foto'+(r.fotos===1?' nueva':'s nuevas'),r.fotos)}${li('cambio'+(r.secciones===1?'':'s')+' de sección',r.secciones)}${li('ya no está'+(ret.length===1?'':'n')+' en la web',ret.length)}</div>`}
+    ${nada?'':`<div class="wsgrid">${li('producto'+(nu.length===1?' nuevo':'s nuevos')+(stockOn()?' (stock 0)':''),nu.length)}${li('precio'+(pr.length===1?'':'s')+' cambiado'+(pr.length===1?'':'s'),pr.length)}${li('nombre'+(r.nombres===1?'':'s')+' cambiado'+(r.nombres===1?'':'s'),r.nombres)}${li('foto'+(r.fotos===1?' nueva':'s nuevas'),r.fotos)}${li('cambio'+(r.secciones===1?'':'s')+' de sección',r.secciones)}${li('ya no está'+(ret.length===1?'':'n')+' en la web',ret.length)}</div>`}
     ${pr.length?`<div class="wslist"><b>Precios</b>${pr.slice(0,8).map(([n,a,b])=>`<div><span>${esc(n)}</span><span class="num"><s>${eur(a)}</s> → <b>${eur(b)}</b></span></div>`).join('')}${pr.length>8?`<small>y ${pr.length-8} más</small>`:''}</div>`:''}
     ${nu.length?`<div class="wslist"><b>Nuevos</b>${nu.slice(0,8).map(n=>`<div><span>${esc(n)}</span></div>`).join('')}${nu.length>8?`<small>y ${nu.length-8} más</small>`:''}</div>`:''}
     ${ret.length?`<div class="wslist"><b>Ya no están en la web</b>${ret.slice(0,8).map(p=>`<div><span>${esc(p.name)}</span><span class="num">${+p.stock||0} uds</span></div>`).join('')}${ret.length>8?`<small>y ${ret.length-8} más</small>`:''}<small>Puedes mantenerlos en la app o quitarlos.</small></div>`:''}
@@ -4401,7 +4495,7 @@ async function teGuardar(){
   if(s.sub!=null){ data.sub=c.linNew; data.disc={...(s.disc||{}),amt:r2(c.linNew-c.tot)}; }
   if(TE.pay&&TE.pay!==s.pay) data.pay=TE.pay;
   await safe(async()=>{
-    for(const d of dvItems){ const p=d.pid&&S.products.find(x=>x.id===d.pid); if(p) await Store.patch('products',p.id,{stock:(+p.stock||0)+d.qty}); }
+    for(const d of dvItems){ const p=d.pid&&S.products.find(x=>x.id===d.pid); if(p&&stockOn()) await Store.patch('products',p.id,{stock:(+p.stock||0)+d.qty}); }
     await Store.patch('sales',s.id,data);
     Object.assign(s,data);
     const cache=(U.acc&&U.acc.sales)||[]; const o=cache.find(x=>x.id===s.id); if(o&&o!==s) Object.assign(o,data);
@@ -4417,7 +4511,7 @@ async function teGuardar(){
       await Store.put('closures',n); }
   });
   TE=null; closeModal(); render();
-  toast(c.dev>0?`Devolución guardada · −${eur(c.dev)} · ${c.uds} ud${c.uds===1?'':'s'} al stock`:'Ticket actualizado');
+  toast(c.dev>0?`Devolución guardada · −${eur(c.dev)}${stockOn()?` · ${c.uds} ud${c.uds===1?'':'s'} al stock`:''}`:'Ticket actualizado');
 }
 function cierresLista(){
   const cl=S.closures.slice().sort((x,y)=>y.ts-x.ts);
@@ -4906,7 +5000,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.43';
+const APP_VERSION='0.9.45';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
@@ -5035,7 +5129,7 @@ function dicBuscar(txt){
     let m=0; for(const t of q) if(pt.some(x=>dicIgual(t,x))||sec.some(x=>x===t)) m++;
     if(!m) continue;
     const exact=q.length===pt.length&&m===q.length;
-    out.push({p, s:m/q.length+(m/Math.max(1,pt.length))*0.25+(exact?0.5:0)+((+p.stock||0)>0?0.05:0)});
+    out.push({p, s:m/q.length+(m/Math.max(1,pt.length))*0.25+(exact?0.5:0)+(hayStock(p)?0.05:0)});
   }
   return out.sort((a,b)=>b.s-a.s);
 }
@@ -5048,9 +5142,16 @@ function dicResolver(l){
   else { l.pid=null; l.est='duda'; }
   return l;
 }
+/* Cada dictado (o «Buscar») es una búsqueda nueva: se quedan solo las líneas ya confirmadas,
+   lo que estaba sin resolver se descarta, y el texto nuevo se interpreta y se añade. */
 function dicInterpretar(){
-  if(!M) return; const t=(M.dict||'').trim();
-  M.lin=dicTrocear(t).map(dicResolver);
+  if(!M) return; const t=(M.dict||'').trim(); if(!t) return;
+  const quedan=(M.lin||[]).filter(l=>l.est==='ok');
+  for(const n of dicTrocear(t).map(dicResolver)){
+    const ya=n.est==='ok'&&quedan.find(l=>l.pid===n.pid);
+    if(ya) ya.qty+=n.qty; else quedan.push(n);
+  }
+  M.lin=quedan; M.ultimo=t; M.dict='';
   drawManual();
   const d=M.lin.findIndex(l=>l.est!=='ok'); if(d>=0) setTimeout(()=>dicElegir(d),250);
 }
@@ -5064,7 +5165,7 @@ function dicElegirPintar(){
   $('#modal').innerHTML=`<div class="dch"><h3>¿Cuál es?</h3><span class="dcq">${l.qty} × «${esc(l.txt)}»</span></div>
     <p class="note" style="margin:2px 0 10px">${l.est==='nada'&&!DE.q?'No he encontrado nada parecido. Busca el producto o quita la línea.':'Toca el producto correcto.'}${pend?` Quedan ${pend} línea${pend===1?'':'s'} por confirmar.`:''}</p>
     <div class="dcbus"><span>${I.search}</span><input class="inp" id="dc-q" value="${esc(DE.q)}" placeholder="Buscar otro producto…" oninput="DE.q=this.value;clearTimeout(DE.t);DE.t=setTimeout(()=>{dicElegirPintar();const i=$('#dc-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)"></div>
-    <div class="dcgrid">${ps.length?ps.map(p=>{ const st=+p.stock||0; return `<button class="dcp ${l.pid===p.id?'on':''}" onclick="dicPoner('${p.id}')"><span class="dcimg">${thumb(p)}</span><b>${esc(p.name)}</b><small>${eur(+p.price||0)} · ${st>0?st+' en stock':'<em>sin stock</em>'}</small></button>`; }).join(''):`<div class="empty" style="grid-column:1/-1"><b>Sin resultados</b><span>Prueba con otra palabra.</span></div>`}</div>
+    <div class="dcgrid">${ps.length?ps.map(p=>{ const st=+p.stock||0; return `<button class="dcp ${l.pid===p.id?'on':''}" onclick="dicPoner('${p.id}')"><span class="dcimg">${thumb(p)}</span><b>${esc(p.name)}</b><small>${eur(+p.price||0)}${stockOn()?` · ${st>0?st+' en stock':'<em>sin stock</em>'}`:''}</small></button>`; }).join(''):`<div class="empty" style="grid-column:1/-1"><b>Sin resultados</b><span>Prueba con otra palabra.</span></div>`}</div>
     <div class="acts"><button class="btn btn-t" style="margin-right:auto" onclick="dicQuitar(${DE.i})">${I.trash}Quitar línea</button><button class="btn btn-g" onclick="DE=null;closeModal()">Decidir luego</button></div>`;
 }
 function dicPoner(pid){ const l=M&&DE&&M.lin[DE.i]; if(!l) return; l.pid=pid; l.est='ok'; const sig=M.lin.findIndex(x=>x.est!=='ok'); DE=null;
@@ -5073,7 +5174,7 @@ function dicQuitar(i){ if(!M||!M.lin) return; M.lin.splice(i,1); const sig=M.lin
   if(sig>=0&&$('#modal').classList.contains('on')){ DE={i:sig,q:''}; dicElegirPintar(); } else closeModal(); drawManual(); }
 function dicQty(i,d){ const l=M&&M.lin&&M.lin[i]; if(!l) return; l.qty=Math.max(1,l.qty+d); drawManual(); }
 function dicMic(){ const b=$('#dc-mic'); if(b) b.classList.toggle('on',VOZ.on&&VOZ.dest==='dict'); const t=$('#dc-txt'); if(t) t.placeholder=VOZ.on&&VOZ.dest==='dict'?'Te escucho…':'Ej. 3 escalares albinos, 2 cardenales y un pleco'; const s=$('#dc-est'); if(s) s.textContent=VOZ.on&&VOZ.dest==='dict'?'Escuchando… habla y haz una pausa al terminar':''; }
-function dicDictar(){ if(VOZ.on) return vozParar(); if(!M) return; M.dictBase=(M.dict||'').trim(); VOZ.dest='dict'; vozBuscar(true); }
+function dicDictar(){ if(VOZ.on) return vozParar(); if(!M) return; M.dict=''; const i=$('#dc-txt'); if(i) i.value=''; VOZ.dest='dict'; vozBuscar(true); }
 function dicTotal(){ return r2((M.lin||[]).filter(l=>l.est==='ok').reduce((a,l)=>{ const p=S.products.find(x=>x.id===l.pid); return a+(p?(+p.price||0)*l.qty:0); },0)); }
 function dicVista(){
   const L=M.lin||[], ok=L.filter(l=>l.est==='ok').length, pend=L.length-ok;
@@ -5081,13 +5182,15 @@ function dicVista(){
       <div class="segm full">${MODOS_FV()}</div>
       <div class="dcmicw"><button class="dcmic ${VOZ.on&&VOZ.dest==='dict'?'on':''}" id="dc-mic" onclick="dicDictar()" aria-label="Dictar">${I.mic}</button>
         <div><b>Dicta el pedido</b><small>Cantidad y producto: «3 escalares albinos, 2 cardenales y un pleco»</small><small class="dcest" id="dc-est"></small></div></div>
-      <div class="field"><label>Lo que he entendido (puedes corregirlo)</label>
+      <div class="field"><label>Lo que he entendido (puedes escribir o corregir)</label>
         <textarea class="inp ta" id="dc-txt" rows="3" oninput="M.dict=this.value" placeholder="Ej. 3 escalares albinos, 2 cardenales y un pleco">${esc(M.dict||'')}</textarea></div>
       <button class="btn btn-g" onclick="M.dict=$('#dc-txt').value;dicInterpretar()">${I.check}Buscar los productos</button>
+      ${M.ultimo?`<div class="dcult"><span>Último dictado</span>«${esc(M.ultimo)}»</div>`:''}
+      <p class="note" style="margin:0">Cada vez que dictas es una búsqueda nueva: lo ya confirmado se queda en la lista y lo que estaba sin resolver se descarta.</p>
     </div><div class="mcol r">
       <div class="dclist">${L.length?L.map((l,i)=>{ const p=l.pid&&S.products.find(x=>x.id===l.pid), st=p?(+p.stock||0):0;
         return `<div class="dcl ${l.est}"><div class="qty"><button onclick="dicQty(${i},-1)" aria-label="Restar">${I.minus}</button><span class="num">${l.qty}</span><button onclick="dicQty(${i},1)" aria-label="Sumar">${I.plus}</button></div>
-          ${p?`<button class="dcprod" onclick="dicElegir(${i})"><span class="dcimg">${thumb(p)}</span><span><b>${esc(p.name)}</b><small>${eur(+p.price||0)} / ud${st<l.qty?` · <em>${st>0?'solo hay '+st:'sin stock'}</em>`:''}</small></span></button><b class="num dcimp">${eur(r2((+p.price||0)*l.qty))}</b>`
+          ${p?`<button class="dcprod" onclick="dicElegir(${i})"><span class="dcimg">${thumb(p)}</span><span><b>${esc(p.name)}</b><small>${eur(+p.price||0)} / ud${stockOn()&&st<l.qty?` · <em>${st>0?'solo hay '+st:'sin stock'}</em>`:''}</small></span></button><b class="num dcimp">${eur(r2((+p.price||0)*l.qty))}</b>`
              :`<button class="dcprod dud" onclick="dicElegir(${i})"><span class="dcq">«${esc(l.txt)}»</span><span class="dcask">${l.est==='nada'?'No encontrado · buscar':'¿Cuál es? · elegir'}</span></button><span></span>`}
           <button class="icon-btn" onclick="dicQuitar(${i})" aria-label="Quitar">${I.x}</button></div>`; }).join('')
         :`<div class="empty dcempty"><b>Aquí saldrá el pedido</b><span>Pulsa el micrófono y di cantidades y productos. Lo que no tenga claro te lo preguntaré.</span></div>`}</div>
@@ -5099,7 +5202,7 @@ function dicVista(){
 async function dicAdd(now){
   const L=(M.lin||[]).filter(l=>l.est==='ok'); if(!L.length) return;
   for(const l of L){ const p=S.products.find(x=>x.id===l.pid); if(!p) continue; const x=U.cart.find(y=>y.id===p.id&&!y.custom);
-    if(x) x.qty+=l.qty; else U.cart.push({id:p.id,qty:l.qty}); const y=U.cart.find(z=>z.id===p.id&&!z.custom); if(y&&y.qty>(+p.stock||0)) y.force=true; }
+    if(x) x.qty+=l.qty; else U.cart.push({id:p.id,qty:l.qty}); const y=U.cart.find(z=>z.id===p.id&&!z.custom); if(y&&stockOn()&&y.qty>(+p.stock||0)) y.force=true; }
   const n=L.reduce((a,l)=>a+l.qty,0); M=null; closeDrawer(); render();
   if(now){ await new Promise(r=>setTimeout(r,60)); confirmSale(); } else toast(`${n} artículo${n===1?'':'s'} añadido${n===1?'':'s'} a la cesta`);
 }
