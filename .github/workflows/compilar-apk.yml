@@ -1,16 +1,16 @@
 name: Compilar APK
 
 on:
-  # Cada subida a main se publica como BETA (pre-release): solo la ve el desarrollador con «Descargar actualizaciones beta».
-  # Para lanzarla como OFICIAL (la reciben todos): en GitHub › Releases › editar la versión › quitar «Set as a pre-release»
-  # y marcar «Set as the latest release». O ejecutar este flujo a mano con canal = oficial.
+  # El canal lo decide canal.txt (raíz del repo): «beta» (pre-release, solo la ve el desarrollador con
+  # «Descargar actualizaciones beta») u «oficial» (versión normal y Latest: la reciben todos).
+  # Si se ejecuta a mano, el canal elegido aquí manda sobre canal.txt.
   workflow_dispatch:
     inputs:
       canal:
         description: 'Canal de la versión'
         type: choice
-        options: [beta, oficial]
-        default: beta
+        options: ['', beta, oficial]
+        default: ''
   push:
     branches: [ main, master ]
 
@@ -65,6 +65,10 @@ jobs:
         run: |
           V=$(tr -d ' \r\n' < version.txt)
           echo "VERSION=$V" >> $GITHUB_ENV
+          C="${{ github.event.inputs.canal }}"
+          if [ -z "$C" ] && [ -f canal.txt ]; then C=$(tr -d ' \r\n' < canal.txt | tr 'A-Z' 'a-z'); fi
+          if [ "$C" = "oficial" ]; then echo "PRE=false" >> $GITHUB_ENV; echo "LATEST=true" >> $GITHUB_ENV; else echo "PRE=true" >> $GITHUB_ENV; echo "LATEST=false" >> $GITHUB_ENV; fi
+          echo "Canal: ${C:-beta}"
           cp android/app/build/outputs/apk/debug/app-debug.apk Bettarea-$V.apk
       - name: Publicar la versión
         uses: softprops/action-gh-release@v2
@@ -72,5 +76,6 @@ jobs:
           tag_name: v${{ env.VERSION }}
           name: Bettarea ${{ env.VERSION }}
           files: Bettarea-${{ env.VERSION }}.apk
-          prerelease: ${{ github.event.inputs.canal != 'oficial' }}
-          make_latest: ${{ github.event.inputs.canal == 'oficial' && 'true' || 'false' }}
+          prerelease: ${{ env.PRE }}
+          make_latest: ${{ env.LATEST }}
+          overwrite_files: true
