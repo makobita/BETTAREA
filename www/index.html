@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.50">
+<meta name="app-version" content="0.9.51">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -1358,7 +1358,7 @@ function render(){
   const db=$('#devbadge'); if(db) db.hidden=!DEVM; if(rq) return; rq=requestAnimationFrame(()=>{ rq=0; renderNow(); }); }
 function renderNow(){
   if (!S.ready) return;
-  if (DEV.open && !DEV.busy && DEV.tab==='datos') drawDev();
+  if (DEV.open && !DEV.busy && (DEV.tab==='datos'||DEV.tab==='tienda')) drawDev();
   const app=$('#app');
   const keep = document.activeElement && document.activeElement.id;
   const pos = keep && document.activeElement.selectionStart;
@@ -3738,9 +3738,9 @@ function cfgCaja(){
   <p class="note" style="margin:0;font-size:12.5px">El cierre manual se hace desde Contabilidad → Hoy → «Cierre de caja».</p>`;
 }
 function cfgDatos(){
-  const demoN=S.products.filter(p=>p.demo).length, on=demoN>0, n=webCount(), won=!!S.settings.webStock, bz=DEV.busy?'disabled':'';
-  const bySec=secList().map(c=>[c.name,S.products.filter(p=>p.web&&inCat(p,c.id)).length]).filter(x=>x[1]);
+  const demoN=S.products.filter(p=>p.demo).length, on=demoN>0, n=webCount(), bz=DEV.busy?'disabled':'';
   return `
+    <p class="note" style="margin:0">Solo para probar la app. Los productos de bettarea.es están en Configuración › <b>Tienda online</b>.</p>
     <div class="devcard ${DEV.busy?'':'hide'}" id="devprog"><h4 id="devlbl">${esc(DEV.label)}</h4><div class="prog"><i id="devbar"></i></div><div class="proglbl" id="devnum"></div></div>
 
     <div class="sec-t">1 · Datos de prueba inventados</div>
@@ -3748,20 +3748,7 @@ function cfgDatos(){
       <div><b>Cargar datos inventados</b><small>${DEMO.products.length} peces de ejemplo con stock y fechas inventados</small></div><span class="sw"></span></div>
     ${on?`<button class="btn btn-g" style="align-self:flex-start" ${bz} onclick="demoResetAsk()">${I.refresh}Restablecer stock inicial</button>`:''}
 
-    <div class="sec-t">2 · Datos de bettarea.es</div>
-    <div class="devcard"><h4>Productos de la tienda online</h4>
-      <p>Descarga todos los productos de bettarea.es (menos Betta World) con su precio, cada uno en su sección, y guarda sus fotos dentro de la app (en calidad reducida, para que se vean sin internet). Se crean con <b>stock 0</b>.${n?' Si vuelves a cargar, se actualizan nombre, precio, foto y sección sin tocar el stock.':''}</p>
-      <button class="btn btn-p" style="margin-top:12px" ${bz} onclick="webLoadBtn()">${I.down}${n?'Volver a cargar desde la web':'Cargar datos de bettarea.es'}</button>
-      ${!enApp()?`<div class="note" style="margin-top:8px">Solo funciona en la app de Android.</div>`:''}</div>
-    ${n?`<div class="toggle ${won?'on':''} ${DEV.busy?'busy':''}" onclick="webStockToggle()">
-      <div><b>Cargar stock inventado</b><small>Pone stock inventado a los ${n} productos de la web. Apagado vuelven a 0.</small></div><span class="sw"></span></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-g" ${bz} onclick="webResetAsk()">${I.refresh}Restablecer stock inicial</button>
-      ${webFotosPend().length&&enApp()?`<button class="btn btn-g" ${bz} onclick="webFotosBtn()">${I.img}Guardar fotos en la app (${webFotosPend().length})</button>`:''}
-      <button class="btn btn-t" ${bz} onclick="webRemoveAsk()">${I.trash}Quitar productos de la web</button></div>
-    <div class="devkv">${bySec.map(([k,v])=>`<span>${esc(k)}</span><b>${v}</b>`).join('')}<span>Total</span><b>${n}</b></div>`:''}
-
-    <div class="sec-t">3 · Ventas de prueba</div>
+    <div class="sec-t">2 · Ventas de prueba</div>
     <div class="toggle ${ventasDemoN()?'on':''} ${DEV.busy?'busy':''}" onclick="toggleVentasDemo()">
       <div><b>Cargar 3 años de ventas inventadas</b><small>${ventasDemoN()?`${ventasDemoN().toLocaleString('es-ES')} ventas y ${S.closures.filter(c=>c.demo).length.toLocaleString('es-ES')} cierres de caja inventados. Apágalo para quitarlos.`:'Ventas diarias de los últimos 3 años (con temporadas, fines de semana, descuentos y medios de pago) y su cierre de caja de cada día. No tocan el stock. Para probar Contabilidad, Estadísticas e informes.'}</small></div><span class="sw"></span></div>
 
@@ -3773,6 +3760,42 @@ function cfgDatos(){
       <span>Almacenamiento</span><b>${S.mode==='db'?'Nube de la app':'Este dispositivo'}</b>
       <span>Secciones</span><b>${S.cats.length}</b><span>Productos</span><b>${S.products.length}</b>
       <span>· inventados</span><b>${demoN}</b><span>· de la web</span><b>${n}</b><span>Ventas recientes</span><b>${S.sales.length}</b><span>Cierres de caja</span><b>${S.closures.length}</b></div></div>`;
+}
+/* ---------- Configuración › Tienda online (productos de bettarea.es) ---------- */
+function cfgTienda(){
+  const web=S.products.filter(p=>p.web), n=web.length, won=!!S.settings.webStock, bz=DEV.busy?'disabled':'';
+  const bySec=secList().map(c=>[c.name,web.filter(p=>inCat(p,c.id)).length]).filter(x=>x[1]);
+  const conStock=web.filter(p=>(+p.stock||0)>0).length, uds=web.reduce((t,p)=>t+(+p.stock||0),0), conFoto=web.filter(p=>String(p.photo||'').startsWith('idb:')).length, pend=webFotosPend().length;
+  const enl=S.products.filter(p=>p.web&&!String(p.id).startsWith('w')).length, ign=S.products.filter(p=>p.webIgn).length;
+  let ult=0; try{ ult=+localStorage.getItem('bettarea-webult')||0; }catch(e){}
+  const fecha=ult?new Date(ult).toLocaleString('es-ES',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Nunca';
+  return `
+    <div class="devcard ${DEV.busy?'':'hide'}" id="devprog"><h4 id="devlbl">${esc(DEV.label)}</h4><div class="prog"><i id="devbar"></i></div><div class="proglbl" id="devnum"></div></div>
+
+    <div class="sec-t">Cargar desde la web</div>
+    <div class="devcard"><h4>Productos de bettarea.es</h4>
+      <p>Descarga todos los productos de la tienda online (menos Betta World) con su precio, cada uno en su sección, y guarda sus fotos dentro de la app (en calidad reducida, para que se vean sin internet). Los nuevos entran con <b>stock 0</b>.${n?' Si vuelves a cargar, se actualizan nombre, precio, foto y sección sin tocar el stock.':''} Si alguno se llama igual que un producto tuyo, te pregunta con cuál quedarte.</p>
+      <button class="btn btn-p" style="margin-top:12px" ${bz} onclick="webLoadBtn()">${I.down}${n?'Volver a cargar desde la web':'Cargar productos de bettarea.es'}</button>
+      ${!enApp()?`<div class="note" style="margin-top:8px">Solo funciona en la app de Android.</div>`:''}</div>
+
+    ${n?`<div class="sec-t">Stock</div>
+    ${stockOn()?`<div class="toggle ${won?'on':''} ${DEV.busy?'busy':''}" onclick="webStockToggle()">
+      <div><b>Stock inventado</b><small>${won?`Los ${n} productos de la web tienen stock inventado. Apágalo y vuelven a 0.`:`Pone un stock inventado a los ${n} productos de la web. Apagado, el stock es 0 (o el que pongas tú).`}</small></div><span class="sw"></span></div>
+    <button class="btn btn-g" style="align-self:flex-start" ${bz} onclick="webResetAsk()">${I.refresh}Restablecer stock inicial</button>`:`<p class="note" style="margin:0">El control de stock está apagado (Personalización › Stock).</p>`}
+
+    <div class="sec-t">Resumen</div>
+    <div class="devcard"><div class="devkv" style="margin-top:2px">
+      <span>Última descarga</span><b>${fecha}</b>
+      <span>Productos de la web</span><b>${n}</b>
+      ${stockOn()?`<span>· con stock</span><b>${conStock} (${uds.toLocaleString('es-ES')} uds)</b><span>· sin stock</span><b>${n-conStock}</b>`:''}
+      <span>· con foto en la app</span><b>${conFoto}</b>${pend?`<span>· fotos por guardar</span><b>${pend}</b>`:''}
+      ${enl?`<span>· unidos a productos tuyos</span><b>${enl}</b>`:''}${ign?`<span>Tuyos que conservas</span><b>${ign}</b>`:''}
+    </div></div>
+    <div class="devcard"><h4>Por sección</h4><div class="devkv" style="margin-top:8px">${bySec.map(([k,v])=>`<span>${esc(k)}</span><b>${v}</b>`).join('')}<span>Total</span><b>${n}</b></div></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${pend&&enApp()?`<button class="btn btn-g" ${bz} onclick="webFotosBtn()">${I.img}Guardar fotos en la app (${pend})</button>`:''}
+      <button class="btn btn-t" ${bz} onclick="webRemoveAsk()">${I.trash}Quitar productos de la web</button></div>`:''}`;
 }
 /* Stock inicial de los datos inventados */
 async function resetDemoStock(){
@@ -3801,22 +3824,22 @@ function cfgCuerpo(tab){
       <div class="sec-t">Pantalla principal</div>
       <div class="toggle ${avisosOn()?'on':''}" onclick="setAvisos(!avisosOn())"><div><b>Botón de avisos</b><small>Muestra la campana de recordatorios arriba a la derecha</small></div><span class="sw"></span></div>
       <p class="note" style="margin:0">Estos ajustes se guardan en esta tablet.</p>`
-      : tab==='ticket' ? cfgTicket() : tab==='pago' ? cfgPago() : tab==='seg' ? cfgSeg() : tab==='acerca' ? cfgAcerca() : tab==='desa' ? (DEVM?cfgDesa():'') : tab==='copia' ? cfgCopia() : tab==='reset' ? cfgReset() : tab==='bajas' ? cfgBajas() : tab==='vf' ? cfgVf() : tab==='resumen' ? cfgResumen() : tab==='caja' ? cfgCaja() : tab==='upd' ? cfgUpd() : cfgDatos();
+      : tab==='ticket' ? cfgTicket() : tab==='pago' ? cfgPago() : tab==='seg' ? cfgSeg() : tab==='acerca' ? cfgAcerca() : tab==='desa' ? (DEVM?cfgDesa():'') : tab==='copia' ? cfgCopia() : tab==='tienda' ? cfgTienda() : tab==='reset' ? cfgReset() : tab==='bajas' ? cfgBajas() : tab==='vf' ? cfgVf() : tab==='resumen' ? cfgResumen() : tab==='caja' ? cfgCaja() : tab==='upd' ? cfgUpd() : cfgDatos();
 }
 /* ---------- Buscar dentro de Configuración ---------- */
 const CFG_ITEMS='.sec-t, .toggle, .devcard > h4, .field > label';
 const CFG_FIJOS=[
   {tab:'printer',tt:'Impresora',sec:'',txt:'Impresora',sub:'Conexión Bluetooth, buscar impresoras, papel 58/80 mm, impresión automática, imprimir prueba'},
   {tab:'tuto',tt:'Tutorial',sec:'',txt:'Tutorial',sub:'Aprender a usar la app paso a paso, ayuda'},
-  {tab:'datos',tt:'Datos de prueba',sec:'',txt:'Descargar productos de la web',sub:'También en Productos › «Descargar de la web»: precios, fotos y productos nuevos de bettarea.es'},
+  {tab:'tienda',tt:'Tienda online',sec:'',txt:'Descargar productos de la web',sub:'También en Productos › «Descargar de la web»: precios, fotos y productos nuevos de bettarea.es'},
   {tab:'perso',tt:'Personalización',sec:'Stock',txt:'Trabajar sin stock (sin cantidades)',sub:'Interruptor «Controlar el stock» en Personalización: apagado, la app solo tiene productos y precios'},
   {tab:'gstk',tt:'Productos',sec:'Inventario',txt:'Filtro de stock: Todos / En stock / Sin stock',sub:'Está en Productos › Inventario, arriba. Los productos con stock 0 no se borran'},
   {tab:'desa',tt:'Desarrollador',sec:'Verifactu',txt:'Verifactu (facturas verificables de Hacienda)',sub:'Se activa en Desarrollador › Verifactu. Una vez activo aparece en Configuración › Ventas › Verifactu'},
   {tab:'vstk',tt:'Venta',sec:'Venta',txt:'Mostrar productos sin stock en Venta',sub:'Interruptor «Sin stock» junto al buscador de Venta (vender sin stock pide confirmación)'}
 ];
 let CFGI=null;
-function cfgTabsVisibles(){ const t=['perso','seg','copia','bajas','reset','upd','ticket','pago','caja','resumen','acerca','datos']; if(vfOn()||(S.vfreg||[]).length) t.push('vf'); if(DEVM) t.push('desa'); return t; }
-const CFG_TIT={perso:'Personalización',seg:'Seguridad',copia:'Copia de seguridad',bajas:'Bajas de stock',reset:'Restaurar datos',upd:'Actualizaciones',ticket:'Ticket',pago:'Medios de pago',caja:'Caja y cierre del día',resumen:'Resumen diario',acerca:'Acerca de',datos:'Datos de prueba',vf:'Verifactu',desa:'Desarrollador'};
+function cfgTabsVisibles(){ const t=['perso','seg','copia','bajas','reset','upd','ticket','pago','caja','resumen','acerca','datos','tienda']; if(vfOn()||(S.vfreg||[]).length) t.push('vf'); if(DEVM) t.push('desa'); return t; }
+const CFG_TIT={tienda:'Tienda online',perso:'Personalización',seg:'Seguridad',copia:'Copia de seguridad',bajas:'Bajas de stock',reset:'Restaurar datos',upd:'Actualizaciones',ticket:'Ticket',pago:'Medios de pago',caja:'Caja y cierre del día',resumen:'Resumen diario',acerca:'Acerca de',datos:'Datos de prueba',vf:'Verifactu',desa:'Desarrollador'};
 function cfgIndexar(){
   const out=[...CFG_FIJOS.map(x=>({...x,n:-1}))];
   for(const k of cfgTabsVisibles()){
@@ -3896,7 +3919,7 @@ function drawDev(){
   };
   const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
   const row=(k,title,sub,val,onclick)=>`<button class="cfgrow" onclick="${onclick||`DEV.tab='${k}';drawDev()`}"><span class="cfgic">${ic[k]}</span><span class="cfgtx"><b>${title}</b><small>${sub}</small></span>${val?`<span class="cfgval">${val}</span>`:''}<span class="chev">${chev}</span></button>`;
-  const titles={acerca:'Acerca de',desa:'Desarrollador',copia:'Copia de seguridad',reset:'Restaurar datos',bajas:'Bajas de stock',vf:'Verifactu',seg:'Seguridad',resumen:'Resumen diario',pago:'Medios de pago',perso:'Personalización',ticket:'Ticket',caja:'Caja y cierre del día',datos:'Datos de prueba',upd:'Actualizaciones',web:'Datos de prueba'};
+  const titles={tienda:'Tienda online',acerca:'Acerca de',desa:'Desarrollador',copia:'Copia de seguridad',reset:'Restaurar datos',bajas:'Bajas de stock',vf:'Verifactu',seg:'Seguridad',resumen:'Resumen diario',pago:'Medios de pago',perso:'Personalización',ticket:'Ticket',caja:'Caja y cierre del día',datos:'Datos de prueba',upd:'Actualizaciones',web:'Datos de prueba'};
   let head, body;
   if(!tab){
     const demoN=S.products.filter(p=>p.demo).length;
@@ -3921,6 +3944,9 @@ function drawDev(){
         ${vfOn()||(S.vfreg||[]).length?row('vf','Verifactu','Facturas registradas, cadena y exportación', vfOn()?'<span class="newpill">Activo</span>':'Desactivado'):''}
         ${row('resumen','Resumen diario','Qué datos lleva el justificante y el resumen', S.settings.resumen.detalle?'Con productos':'Solo totales')}
       </div></div>
+      <div class="cfggrp"><div class="sec-t">Tienda online</div><div class="cfgcard">
+        ${row('tienda','Productos de la tienda online','Cargar de bettarea.es, stock inventado y resumen', webCount()?webCount()+' productos':'No cargados')}
+      </div></div>
       <div class="cfggrp"><div class="sec-t">Información</div><div class="cfgcard">
         ${row('tuto','Tutorial','Aprende a usar la app paso a paso','',"tutoPreguntar(true)")}
         ${row('acerca','Acerca de','Datos de la app y contacto', 'v'+(UPS.version||APP_VERSION))}
@@ -3929,7 +3955,7 @@ function drawDev(){
         ${row('desa','Desarrollador','Acceso con usuario y contraseña de desarrollador', DEVM?'<span class="newpill">Sesión activa</span>':'Cerrado', 'devEntrar()')}
       </div></div>
       <div class="cfggrp"><div class="sec-t">Pruebas</div><div class="cfgcard">
-        ${row('datos','Datos de prueba','Inventados y de bettarea.es', [demoN?'Inventados':'',webCount()?'Web':''].filter(Boolean).join(' + ')||'No cargados')}
+        ${row('datos','Datos de prueba','Productos y ventas inventados para probar', [demoN?'Productos':'',ventasDemoN()?'Ventas':''].filter(Boolean).join(' + ')||'No cargados')}
       </div></div>
       <div class="cfgfoot"><img src="${DEFAULT_LOGO()}" alt=""><span>Bettarea · v${UPS.version}</span></div>
     </div>`;
@@ -4037,7 +4063,7 @@ async function loadWebX(){
   DEV.label='Guardando productos…'; DEV.total=docs.length; DEV.done=0; updProg();
   if(S.mode==='local'){ const idx={}; S.products.forEach((p,i)=>idx[p.id]=i); docs.forEach(d=>{ if(idx[d.id]!=null) S.products[idx[d.id]]=d; else S.products.push(d); }); DEV.done=docs.length; lsSave(); render(); }
   else for(const d of docs){ await withRetry(()=>Store.put('products',d)); step(); }
-  WEB_LAST=docs.length;
+  WEB_LAST=docs.length; try{ localStorage.setItem('bettarea-webult',String(Date.now())); }catch(e){}
   await webFotos();
 }
 /* Descarga las fotos de los productos de la web y las guarda dentro de la app (calidad reducida) */
@@ -4079,8 +4105,10 @@ function webSyncFin(){
     ${nu.length?`<div class="wslist"><b>Nuevos</b>${nu.slice(0,8).map(n=>`<div><span>${esc(n)}</span></div>`).join('')}${nu.length>8?`<small>y ${nu.length-8} más</small>`:''}</div>`:''}
     ${ret.length?`<div class="wslist"><b>Ya no están en la web</b>${ret.slice(0,8).map(p=>`<div><span>${esc(p.name)}</span><span class="num">${+p.stock||0} uds</span></div>`).join('')}${ret.length>8?`<small>y ${ret.length-8} más</small>`:''}<small>Puedes mantenerlos en la app o quitarlos.</small></div>`:''}
     <div class="acts">${ret.length?`<button class="btn btn-t" style="margin-right:auto" onclick="webQuitarRetirados()">${I.trash}${ret.length===1?'Quitarlo de la app':`Quitar los ${ret.length}`}</button>`:''}<button class="btn btn-p" onclick="closeModal()">${I.check}${ret.length?(ret.length===1?'Mantenerlo':'Mantenerlos'):'Hecho'}</button></div>`;
+  modalVer();
 }
 /* ---------- Productos de la web que coinciden con productos dados de alta a mano ---------- */
+const modalVer=()=>{ if(!$('#modal').classList.contains('on')) capaOn($('#modal')); $('#ov').classList.add('on'); };
 function webDudas(){
   const r=WEB_RES; if(!r) return;
   r.dudas.forEach(d=>{ if(!d.op) d.op='web'; });
@@ -4099,6 +4127,7 @@ function webDudas(){
     ${n>1?`<div class="wdu-todos"><span>A todos:</span><button class="btn btn-g" onclick="WEB_RES.dudas.forEach(d=>d.op='web');webDudas()">Usar los de la web</button><button class="btn btn-g" onclick="WEB_RES.dudas.forEach(d=>d.op='mio');webDudas()">Conservar los míos</button></div>`:''}
     <div class="wdu-lista">${lista}</div>
     <div class="acts"><button class="btn btn-p" onclick="webDudasAplicar()">${I.check}Aplicar</button></div>`;
+  modalVer();
 }
 async function webDudasAplicar(){
   const r=WEB_RES; if(!r) return closeModal();
@@ -4133,7 +4162,7 @@ async function removeWeb(){
   const list=S.products.filter(p=>p.web); DEV.total=list.length; updProg();
   for(const p of list){ await withRetry(()=>Store.del('products',p.id)); step(); }
 }
-function webLoadBtn(){ if(DEV.busy) return; runDev('Conectando con bettarea.es…', loadWeb, 'Productos de la web cargados'); }
+async function webLoadBtn(){ if(DEV.busy) return; WEB_RES=null; await runDev('Conectando con bettarea.es…', loadWeb, 'Productos de la web cargados'); if(!WEB_RES) return; (WEB_RES.dudas&&WEB_RES.dudas.length)?webDudas():webSyncFin(); }
 function webStockToggle(){ if(DEV.busy) return; if(!webCount()) return toast('Primero carga los productos de la web'); const on=!S.settings.webStock;
   runDev(on?'Poniendo el stock inventado…':'Poniendo el stock a 0…', ()=>setWebStock(on), on?'Stock inventado cargado':'Stock de la web a 0'); }
 function webResetAsk(){ if(DEV.busy) return; const on=!!S.settings.webStock;
@@ -5082,7 +5111,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.50';
+const APP_VERSION='0.9.51';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
