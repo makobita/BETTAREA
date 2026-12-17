@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.53">
+<meta name="app-version" content="0.9.55">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -274,6 +274,8 @@ main{max-width:1440px;margin:0 auto;padding:24px}
 .btgrid button.on{border-color:var(--orange);background:var(--orange);color:#fff}
 .chip.selico{display:inline-grid;place-items:center;padding:0;width:44px;min-width:44px;background:var(--surface);border-color:var(--line);color:var(--orange)}
 .chip.selico svg{width:21px;height:21px}
+.chip.favico svg{width:20px;height:20px}
+.chip.favico.on::after{animation:none;opacity:0}
 .chip.selico{position:relative}
 .chip.selico.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .chip.selico.on::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:rgba(255,255,255,.16);box-shadow:0 0 14px 3px color-mix(in srgb,var(--orange) 50%,transparent);opacity:0;will-change:opacity;animation:selbrillo 2.4s ease-in-out infinite}
@@ -500,6 +502,14 @@ main{max-width:1440px;margin:0 auto;padding:24px}
 .cart{position:sticky;top:92px;display:flex;flex-direction:column;max-height:calc(100vh - 116px);max-height:calc(100dvh - 116px)}
 .cart-h{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .cart-h b{font-size:16px;font-weight:800}
+.cart-hb{display:flex;gap:8px;align-items:center}
+.nuevacta{height:36px;padding:0 12px;font-size:13px}.nuevacta svg{width:16px;height:16px}
+.cuentas{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.cuentas::-webkit-scrollbar{display:none}
+.cta{flex:none;display:flex;align-items:center;gap:4px;padding:7px 6px 7px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.cta-t{display:flex;flex-direction:column;line-height:1.15}.cta-t b{font-size:13.5px;font-weight:800}.cta-t small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.cta.on{background:var(--orange);border-color:var(--orange);color:#fff}.cta.on small{color:rgba(255,255,255,.88)}
+.cta-x{width:26px;height:26px;border:0;background:transparent;color:inherit;opacity:.6;border-radius:50%;display:grid;place-items:center}.cta-x svg{width:14px;height:14px}
 .cart-list{overflow:auto;flex:1;padding:6px 0}
 .cl{padding:12px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;border-bottom:1px solid var(--line-2)}
 .cl:last-child{border-bottom:0}
@@ -1551,20 +1561,25 @@ function btFiltros(base){
   </div>`;
 }
 function viewVenta(){
+  if(U.cat==='fav'){ U.cat='all'; U.sub='all'; U.sub2='all'; U.favs=true; }   /* antiguo chip «Favoritos» */
   const BS=bettaSec(), esB=!!BS&&U.cat===BS.id;
   const list = S.products
-    .filter(p => U.cat==='all' || (U.cat==='fav' ? p.fav : inCat(p, esB?U.cat:(U.sub2!=='all'?U.sub2:U.sub!=='all'?U.sub:U.cat))))
+    .filter(p => U.cat==='all' || inCat(p, esB?U.cat:(U.sub2!=='all'?U.sub2:U.sub!=='all'?U.sub:U.cat)))
     .filter(p => !esB || btPasa(p))
     .filter(p => !U.bsel || isSel(p))
+    .filter(p => !U.favs || p.fav)
     .filter(p => matchQ(p, U.q))
     .filter(p => U.showOut || hayStock(p))
     .sort((a,b)=>a.name.localeCompare(b.name,'es'));
   const cats = secList().filter(c=>countIn(c.id)>0);
-  const subs = (U.cat!=='all'&&U.cat!=='fav'&&!esB) ? subsOf(U.cat).filter(c=>countIn(c.id)>0) : [];
+  const subs = (U.cat!=='all'&&!esB) ? subsOf(U.cat).filter(c=>countIn(c.id)>0) : [];
   const subs2 = (subs.length&&U.sub!=='all') ? subsOf(U.sub).filter(c=>countIn(c.id)>0) : [];
-  const favs = favList().filter(p=>U.showOut||hayStock(p));
-  const showFavSec = favs.length && U.cat==='all' && !U.q;
-  const favSec = showFavSec ? `<div class="sec-h fav"><b>${I.starF}Favoritos</b><small>ordenados por lo que más vendes</small></div><div class="grid favgrid">${favs.map(pcard).join('')}</div>` : '';
+  /* Favoritos arriba del todo en cualquier vista (sección, búsqueda, filtros), ordenados por lo que más vendes; sin repetirse abajo */
+  const hayFav = S.products.some(p=>p.fav&&(U.showOut||hayStock(p)));
+  const m = soldMap();
+  const favL = list.filter(p=>p.fav).sort((a,b)=>(hayStock(b)-hayStock(a))||(m[b.id]||0)-(m[a.id]||0)||a.name.localeCompare(b.name,'es'));
+  const resto = U.favs ? [] : list.filter(p=>!p.fav);
+  const favSec = favL.length ? `<div class="sec-h fav"><b>${I.starF}Favoritos</b><small>ordenados por lo que más vendes</small></div><div class="grid favgrid">${favL.map(pcard).join('')}</div>` : '';
 
   return `<div class="pos">
     <section>
@@ -1576,9 +1591,9 @@ function viewVenta(){
       </div>
       <div class="chips vchips">
         <button class="chip ${U.cat==='all'?'on':''}" onclick="U.cat='all';U.sub='all';U.sub2='all';render()">Todos</button>
-        ${favs.length?`<button class="chip favchip ${U.cat==='fav'?'on':''}" onclick="U.cat='fav';U.sub='all';U.sub2='all';render()">${I.starF}Favoritos</button>`:''}
         ${cats.map(c=>`<button class="chip ${U.cat===c.id?'on':''}" onclick="U.cat='${c.id}';U.sub='all';U.sub2='all';U.bsex='all';U.btipo='all';render()">${esc(c.name)}</button>`).join('')}
         ${(()=>{ const hay=S.products.some(p=>isSel(p)&&(U.showOut||hayStock(p))); return hay||U.bsel?`<button class="chip selico ${U.bsel?'on':''}" onclick="U.bsel=!U.bsel;render()" title="Selección Bettarea" aria-label="Selección Bettarea">${SELLO}</button>`:''; })()}
+        ${hayFav||U.favs?`<button class="chip selico favico ${U.favs?'on':''}" onclick="U.favs=!U.favs;render()" title="Solo favoritos" aria-label="Solo favoritos">${I.starF}</button>`:''}
       </div>
       ${esB?btFiltros(S.products.filter(p=>inCat(p,BS.id)&&matchQ(p,U.q))):''}
       ${subs.length?`<div class="chips vchips subchips">
@@ -1590,7 +1605,7 @@ function viewVenta(){
         ${subs2.map(c=>`<button class="chip ${U.sub2===c.id?'on':''}" onclick="U.sub2='${c.id}';render()">${esc(c.name)}</button>`).join('')}
       </div>`:''}
       ${favSec}
-      ${list.length ? `${favSec?'<div class="sec-h"><b>Todos los productos</b></div>':''}<div class="grid">${list.map(pcard).join('')}</div>`
+      ${list.length ? (resto.length?`${favSec?'<div class="sec-h"><b>Resto de productos</b></div>':''}<div class="grid">${resto.map(pcard).join('')}</div>`:'')
       : emptyState(S.products.length?'No hay resultados':'Aún no hay productos', S.products.length?'Prueba con otra categoría o búsqueda.':'Ve a Productos para dar de alta tu primer pez.', !S.products.length)}
     </section>
     ${cartPanel()}
@@ -1634,6 +1649,39 @@ function goGestion(){ if(U.view!=='gestion'&&SEG_PASA!=='gestion'&&SEG.ges&&SEG.
 function lineTotal(p,l){ return l.price!=null ? r2(l.qty*l.price) : priceFor(p,l.qty).total; }
 function cartDescuento(sub){ const d=U.cdisc; if(!d||!U.cart.length) return 0; return r2(Math.min(sub, d.pct?sub*d.pct/100:(+d.amt||0))); }
 function cartTotal(){ const sub=cartSub(); return r2(sub-cartDescuento(sub)); }
+/* ---------- Varias cuentas (cestas) a la vez: el cliente duda y se cobra a otro ----------
+   U.cart / U.cdisc son siempre los de la cuenta activa (U.ci); U.cuentas guarda todas. */
+U.cuentas=null; U.ci=0;
+function cuentasSync(){ if(!U.cuentas) U.cuentas=[{n:1,cart:U.cart,cdisc:U.cdisc||null}]; const c=U.cuentas[U.ci]; if(c){ c.cart=U.cart; c.cdisc=U.cdisc||null; } }
+function cuentaCargar(i){ U.ci=i; const c=U.cuentas[i]; U.cart=c.cart; U.cdisc=c.cdisc; }
+function cuentaTotal(c){ const a=U.cart, d=U.cdisc; U.cart=c.cart; U.cdisc=c.cdisc; const sub=cartSub(), t=r2(sub-cartDescuento(sub)); U.cart=a; U.cdisc=d; return t; }
+const cuentaUds=c=>c.cart.reduce((a,l)=>a+l.qty,0);
+function cuentaIr(i){ cuentasSync(); if(!U.cuentas[i]) return; cuentaCargar(i); render(); }
+function cuentaNueva(){ cuentasSync();
+  if(U.cuentas.length>=5) return toast('Como máximo 5 cuentas abiertas');
+  const n=Math.max(...U.cuentas.map(c=>c.n))+1; U.cuentas.push({n,cart:[],cdisc:null});
+  cuentaCargar(U.cuentas.length-1); render(); toast(`Cuenta ${n} abierta · la anterior queda guardada`); }
+function cuentaQuitar(i){ U.cuentas.splice(i,1);
+  if(!U.cuentas.length) U.cuentas=[{n:1,cart:[],cdisc:null}];
+  if(U.cuentas.length===1) U.cuentas[0].n=1;
+  let k=U.ci; if(i<k) k--; if(k>=U.cuentas.length) k=U.cuentas.length-1; cuentaCargar(Math.max(0,k)); }
+function cuentaCerrar(i){ cuentasSync(); const c=U.cuentas[i]; if(!c) return;
+  const go=()=>{ cuentaQuitar(i); render(); };
+  if(!c.cart.length) return go();
+  modal(`Cerrar la cuenta ${c.n}`,`<p>La <b>cuenta ${c.n}</b> tiene ${cuentaUds(c)} ${cuentaUds(c)===1?'producto':'productos'} (${eur(cuentaTotal(c))}) sin cobrar. ¿La cierras y los quitas?</p>`,()=>{ closeModal(); go(); },'Cerrar cuenta','btn-d'); }
+/* Tras cobrar: la cuenta cobrada se cierra y se vuelve a la que estaba esperando */
+function cuentaTrasVenta(){ if(!U.cuentas||U.cuentas.length<2) return;
+  const n=U.cuentas[U.ci].n; cuentaQuitar(U.ci);
+  let k=U.ci; const llenas=U.cuentas.map((c,j)=>c.cart.length?j:-1).filter(j=>j>=0);
+  if(llenas.length&&!U.cuentas[k].cart.length) k=llenas[llenas.length-1];
+  cuentaCargar(k); setTimeout(()=>toast(`Cuenta ${n} cobrada · vuelves a la cuenta ${U.cuentas[k].n}`),700); }
+/* Unidades de un producto en todas las cuentas abiertas (para avisar del stock) */
+function enCuentas(id){ cuentasSync(); return U.cuentas.reduce((a,c)=>a+c.cart.filter(l=>l.id===id).reduce((b,l)=>b+l.qty,0),0); }
+function cuentasBar(){
+  const C=U.cuentas; if(!C||C.length<2) return '';
+  return `<div class="cuentas">${C.map((c,i)=>{ const on=i===U.ci, u=cuentaUds(on?{cart:U.cart}:c);
+    return `<div class="cta ${on?'on':''}" onclick="cuentaIr(${i})"><span class="cta-t"><b>Cuenta ${c.n}</b><small>${u?`${u} ud${u===1?'':'s'} · ${eur(on?r2(cartSub()-cartDescuento(cartSub())):cuentaTotal(c))}`:'vacía'}</small></span><button class="cta-x" onclick="event.stopPropagation();cuentaCerrar(${i})" aria-label="Cerrar cuenta ${c.n}">${I.x}</button></div>`; }).join('')}</div>`;
+}
 function cartSub(){ return r2(U.cart.reduce((a,l)=>{ if(l.custom) return a+r2(l.qty*l.custom.price); const p=S.products.find(x=>x.id===l.id); return a+(p?lineTotal(p,l):0); },0)); }
 
 function cartPanel(){
@@ -1656,7 +1704,8 @@ function cartPanel(){
       <div class="cl-act"><button class="icon-btn danger" onclick="rm('${p.id}')" aria-label="Eliminar">${I.trash}</button></div>
     </div>`;}).join('');
   return `<aside class="card cart ${U.cartOpen?'open':''}">
-    <div class="cart-h"><b>Cesta</b>${U.cart.length?`<button class="btn btn-t" onclick="U.cart=[];U.cdisc=null;U.cartOpen=false;render()">Vaciar</button>`:''}</div>
+    <div class="cart-h"><b>${U.cuentas&&U.cuentas.length>1?`Cuenta ${U.cuentas[U.ci].n}`:'Cesta'}</b><span class="cart-hb">${U.cart.length?`<button class="btn btn-t" onclick="U.cart=[];U.cdisc=null;render()">Vaciar</button>`:''}${U.cart.length||(U.cuentas&&U.cuentas.length>1)?`<button class="btn btn-g nuevacta" onclick="cuentaNueva()" title="Deja esta cuenta guardada y abre otra para cobrar a otro cliente">${I.plus}Nueva cuenta</button>`:''}</span></div>
+    ${cuentasBar()}
     <div class="cart-list">${lines || `<div class="cart-empty">${I.bag}<div>La cesta está vacía</div></div>`}</div>
     <div class="cart-f">
       ${(()=>{ if(!U.cart.length) U.cdisc=null; const sub=cartSub(), d=cartDescuento(sub);
@@ -1742,14 +1791,14 @@ document.addEventListener('click',e=>{ if(LPR.hecho&&e.target.closest&&e.target.
 document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#app .pc')) e.preventDefault(); },true);
 function addToCart(id){
   const p=S.products.find(x=>x.id===id); if(!p) return;
-  const l=U.cart.find(x=>x.id===id); const cur=l?l.qty:0;
+  const l=U.cart.find(x=>x.id===id); const cur=enCuentas(id);
   const add=()=>{ const x=U.cart.find(y=>y.id===id); x ? x.qty++ : U.cart.push({id,qty:1}); render(); };
   if (stockOn() && cur>=(+p.stock||0) && !(l&&l.force)) return askNoStock(p,()=>{ add(); const x=U.cart.find(y=>y.id===id); if(x) x.force=true; render(); });
   add();
 }
 function chg(id,d){ const l=U.cart.find(x=>x.id===id); const p=S.products.find(x=>x.id===id); if(!l) return; d=+d;
   if(l.custom){ l.qty+=d; if(l.qty<=0) U.cart=U.cart.filter(x=>x!==l); render(); return; }
-  if(stockOn() && d>0 && l.qty+d>(+p.stock||0) && !l.force) return askNoStock(p,()=>{ l.force=true; l.qty+=d; render(); });
+  if(stockOn() && d>0 && enCuentas(id)+d>(+p.stock||0) && !l.force) return askNoStock(p,()=>{ l.force=true; l.qty+=d; render(); });
   l.qty+=d; if(l.qty<=0) U.cart=U.cart.filter(x=>x!==l); render(); }
 function rm(id){ U.cart=U.cart.filter(x=>x.id!==id); render(); }
 
@@ -1784,7 +1833,7 @@ async function registerSale(pago){
     if(pago){ sale.pay=pago.k; if(pago.dado!=null){ sale.given=pago.dado; sale.change=r2(pago.dado-total); } }
     if(vfOn()){ sale.vf=await vfAlta(sale); sale.no=sale.vf.num; }
     await Store.put('sales',sale);
-    U.cart=[]; U.cdisc=null; U.cartOpen=false; render();
+    U.cart=[]; U.cdisc=null; U.cartOpen=false; cuentaTrasVenta(); render();
     const pn=pago?' · '+pagoNombre(pago.k):'';
     if(PR.autoPrint && PR.status==='on'){ toast('Venta registrada'+pn+' · imprimiendo ticket'); printReceipt(sale); }
     else toast('Venta registrada · '+eur(total)+pn+(PR.autoPrint?' · impresora sin conectar':''));
@@ -2786,7 +2835,7 @@ async function rsBorrar(){
       await rsVaciar('products','products');
       try{ const db=await fotosAbrir(); await new Promise(ok=>{ const t=db.transaction('f','readwrite'); t.objectStore('f').clear(); t.oncomplete=ok; t.onerror=ok; }); }catch(e){}
       for(const x in FOTOS) delete FOTOS[x];
-      U.cart=[];
+      U.cart=[]; U.cdisc=null; U.cuentas=null; U.ci=0;
       lsSave();
     } else {
       for(const [c,key] of [['sales','sales'],['closures','closures'],['products','products'],['categories','cats'],['reminders','reminders'],['bajas','bajas'],['vfreg','vfreg']]) await rsVaciar(c,key);
@@ -4252,7 +4301,7 @@ async function removeDemo(){
   for (const p of list){ await withRetry(()=>Store.del('products',p.id)); step(); }
 }
 async function resetAll(){
-  U.cart=[];
+  U.cart=[]; U.cdisc=null; U.cuentas=null; U.ci=0;
   if (S.mode==='local'){
     S.sales=[]; S.closures=[]; S.cats=DEMO.cats.map(c=>({...c})); S.products=DEMO.products.map(p=>dp(p));
     lsSave(); render(); return;
@@ -5119,7 +5168,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.53';
+const APP_VERSION='0.9.55';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
