@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.75">
+<meta name="app-version" content="0.9.81">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -361,7 +361,15 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
 .te-pay{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}.te-pay>span{font-size:12.5px;color:var(--muted);font-weight:700;margin-right:4px}
 .te-hist{margin-top:10px;font-size:12px;color:var(--muted)}
 .pgh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
-.pgh h3{margin:0}.pgh b{font-size:26px;font-weight:800;color:var(--orange-d)}
+.pgh h3{margin:0}
+.chip.stcria{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.chip.stcria svg{width:20px;height:20px}
+.chip.stcria.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.pgtk{align-self:center;margin-left:auto;margin-right:4px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:700 14px/1 inherit;cursor:pointer;flex:none}
+.pgtk svg{width:18px;height:18px}
+.pgtk:active{transform:scale(.96)}
+.pgsw{width:32px;height:19px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.pgsw::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.pgtk.on{border-color:var(--orange);color:var(--orange-d)}.pgtk.on .pgsw{background:var(--orange)}.pgtk.on .pgsw::after{transform:translateX(13px)}.pgh b{font-size:26px;font-weight:800;color:var(--orange-d)}
 .pgrid{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
 .pgrid.n2,.pgrid.n4{grid-template-columns:repeat(2,1fr)}
 .pgrid.n5{grid-template-columns:repeat(6,1fr)}.pgrid.n5 .pgbtn{grid-column:span 2}.pgrid.n5 .pgbtn:nth-child(4){grid-column:2/span 2}
@@ -483,6 +491,14 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
 .lpf{display:flex;flex-direction:column;gap:6px;margin-top:14px}
 .lpf label{font-size:12px;font-weight:700;color:var(--ink-2)}
 .dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.prtab{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.prtab button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink-2);cursor:pointer}
+.prtab button small{color:var(--muted);font-size:12px}
+.prtab button.on{border-color:var(--orange);background:var(--orange-50);color:var(--orange-d)}
+.tchip.dotro{display:flex;align-items:center;justify-content:center;gap:2px;cursor:text;padding:0 8px}
+.tchip.dotro input{width:3.2em;min-width:0;border:0;background:transparent;font:inherit;color:inherit;text-align:center;outline:none;padding:0}
+.tchip.dotro input::placeholder{color:var(--muted);font-weight:600}
+.tchip.dotro:focus-within{border-color:var(--orange)}
 .dgrid .tchip{height:44px}
 .lpsum{margin-top:12px;color:var(--ink-2);min-height:20px}
 .modal .acts .btn-t{padding:0 8px}
@@ -1650,8 +1666,8 @@ const bettaSec=()=>secList().find(c=>/betta/i.test(c.name));
 const btTxt=p=>normTx([p.name,p.tech,...catPath(p.catId).map(c=>c.name)].join(' '));
 function btSexo(p){ const pa=normTx(catPath(p.catId).map(c=>c.name).join(' ')); if(/mach/.test(pa)) return 'm'; if(/hembr/.test(pa)) return 'h'; const n=normTx(p.name||''); if(/\bmacho/.test(n)) return 'm'; if(/\bhembra/.test(n)) return 'h'; return ''; }
 const esBetta=p=>{ const b=bettaSec(); return !!(b&&p&&p.catId&&inCat(p,b.id)); };
-const btSel=p=>p&&p.sel===true?true:(p&&p.sel===false?false:/seleccion/.test(btTxt(p)));
-/* Selección Bettarea: en bettas se detecta también por nombre; en el resto de productos solo si se marca */
+const btSel=p=>!!(p&&p.sel===true); /* Cría Bettarea: solo si se marca en la ficha */
+/* Cría Bettarea (antes «Selección Bettarea»): control interno, solo si se marca en la ficha. No sale en el ticket */
 /* Productos que no son seres vivos (equipo, accesorios, alimentación): sin nombre técnico ni Selección */
 const esInerte=p=>{ if(!p||!p.catId) return false; const pa=catPath(p.catId); return !!pa.length&&/equipo|accesori|aliment|comida/.test(normTx(pa[0].name)); };
 const fechaOn=()=>{ try{ return localStorage.getItem('bettarea-fecha')!=='0'; }catch(e){ return true; } };
@@ -1703,7 +1719,7 @@ function viewVenta(){
       <div class="chips vchips">
         <button class="chip ${U.cat==='all'?'on':''}" onclick="U.cat='all';U.sub='all';U.sub2='all';render()">Todos</button>
         ${cats.map(c=>`<button class="chip ${U.cat===c.id?'on':''}" onclick="U.cat='${c.id}';U.sub='all';U.sub2='all';U.bsex='all';U.btipo='all';render()">${esc(c.name)}</button>`).join('')}
-        ${(()=>{ const hay=S.products.some(p=>isSel(p)&&(U.showOut||hayStock(p))); return hay||U.bsel?`<button class="chip selico ${U.bsel?'on':''}" onclick="U.bsel=!U.bsel;render()" title="Selección Bettarea" aria-label="Selección Bettarea">${SELLO}</button>`:''; })()}
+        ${(()=>{ const hay=S.products.some(p=>isSel(p)&&(U.showOut||hayStock(p))); return hay||U.bsel?`<button class="chip selico ${U.bsel?'on':''}" onclick="U.bsel=!U.bsel;render()" title="Cría Bettarea" aria-label="Cría Bettarea">${SELLO}</button>`:''; })()}
         ${hayFav||U.favs?`<button class="chip selico favico ${U.favs?'on':''}" onclick="U.favs=!U.favs;render()" title="Solo favoritos" aria-label="Solo favoritos">${I.starF}</button>`:''}
       </div>
       ${esB?btFiltros(S.products.filter(p=>inCat(p,BS.id)&&matchQ(p,U.q))):''}
@@ -1740,7 +1756,7 @@ function pcard(p){
   const so=stockOn(), st=so?(+p.stock||0):1, ic=(U.cart.find(l=>l.id===p.id)||{}).qty||0;
   const lot=(p.lotsOn&&p.lots&&p.lots.length)?p.lots.slice().sort((a,b)=>a.qty-b.qty)[0]:null;
   return `<button class="pc ${st<=0?'dis':''} ${isSel(p)?'esp':''}" data-pid="${p.id}" onclick="addToCart('${p.id}')">
-    <div class="ph">${thumb(p)}${st<=0?`<span class="agx" title="Sin stock"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="36" cy="36" r="33"/><path d="M24 24l24 24M48 24 24 48"/></svg></span>`:''}${isSel(p)?`<span class="selb" title="Selección Bettarea">${SELLO}</span>`:''}${enOferta(p)?`<span class="ofb">−${ofPct(p)} %</span>`:''}</div>
+    <div class="ph">${thumb(p)}${st<=0?`<span class="agx" title="Sin stock"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="36" cy="36" r="33"/><path d="M24 24l24 24M48 24 24 48"/></svg></span>`:''}${isSel(p)?`<span class="selb" title="Cría Bettarea">${SELLO}</span>`:''}${enOferta(p)?`<span class="ofb">−${ofPct(p)} %</span>`:''}</div>
     ${lot?`<span class="lotb${silCls(p)}">${lot.qty} × ${eur(lot.price)}</span>`:''}
     ${ic?`<span class="incart">${ic}</span>`:p.fav?`<span class="favb">${I.starF}</span>`:''}
     <div class="bd">
@@ -1798,12 +1814,12 @@ function cartSub(){ return r2(U.cart.reduce((a,l)=>{ if(l.custom) return a+r2(l.
 function cartPanel(){
   U.cart = U.cart.filter(l=>l.custom||S.products.some(p=>p.id===l.id));
   const lines = U.cart.map(l=>{
-    if(l.custom) return `<div class="cl">
-      <div><div class="nm">${l.custom.name?esc(l.custom.name):'<span class="muted-i">Venta sin texto</span>'}</div><div class="meta"><span class="mtag2">Manual</span> ${eur(l.custom.price)} / ud</div></div>
+    if(l.custom){ const cb=l.custom.base, cov=cb!=null&&cb!==l.custom.price; return `<div class="cl ${cov?'clov':''}" ondblclick="if(!event.target.closest('button'))openLinePrice('${l.id}')">
+      <div><div class="nm">${l.custom.name?esc(l.custom.name):'<span class="muted-i">Venta sin texto</span>'}</div><div class="meta"><span class="mtag2">Manual</span> ${cov?`<s>${eur(cb)}</s> `:''}${eur(l.custom.price)} / ud</div>${cov?`<div class="save">${l.custom.disc?`Descuento ${l.custom.disc}%`:'Precio cambiado'}${l.custom.price<cb?` · −${eur(r2(l.qty*(cb-l.custom.price)))}`:''}</div>`:''}</div>
       <div class="lt num">${eur(r2(l.qty*l.custom.price))}</div>
       <div class="qty"><button onclick="chg('${l.id}',-1)" aria-label="Restar">${I.minus}</button><span class="num">${l.qty}</span><button onclick="chg('${l.id}',1)" aria-label="Sumar">${I.plus}</button></div>
       <div class="cl-act"><button class="icon-btn danger" onclick="rm('${l.id}')" aria-label="Eliminar">${I.trash}</button></div>
-    </div>`;
+    </div>`; }
     const p=S.products.find(x=>x.id===l.id); const pr=priceFor(p,l.qty), ov=l.price!=null;
     const lb=lotBreak(p,l.qty), nd=ov?null:lotNudge(p,l.qty);
     return `<div class="cl ${ov?'clov':''}" ondblclick="if(!event.target.closest('button'))openLinePrice('${p.id}')">
@@ -1829,22 +1845,35 @@ function cartPanel(){
 
 /* ---------- Cambiar el precio de una línea de la cesta (doble toque) ---------- */
 const DTOS=[10,15,20,25,30,40,50]; let LP=null;
+/* Casilla «Otro %» al final de los descuentos fijos: un porcentaje cualquiera (p. ej. 12 o 7,5) que recalcula el precio al momento */
+function dtoOtro(k,act){ const v=act!=null&&!DTOS.includes(act)?String(act).replace('.',','):'';
+  return `<label class="tchip dotro ${v?'on':''}"><span>−</span><input id="${k}-pct" inputmode="decimal" maxlength="5" placeholder="Otro" value="${v}" oninput="dtoPct('${k}',this.value)"><span>%</span></label>`; }
+function dtoPct(k,raw){ const d=r2(num(raw)), ok=raw.trim()!==''&&d>0&&d<=100, box=document.getElementById(k+'-pct');
+  document.querySelectorAll('#modal .dgrid .tchip').forEach(b=>b.classList.toggle('on', b.classList.contains('dotro')&&ok));
+  if(k==='lp'){ if(!ok){ LP.disc=null; return lpSum(); } LP.disc=d; LP.val=String(r2(LP.base*(1-d/100))).replace('.',','); const i=$('#lp-in'); if(i) i.value=LP.val; lpSum(); }
+  else { if(!ok){ CD.pct=null; return cdSum(); } CD.pct=d; CD.val=String(r2(CD.sub*(1-d/100))).replace('.',','); const i=$('#cd-in'); if(i) i.value=CD.val; cdSum(); } }
+function dtoLimpiar(k){ const i=document.getElementById(k+'-pct'); if(i){ i.value=''; } const o=document.querySelector('#modal .dotro'); if(o) o.classList.remove('on'); }
 function openLinePrice(id){
-  const l=U.cart.find(x=>x.id===id), p=S.products.find(x=>x.id===id); if(!l||!p) return;
-  LP={id, base:+p.price||0, disc:l.disc||null, val:l.price!=null?String(l.price).replace('.',','):''};
+  const l=U.cart.find(x=>x.id===id); if(!l) return;
+  if(l.custom){ const b=l.custom.base!=null?l.custom.base:(+l.custom.price||0), cam=l.custom.base!=null&&l.custom.base!==l.custom.price;
+    LP={id, base:b, disc:l.custom.disc||null, val:cam?String(l.custom.price).replace('.',','):''}; }
+  else { const p=S.products.find(x=>x.id===id); if(!p) return;
+    LP={id, base:+p.price||0, disc:l.disc||null, val:l.price!=null?String(l.price).replace('.',','):''}; }
   drawLinePrice(); capaOn($('#modal')); $('#ov').classList.add('on');
   setTimeout(()=>{ const i=$('#lp-in'); if(i&&!LP.disc){ i.focus(); i.select(); } },150);
 }
 function drawLinePrice(){
-  const p=S.products.find(x=>x.id===LP.id), l=U.cart.find(x=>x.id===LP.id); if(!p||!l) return closeModal();
+  const l=U.cart.find(x=>x.id===LP.id); if(!l) return closeModal();
+  const p=l.custom?{name:l.custom.name||'Venta manual'}:S.products.find(x=>x.id===LP.id); if(!p) return closeModal();
+  const cambiado=l.custom?(l.custom.base!=null&&l.custom.base!==l.custom.price):l.price!=null;
   const v=num(LP.val), has=LP.val!=='' && v>=0;
   $('#modal').innerHTML=`<h3>Cambiar precio</h3><p>${esc(p.name)} · precio normal <b>${eur(LP.base)}</b> / ud · ${l.qty} ud${l.qty>1?'s':''}</p>
     <div class="lpf"><label>Precio por unidad para esta venta (€)</label>
-      <input class="inp big" id="lp-in" inputmode="decimal" placeholder="${eur(LP.base).replace(/\s*€/,'')}" value="${esc(LP.val)}" oninput="LP.val=this.value;LP.disc=null;lpSum()"></div>
+      <input class="inp big" id="lp-in" inputmode="decimal" placeholder="${eur(LP.base).replace(/\s*€/,'')}" value="${esc(LP.val)}" oninput="LP.val=this.value;LP.disc=null;dtoLimpiar('lp');lpSum()"></div>
     <div class="lpf"><label>O aplica un descuento</label>
-      <div class="dgrid">${DTOS.map(d=>`<button class="tchip ${LP.disc===d?'on':''}" onclick="LP.disc=${d};LP.val=String(r2(LP.base*(1-${d}/100))).replace('.',',');drawLinePrice()">−${d}%</button>`).join('')}</div></div>
+      <div class="dgrid">${DTOS.map(d=>`<button class="tchip ${LP.disc===d?'on':''}" onclick="LP.disc=${d};LP.val=String(r2(LP.base*(1-${d}/100))).replace('.',',');drawLinePrice()">−${d}%</button>`).join('')}${dtoOtro('lp',LP.disc)}</div></div>
     <div class="lpsum" id="lp-sum"></div>
-    <div class="acts">${l.price!=null?`<button class="btn btn-t" style="margin-right:auto" onclick="lpQuitar()">Quitar cambio</button>`:''}<button class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="lpAplicar()">${I.check}Aplicar</button></div>`;
+    <div class="acts">${cambiado?`<button class="btn btn-t" style="margin-right:auto" onclick="lpQuitar()">Quitar cambio</button>`:''}<button class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="lpAplicar()">${I.check}Aplicar</button></div>`;
   lpSum();
 }
 function lpSum(){ const el=$('#lp-sum'); if(!el) return; const l=U.cart.find(x=>x.id===LP.id); const v=num(LP.val);
@@ -1855,8 +1884,8 @@ function openCartDisc(){ if(!U.cart.length) return; const sub=cartSub(), d=U.cdi
   CD={sub, pct:d&&d.pct||null, val:d&&!d.pct?String(r2(sub-cartDescuento(sub))).replace('.',','):''}; drawCartDisc(); capaOn($('#modal')); $('#ov').classList.add('on'); }
 function drawCartDisc(){
   $('#modal').innerHTML=`<h3>Descuento en todo el ticket</h3><p>Subtotal de la cesta: <b>${eur(CD.sub)}</b></p>
-    <div class="lpf"><label>Total final que paga el cliente (€)</label><input class="inp big" id="cd-in" inputmode="decimal" placeholder="${eur(CD.sub).replace(/\s*€/,'')}" value="${esc(CD.val)}" oninput="CD.val=this.value;CD.pct=null;cdSum();document.querySelectorAll('.dgrid .tchip').forEach(b=>b.classList.remove('on'))"></div>
-    <div class="lpf"><label>O aplica un descuento</label><div class="dgrid">${DTOS.map(d=>`<button class="tchip ${CD.pct===d?'on':''}" onclick="CD.pct=${d};CD.val=String(r2(CD.sub*(1-${d}/100))).replace('.',',');drawCartDisc()">−${d}%</button>`).join('')}</div></div>
+    <div class="lpf"><label>Total final que paga el cliente (€)</label><input class="inp big" id="cd-in" inputmode="decimal" placeholder="${eur(CD.sub).replace(/\s*€/,'')}" value="${esc(CD.val)}" oninput="CD.val=this.value;CD.pct=null;dtoLimpiar('cd');cdSum();document.querySelectorAll('.dgrid .tchip').forEach(b=>b.classList.remove('on'))"></div>
+    <div class="lpf"><label>O aplica un descuento</label><div class="dgrid">${DTOS.map(d=>`<button class="tchip ${CD.pct===d?'on':''}" onclick="CD.pct=${d};CD.val=String(r2(CD.sub*(1-${d}/100))).replace('.',',');drawCartDisc()">−${d}%</button>`).join('')}${dtoOtro('cd',CD.pct)}</div></div>
     <div class="lpsum" id="cd-sum"></div>
     <div class="acts">${U.cdisc?`<button class="btn btn-t" style="margin-right:auto" onclick="U.cdisc=null;closeModal();render();toast('Descuento quitado')">Quitar descuento</button>`:''}<button class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="cdAplicar()">${I.check}Aplicar</button></div>`;
   cdSum();
@@ -1867,8 +1896,12 @@ function cdAplicar(){ if(CD.val===''){ closeModal(); return; } const v=r2(num(CD
   U.cdisc=CD.pct?{pct:CD.pct}:{amt:r2(CD.sub-v)}; closeModal(); render(); toast(CD.pct?`Descuento del ${CD.pct}% en todo el ticket`:'Total del ticket cambiado'); }
 function lpAplicar(){ const l=U.cart.find(x=>x.id===LP.id); if(!l) return closeModal();
   if(LP.val===''){ closeModal(); return; } const v=r2(num(LP.val)); if(!(v>=0)){ toast('Pon un precio válido'); return; }
-  l.price=v; l.disc=LP.disc||null; closeModal(); render(); toast(l.disc?`Descuento del ${l.disc}% aplicado`:'Precio cambiado para esta venta'); }
-function lpQuitar(){ const l=U.cart.find(x=>x.id===LP.id); if(l){ delete l.price; delete l.disc; } closeModal(); render(); toast('Precio normal'); }
+  if(l.custom){ if(l.custom.base==null) l.custom.base=+l.custom.price||0; l.custom.price=v; l.custom.disc=LP.disc||null; }
+  else { l.price=v; l.disc=LP.disc||null; }
+  closeModal(); render(); toast(LP.disc?`Descuento del ${LP.disc}% aplicado`:'Precio cambiado para esta venta'); }
+function lpQuitar(){ const l=U.cart.find(x=>x.id===LP.id);
+  if(l&&l.custom){ if(l.custom.base!=null) l.custom.price=l.custom.base; delete l.custom.base; delete l.custom.disc; }
+  else if(l){ delete l.price; delete l.disc; } closeModal(); render(); toast('Precio normal'); }
 function toggleShowOut(){ U.showOut=!U.showOut; try{ localStorage.setItem('bettarea-sinstock',U.showOut?'1':'0'); }catch(e){} render(); }
 /* Sin stock: se pregunta una vez y, si se acepta, se puede vender igualmente (por si aún no está dado de alta) */
 function askNoStock(p,cb){
@@ -1929,7 +1962,9 @@ async function registerSale(pago){
   try{
     const items=[];
     for (const l of U.cart){
-      if(l.custom){ items.push({pid:null,name:l.custom.name||'',qty:l.qty,unit:l.custom.price,total:r2(l.qty*l.custom.price),saved:0,manual:true,catId:l.custom.catId||''}); continue; }
+      if(l.custom){ const cu=l.custom, tot=r2(l.qty*cu.price), bs=cu.base!=null?+cu.base:null, sv=bs!=null?r2(l.qty*bs-tot):0;
+        items.push(sv>0?{pid:null,name:cu.name||'',qty:l.qty,unit:bs,total:tot,saved:sv,dto:cu.disc?cu.disc+'%':'Precio especial',manual:true,catId:cu.catId||'',...(cu.sel?{sel:true}:{})}
+          :{pid:null,name:cu.name||'',qty:l.qty,unit:cu.price,total:tot,saved:0,manual:true,catId:cu.catId||'',...(cu.sel?{sel:true}:{})}); continue; }
       const p=S.products.find(x=>x.id===l.id); if(!p) continue;
       if(l.price!=null){ const u=+p.price||0, tot=r2(l.qty*l.price), sv=r2(l.qty*u-tot);
         items.push(Object.assign(sv>0?{pid:p.id,name:p.name,qty:l.qty,unit:u,total:tot,saved:sv,dto:l.disc?l.disc+'%':'Precio especial'}:{pid:p.id,name:p.name,qty:l.qty,unit:l.price,total:tot,saved:0},isSel(p)?{sel:true}:{}));
@@ -1946,8 +1981,9 @@ async function registerSale(pago){
     await Store.put('sales',sale);
     U.cart=[]; U.cdisc=null; U.cartOpen=false; cuentaTrasVenta(); render();
     const pn=pago?' · '+pagoNombre(pago.k):'';
-    if(PR.autoPrint && PR.status==='on'){ toast('Venta registrada'+pn+' · imprimiendo ticket'); printReceipt(sale); }
-    else toast('Venta registrada · '+eur(total)+pn+(PR.autoPrint?' · impresora sin conectar':''));
+    const sinTk=!!(pago&&pago.sinTicket);
+    if(PR.autoPrint && PR.status==='on' && !sinTk){ toast('Venta registrada'+pn+' · imprimiendo ticket'); printReceipt(sale); }
+    else toast('Venta registrada · '+eur(total)+pn+(sinTk?' · sin ticket':PR.autoPrint?' · impresora sin conectar':''));
   }catch(e){ toast('No se pudo registrar la venta'); }
   selling=false; render();
 }
@@ -3151,7 +3187,12 @@ function pagoElegir(k){
   if(k==='efectivo'&&S.settings.pay.cambio){ PG.paso='efq'; PG.dado=''; drawPago(); capaOn($('#modal'),'paym'); $('#ov').classList.add('on'); return; }
   pagoFin({k});
 }
-function pagoFin(pago){ PG=null; $('#modal').classList.remove('paym'); closeModal(); registerSale(pago); }
+/* Botón «Ticket» en la ventana de pago: activado siempre al empezar cada venta; si se apaga, esa venta no imprime ticket */
+function pgTk(){ if(!PG||PG.test||!PR.autoPrint) return ''; const on=PG.tk!==false;
+  return `<button type="button" class="pgtk ${on?'on':''}" onclick="pgTkCambiar(this)" title="Imprimir ticket de esta venta">${I.printer}<span>${on?'Con ticket':'Sin ticket'}</span><i class="pgsw"></i></button>`; }
+function pgTkCambiar(el){ if(!PG) return; PG.tk=PG.tk===false; const on=PG.tk!==false;
+  document.querySelectorAll('#modal .pgtk').forEach(b=>{ b.classList.toggle('on',on); const t=b.querySelector('span'); if(t) t.textContent=on?'Con ticket':'Sin ticket'; }); }
+function pagoFin(pago){ if(PG&&PG.tk===false&&pago) pago=Object.assign({},pago,{sinTicket:true}); PG=null; $('#modal').classList.remove('paym'); closeModal(); registerSale(pago); }
 function pagoCerrar(){ PG=null; $('#modal').classList.remove('paym'); closeModal(); }
 function pagoTecla(t){
   let v=PG.dado;
@@ -3170,14 +3211,14 @@ function drawCambio(){
 function drawPago(){
   const act=PAGOS.filter(x=>S.settings.pay.m[x.k]);
   if(PG.paso==='medios'){
-    $('#modal').innerHTML=`<div class="pgh"><h3>¿Cómo paga?</h3><b class="num">${eur(PG.total)}</b></div>
+    $('#modal').innerHTML=`<div class="pgh"><h3>¿Cómo paga?</h3>${pgTk()}<b class="num">${eur(PG.total)}</b></div>
       <div class="pgrid n${act.length}">${act.map(x=>`<button class="pgbtn" onclick="pagoElegir('${x.k}')"><span class="pgi">${x.ic}</span><b>${x.n}</b></button>`).join('')}</div>
       <div class="acts"><button class="btn btn-g" onclick="pagoCerrar()">Cancelar</button></div>`;
     return;
   }
   const multi=act.length>1;
   if(PG.paso==='efq'){
-    $('#modal').innerHTML=`<div class="pgh"><h3>Efectivo</h3><b class="num">${eur(PG.total)}</b></div>
+    $('#modal').innerHTML=`<div class="pgh"><h3>Efectivo</h3>${pgTk()}<b class="num">${eur(PG.total)}</b></div>
       <div class="pgrid n2">
         <button class="pgbtn" onclick="pagoFin({k:'efectivo'})"><span class="pgi">${I.check}</span><b>Confirmar venta</b></button>
         <button class="pgbtn" onclick="PG.paso='cambio';drawPago()"><span class="pgi"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="4" width="40" height="56" rx="6"/><rect x="19" y="11" width="26" height="12" rx="2"/><path d="M21 33h0M32 33h0M43 33h0M21 42h0M32 42h0M43 42h0M21 51h0M32 51h0M43 51h0" stroke-width="5"/></svg></span><b>Calcular cambio</b></button>
@@ -3249,7 +3290,7 @@ function drawCalc(multi){
     </div>`;
   }
   const tabs=PG.test?`<div class="cvtabs">${CALCS.map(c=>`<button class="${c.k===st?'on':''}" onclick="PG.style='${c.k}';PG.dado='';PG.hist=[];drawCalc(false)">${c.n}${S.settings.pay.calc===c.k?' ✓':''}</button>`).join('')}</div>`:'';
-  $('#modal').innerHTML=`${tabs}<div class="pgh"><h3>${PG.test?'Vista previa · prueba a tocar':'Calcular cambio'}</h3><b class="num">${T}</b></div><div class="calc-${st}">${body}</div>${calcPie(multi)}`;
+  $('#modal').innerHTML=`${tabs}<div class="pgh"><h3>${PG.test?'Vista previa · prueba a tocar':'Calcular cambio'}</h3>${pgTk()}<b class="num">${T}</b></div><div class="calc-${st}">${body}</div>${calcPie(multi)}`;
   drawCambio(); calcSel();
   if(st==='sencilla') setTimeout(()=>{ const i=$('#sn-in'); i&&i.focus(); },120);
 }
@@ -3544,7 +3585,7 @@ function drawDrawer(){
     <div class="pcol">
     ${esBetta({catId:F.catId})?`<div class="field"><label>Tipo de betta</label><div class="btgrid">${BT_TIPOS.filter(t=>BT_FORMAS.includes(t[0])).map(t=>`<button type="button" class="${F.btipo===t[0]?'on':''}" onclick="F.btipo=F.btipo==='${t[0]}'?'':'${t[0]}';drawDrawer()">${t[1]}</button>`).join('')}</div></div>`:''}
     <div class="toggle ${F.fav?'on':''}" onclick="F.fav=!F.fav;drawDrawer()"><div><b>${I.starF.replace('<svg','<svg class="tstar"')}Favorito</b><small>Sale arriba del todo en Venta</small></div><span class="sw"></span></div>
-    ${esInerte({catId:F.catId})?'':`<div class="toggle selt ${F.sel?'on':''}" onclick="F.sel=!F.sel;drawDrawer()"><div><b>${SELLO}Selección Bettarea</b><small>Ejemplar especial seleccionado</small></div><span class="sw"></span></div>`}
+    ${esInerte({catId:F.catId})?'':`<div class="toggle selt ${F.sel?'on':''}" onclick="F.sel=!F.sel;drawDrawer()"><div><b>${SELLO}Cría Bettarea</b><small>Criado por Bettarea · control interno</small></div><span class="sw"></span></div>`}
     ${fechaOn()?`<div class="field"><label>Fecha de entrada</label><input class="inp" type="date" value="${esc(F.date)}" onchange="F.date=this.value"></div>`:''}
     </div>
     <div class="pcol pfoto"><div class="field"><label>Foto <span class="silhint" id="silhint">· si no pones, se usará ${silSvg({catId:F.catId,name:F.name,tech:F.tech,color:F.color})}</span></label></div>${photoBox()}<div id="pcolor">${colorBox()}</div></div>
@@ -3563,7 +3604,7 @@ function altaBarra(){ const V=F.voz, r=V.res, esc2=x=>esc(String(x));
     <button type="button" class="dcmic altamic ${VOZ.on&&VOZ.dest==='alta'?'on':''}" id="alta-mic" onclick="altaDictar()" aria-label="Dictar el producto">${I.mic}</button>
     <div class="altav-c">
       <textarea class="inp" id="alta-txt" rows="2" oninput="F.voz.txt=this.value" placeholder="${VOZ.on&&VOZ.dest==='alta'?'Te escucho…':'Pulsa el micro y di, por ejemplo: «Dar de alta betta macho Magnum rojo, precio 15 euros, stock 20»'}">${esc(V.txt)}</textarea>
-      ${r?`<div class="avres">${chip(!!r.cat,'Sección'+(r.cat?': '+esc2(catPath(r.cat).map(c=>c.name).join(' › ')):''))}${chip(!!r.name,'Nombre')}${chip(r.price!=null,r.price!=null?'Precio '+eur(r.price):'Falta el precio')}${stockOn()?chip(r.stock!=null,r.stock!=null?'Stock '+r.stock:'Sin stock'):''}${r.color?chip(true,'Color '+esc2(r.colorN)):''}${r.btipo?chip(true,'Tipo '+esc2(r.btipoN)):''}${r.fav?chip(true,'Favorito'):''}${r.sel?chip(true,'Selección'):''}${r.tech?chip(true,'Nombre técnico'):''}<span class="avhint">Revisa la ficha y pulsa <b>Dar de alta</b> (o di «confirmar»)</span></div>`:''}
+      ${r?`<div class="avres">${r.cat?chip(true,'Sección: '+esc2(catPath(r.cat).map(c=>c.name).join(' › '))):''}${r.catNo?`<span class="avc no">${I.x}No existe la sección «${esc2(r.catNo)}»: elígela o créala con +</span>`:''}${r.name?chip(true,'Nombre: '+esc2(r.name)):''}${r.price!=null?chip(true,'Precio '+eur(r.price)):''}${stockOn()&&r.stock!=null?chip(true,'Stock '+r.stock):''}${r.color?chip(true,'Color '+esc2(r.colorN)):''}${r.btipo?chip(true,'Tipo '+esc2(r.btipoN)):''}${r.fav?chip(true,'Favorito'):''}${r.sel?chip(true,'Cría Bettarea'):''}${r.tech?chip(true,'Nombre técnico'):''}<span class="avhint">Revisa la ficha y pulsa <b>Dar de alta</b> (o di «confirmar»)</span></div>`:''}
     </div>
     <button type="button" class="btn btn-g altaok" onclick="altaAplicar()">${I.check}Rellenar</button>
   </div>`; }
@@ -3609,10 +3650,22 @@ function altaInterpretar(txt){
         if(['euros','euro'].includes(antes)||['euros','euro'].includes(tras)){ R.price=n.v; marca(i,n.j+(['euros','euro'].includes(tras)?1:0)); i=n.j-1; continue; }
         if(/^(unidades|uds|ud|ejemplares|piezas|de stock|en stock)$/.test(tras)||(tras==='de'&&W[n.j+1]==='stock')){ R.stock=n.v; marca(i,n.j+1+(tras==='de'?1:0)); i=n.j; continue; } } }
     if(x==='favorito'||x==='favorita'){ R.fav=true; marca(i,i+1); if(W[i-1]==='como'||W[i-1]==='en'){ quitar.add(i-1); if(W[i-2]==='ponlo'||W[i-2]==='marcalo') quitar.add(i-2);} continue; }
-    if((x==='seleccion'&&W[i+1]==='bettarea')){ R.sel=true; marca(i,i+2); continue; }
+    if(((x==='seleccion'||x==='cria')&&W[i+1]==='bettarea')||((x==='de'||x==='cria')&&W[i+1]==='cria'&&W[i+2]==='bettarea')){ const n=x==='de'?3:2; R.sel=true; marca(i,i+n); continue; }
     if((x==='nombre'&&(W[i+1]==='tecnico'||W[i+1]==='cientifico'))){ let j=i+2; while(j<W.length&&!/^(precio|stock|esto|estok|unidades|favorito|seccion|color|a|por)$/.test(W[j])&&!/^\d/.test(W[j])) j++; R.tech=O.slice(i+2,j).join(' '); marca(i,j); i=j-1; continue; }
-    if((x==='seccion'||x==='subseccion'||x==='en')&&(W[i+1]==='de'||W[i+1]==='la'||W[i+1]==='el')) { marca(i,i+2); continue; }
-    if(x==='seccion'||x==='subseccion'){ marca(i,i+1); continue; }
+    if(x==='seccion'||x==='subseccion'||x==='categoria'){
+      // lo que va detrás es el nombre de la sección: se busca entre las secciones y subsecciones que existen
+      let a=i+1; while(a<W.length&&/^(de|del|la|el|los|las)$/.test(W[a])) a++;
+      let b=a; while(b<W.length&&!quitar.has(b)&&!/^(precio|cuesta|vale|pvp|stock|estok|esto|unidades|cantidad|favorito|favorita|seleccion|cria|nombre|color|y|con|a|por|al|tipo)$/.test(W[b])&&!/^\d/.test(W[b])&&!altaLeerNum(W,b)) b++;
+      const dicho=W.slice(a,b), sg=w=>w.replace(/(es|s)$/,'');
+      let mejor=null;
+      for(const c of S.cats){ const t=normTx(c.name).split(/[^a-z0-9]+/).filter(w=>w&&!DIC_STOP.has(w));
+        if(!t.length) continue; const ok=t.every(w=>dicho.some(d=>d===w||sg(d)===sg(w)));
+        if(ok){ const sc=t.length*10-catPath(c.id).length*0.1; if(!mejor||sc>mejor.sc) mejor={c,sc,n:t.length}; } }
+      // las palabras «en», «la» de delante también se quitan
+      let ini=i; while(ini>0&&/^(en|la|el|de|del)$/.test(W[ini-1])&&!quitar.has(ini-1)) ini--;
+      if(mejor){ R.cat=mejor.c.id; R.catDicha=true; marca(ini,b); i=b-1; }
+      else { if(dicho.length) R.catNo=O.slice(a,b).join(' '); marca(ini,b); i=b-1; }
+      continue; }
   }
   // color (se deja en el nombre)
   const CW={rojo:'rojo',roja:'rojo',rojos:'rojo',azul:'azul',azules:'azul',verde:'verde',verdes:'verde',amarillo:'amarillo',amarilla:'amarillo',naranja:'naranja',rosa:'rosa',rosado:'rosa',morado:'morado',morada:'morado',lila:'morado',violeta:'morado',turquesa:'turquesa',gris:'gris',plateado:'gris',marron:'marron'};
@@ -3626,18 +3679,22 @@ function altaInterpretar(txt){
   const pos={}; W.forEach((w,k)=>{ if(!quitar.has(k)){ (pos[sing(w)]=pos[sing(w)]||[]).push(k); } });
   const own=c=>{ const t=normTx(c.name).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!DIC_STOP.has(w)).map(sing); const hit=t.filter(w=>pos[w]); return {n:hit.length,all:t.length&&hit.length===t.length,hit}; };
   let best=null;
-  for(const c of S.cats){ const o=own(c); if(!o.n||!o.all) continue; const path=catPath(c.id); let sc=0; for(const a of path){ const q=own(a); if(q.all) sc+=q.n*2; }
+  if(!R.catDicha) for(const c of S.cats){ const o=own(c); if(!o.n||!o.all) continue; const path=catPath(c.id); let sc=0; for(const a of path){ const q=own(a); if(q.all) sc+=q.n*2; }
     sc+=path.length*0.1; if(!best||sc>best.sc) best={c,sc,hit:path.flatMap(a=>{ const q=own(a); return q.all?q.hit:[]; })}; }
   if(best){ R.cat=best.c.id;
     // las palabras de la sección se quitan del nombre, salvo las que lo empiezan («Betta macho …»)
     const idx=[...new Set(best.hit.flatMap(h=>pos[h]))].sort((a,b)=>a-b); const first=[...Array(W.length).keys()].find(k=>!quitar.has(k));
     let k=first; const lead=new Set(); while(idx.includes(k)){ lead.add(k); k++; while(quitar.has(k)) k++; }
     idx.forEach(k=>{ if(!lead.has(k)) quitar.add(k); }); }
+  // palabras genéricas: «pez» no es parte del nombre, solo dice que va en Peces
+  const GEN=/^(pez|peces|pescado|pescaditos?|ejemplar|ejemplares|producto|articulo)$/;
+  W.forEach((w,k)=>{ if(!quitar.has(k)&&GEN.test(w)){ quitar.add(k); if(/^pe(z|ces)|^pescad/.test(w)) R.pez=true; } });
   // nombre
   let name=O.filter((_,k)=>!quitar.has(k)).join(' ').replace(/\s+/g,' ').trim();
-  name=name.replace(/^(de|del|el|la|un|una|y|e)\s+/i,'').replace(/\s+(de|del|y|e|en|la|el|con|a)$/i,'').trim();
+  for(let n=0;n<3;n++) name=name.replace(/^(de|del|el|la|los|las|un|una|unos|unas|y|e|en)\s+/i,'').replace(/\s+(de|del|y|e|en|la|el|con|a|un|una)$/i,'').trim();
   if(name) R.name=name.charAt(0).toUpperCase()+name.slice(1);
   // sin sección: por palabras típicas (filtro → Equipo, escamas → Alimentación…)
+  if(!R.cat&&R.pez){ const c=secList().find(c=>/^peces/.test(normTx(c.name))); if(c) R.cat=c.id; }
   if(!R.cat){ const KW=[[/^(gamba|gambas|caracol|caracoles|cangrejo|cangrejos|camaron|camarones|ampularia)$/,/invertebr/],
       [/^(planta|plantas|musgo|anubia|anubias|elodea|cryptocoryne|helecho|bucephalandra)$/,/planta/],
       [/^(comida|alimento|escamas|pienso|granulado|granulos|pastillas|artemia|tubifex|larvas|liofilizado|congelado)$/,/aliment|comida/],
@@ -4990,7 +5047,7 @@ const ST_COL=['#FF6600','var(--ink)','#F2A15F','#8C7B6E','#FFC08A','#5A4E45','#D
 const ST_YCOL=['#FF6600','var(--ink)','#F2A15F','#8C7B6E'];
 let ST=(()=>{ let g='bar'; try{ g=localStorage.getItem('bettarea-stgraf')||'bar'; }catch(e){}
   const y=new Date().getFullYear();
-  return {per:'ano',from:'',to:'',por:'resumen',graf:g,met:'imp',pid:null,sec:null,q:'',years:[y,y-1],cmp:'all',cache:{},loading:{}}; })();
+  return {cria:false,per:'ano',from:'',to:'',por:'resumen',graf:g,met:'imp',pid:null,sec:null,q:'',years:[y,y-1],cmp:'all',cache:{},loading:{}}; })();
 const stK=v=>{ const a=Math.abs(v); return a>=10000?(v/1000).toFixed(0)+'k':a>=1000?(v/1000).toFixed(1).replace('.',',')+'k':String(Math.round(v)); };
 const stFmt=(v,met)=>met==='uds'||met==='tk'?String(Math.round(v)):eur(v);
 const stMetN={imp:'Importe',uds:'Unidades',tk:'Tickets'};
@@ -5018,6 +5075,7 @@ function stLineas(ventas){
   const L=[];
   for(const s of ventas){ const it=s.items||[]; const sum=it.reduce((a,i)=>a+(+i.total||0),0); const f=sum>0?(+s.total||0)/sum:1;
     for(const i of it){ const p=i.pid&&S.products.find(x=>x.id===i.pid); const cid=p?p.catId:(i.catId||''); const pa=cid?catPath(cid):[];
+      const cria=p?p.sel===true:i.sel===true; if(ST.cria&&!cria) continue;
       L.push({ts:s.ts,sid:s.id,key:p?p.id:'n:'+(i.name||'Venta sin texto'),name:p?p.name:(i.name||'Venta sin texto'),qty:+i.qty||0,imp:(+i.total||0)*f,
         sec:pa[0]?pa[0].id:'_',secN:pa[0]?pa[0].name:'Sin sección',sub:pa[1]?pa[1].id:'_',subN:pa[1]?pa[1].name:'Sin subsección'}); } }
   return L;
@@ -5081,6 +5139,7 @@ function viewStats(){
   const top=`<div class="stbar-top">
       ${stSeg([['resumen','Resumen'],['prod','Productos'],['sec','Secciones'],['comp','Comparar años']].concat(bajasOn()?[['bajas','Bajas']]:[]),ST.por,k=>`stSet({por:'${k}',pid:null,sec:null})`)}
       <div class="sp"></div>
+      <button class="chip stcria ${ST.cria?'on':''}" onclick="stSet({cria:!ST.cria,pid:null,sec:null})" title="Ver solo lo vendido de Cría Bettarea">${SELLO}Solo Cría Bettarea</button>
       ${stSeg([['imp','€'],['uds','Uds'],['tk','Tickets']],met,k=>`stSet({met:'${k}'})`)}
       <div class="segm stg">${[['bar','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>','Barras'],['pie','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>','Quesos']].map(([k,ic,t])=>`<button class="${graf===k?'on':''}" title="${t}" onclick="stSet({graf:'${k}'})">${ic}<span>${t}</span></button>`).join('')}</div>
     </div>`;
@@ -5096,8 +5155,9 @@ function viewStats(){
   if(ST.por==='sec') return top+per+stSecciones(L,r);
   /* Resumen */
   const len=r.to-r.from, Vp=stVentas(r.from-len,r.from)||[];
-  const tot=V.reduce((a,s)=>a+(+s.total||0),0), totP=Vp.reduce((a,s)=>a+(+s.total||0),0), uds=L.reduce((a,l)=>a+l.qty,0), udsP=stLineas(Vp).reduce((a,l)=>a+l.qty,0);
-  const kpis=`<div class="stats st3">${stKpi('Ventas',tot,totP,'imp')}${stKpi('Tickets',V.length,Vp.length,'tk')}${stKpi('Unidades',uds,udsP,'uds')}</div>`;
+  const Lp=stLineas(Vp), sumI=A=>A.reduce((a,l)=>a+l.imp,0), nTk=A=>new Set(A.map(l=>l.sid)).size;
+  const tot=ST.cria?sumI(L):V.reduce((a,s)=>a+(+s.total||0),0), totP=ST.cria?sumI(Lp):Vp.reduce((a,s)=>a+(+s.total||0),0), uds=L.reduce((a,l)=>a+l.qty,0), udsP=Lp.reduce((a,l)=>a+l.qty,0);
+  const kpis=`<div class="stats st3">${stKpi(ST.cria?'Ventas de Cría Bettarea':'Ventas',tot,totP,'imp')}${stKpi('Tickets',ST.cria?nTk(L):V.length,ST.cria?nTk(Lp):Vp.length,'tk')}${stKpi('Unidades',uds,udsP,'uds')}</div>`;
   const secs=stAgrupa(L,l=>l.sec,l=>l.secN).sort((a,b)=>stVal(b,met)-stVal(a,met));
   const prods=stAgrupa(L,l=>l.key,l=>l.name).sort((a,b)=>stVal(b,met)-stVal(a,met)).slice(0,5);
   const main=graf==='pie'?stQueso(secs.map(s=>({label:s.name,value:stVal(s,met)})),met):stBarras(stSerie(L,r.from,r.to,met),met);
@@ -5484,7 +5544,7 @@ async function blockLines(b, data, paper){
     else if(data.kind==='report') for(const it of data.items) LR(`${it.name} (${it.qty})`, eur(it.total), {w:mw,h:mh});
     else for(const it of data.items){
       const unit=it.unit!=null?+it.unit:(it.qty?it.total/it.qty:0);
-      if(it.name){ wrapT(it.name,{w:mw,h:mh,bold:true}); if(it.sel&&!/selecci/i.test(it.name)) wrapT('  * Selección Bettarea *',{w:mw,h:mh}); LR(`  ${it.qty} x ${eur(unit)}`, eur(it.total), {w:mw,h:mh}); }
+      if(it.name){ wrapT(it.name,{w:mw,h:mh,bold:true}); LR(`  ${it.qty} x ${eur(unit)}`, eur(it.total), {w:mw,h:mh}); }
       else LR(`${it.qty} x ${eur(unit)}`, eur(it.total), {w:mw,h:mh,bold:true});
       if(+it.saved>0) LR(it.dto?(/%$/.test(it.dto)?`  Descuento ${it.dto}`:`  ${it.dto}`):`  Oferta ${it.lots||'lote'}`, '-'+eur(it.saved));
     }
@@ -5532,10 +5592,27 @@ async function renderTicket(data, scale){ return drawLines(await ticketLines(dat
 
 /* ESC/POS: texto en página de códigos 858 (tildes, ñ y €) + imágenes en bloque */
 const CP858={'á':0xA0,'é':0x82,'í':0xA1,'ó':0xA2,'ú':0xA3,'ñ':0xA4,'Ñ':0xA5,'ü':0x81,'Ü':0x9A,'¿':0xA8,'¡':0xAD,'Á':0xB5,'É':0x90,'Í':0xD6,'Ó':0xE0,'Ú':0xE9,'€':0xD5,'º':0xA7,'ª':0xA6,'·':0xFA,'ç':0x87,'Ç':0x80};
+/* Tabla de caracteres de la impresora (Configuración › Impresora): no todas las impresoras entienden la 858.
+   858 = € y tildes (Epson y la mayoría) · 1252 = Windows/Latin (muchas chinas de 58 mm) · 850 = tildes y «EUR» · ascii = sin tildes y «EUR» */
+const PR_TABLAS=[['858','Normal','€ y tildes (la mayoría)'],['1252','Latina','Muchas impresoras de 58 mm'],['850','Con EUR','Tildes y EUR en vez de €'],['ascii','Básica','Sin tildes y EUR']];
+const prTabla=()=>PR_TABLAS.some(t=>t[0]===PR.cp)?PR.cp:'858';
+/* «€» → «EUR» sin descuadrar las columnas: se quitan los espacios que sobran del hueco más largo */
+function prEur(s){ const t=s.replace(/€/g,'EUR'); let extra=t.length-s.length; if(extra<=0) return t;
+  let best=null; t.replace(/ {2,}/g,(m,i)=>{ if(!best||m.length>best.l) best={i,l:m.length}; return m; });
+  if(best){ const q=Math.min(extra,best.l-1); return t.slice(0,best.i)+' '.repeat(best.l-q)+t.slice(best.i+best.l); } return t; }
+function prCod(b,s,tabla){
+  if(tabla==='850'||tabla==='ascii') s=prEur(s);
+  if(tabla==='ascii') s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'').replace(/[º]/g,'o').replace(/[ª]/g,'a').replace(/·/g,'-');
+  for(const ch of s){ const c=ch.charCodeAt(0);
+    if(c<128) b.push(c);
+    else if(tabla==='1252') b.push(ch==='€'?0x80:(c<256?c:0x3F));
+    else if(tabla==='ascii') b.push(0x3F);
+    else b.push(CP858[ch]!==undefined?CP858[ch]:0x3F); } }
+const prTablaCmd=t=>t==='858'?[0x1B,0x74,19]:t==='1252'?[0x1B,0x74,16]:t==='850'?[0x1B,0x74,2]:[0x1B,0x74,0];
 function escposLines(L, opt){
-  opt=opt||{}; const b=[0x1B,0x40,0x1B,0x74,19];
+  opt=opt||{}; const tabla=prTabla(), b=[0x1B,0x40,...prTablaCmd(tabla)];
   if(opt.drawer) b.push(0x1B,0x70,0x00,0x19,0xFA);
-  const txt=s=>{ for(const ch of s){ const c=ch.charCodeAt(0); b.push(CP858[ch]!==undefined?CP858[ch]:(c<128?c:0x3F)); } };
+  const txt=s=>prCod(b,s,tabla);
   for(const l of L){
     if(l.img){ const c=l.img, w=c.width, h=c.height, bpr=Math.ceil(w/8), px=c.getContext('2d').getImageData(0,0,w,h).data;
       b.push(0x1B,0x61,0x00);
@@ -5758,6 +5835,15 @@ const TK_SAMPLE = () => { const ts=Date.now(); return { kind:'sale', ts, no:tick
   {name:'Neón',qty:11,unit:1.2,total:10.7,saved:2.5,lots:'lote 10 + 1 ud'},
   {name:'Corydora Panda',qty:2,unit:5.95,total:11.9}], total:37.1 }; };
 
+/* Imprime una línea con cada tabla para ver cuál sale bien en esta impresora */
+async function prProbarTablas(){
+  if(PR.status!=='on'||!PR.modo){ toast('Conecta la impresora primero'); return; }
+  const b=[0x1B,0x40]; const ln=(t,s)=>{ b.push(...prTablaCmd(t)); prCod(b,s,t); b.push(0x0A); };
+  ln('ascii','PRUEBA DE CARACTERES'); ln('ascii','Elige la opcion que salga bien:'); b.push(0x0A);
+  PR_TABLAS.forEach(([k,n],i)=>{ ln(k,`${i+1}) ${n}`); ln(k,'   14,50 € · ñ á é í ó ú ¿?'); });
+  b.push(0x1B,0x64,0x04); if(PR.cut) b.push(0x1D,0x56,0x42,0x10);
+  try{ await enviarBytes(new Uint8Array(b)); toast('Mira el papel y elige la opción que salga bien'); }catch(e){ toast('No se pudo imprimir. Comprueba la impresora'); } }
+
 /* ---------- Ventana rápida de impresora (botón de la pantalla principal) ---------- */
 function openPrQuick(){ if(F) closeDrawer(); if($('#drawer').classList.contains('on')) closeDrawer(); PR.quick=true; PR.lista=null; PR.err=''; drawPrQuick(); prqPos(); $('#prq').classList.add('on'); $('#ov').classList.add('on'); }
 function prqPos(){ const b=$('#prBtn'), q=$('#prq'); if(!b||!q) return; const r=b.getBoundingClientRect(), W=Math.min(380,innerWidth-24), right=Math.max(12,innerWidth-r.right-4);
@@ -5816,6 +5902,9 @@ function drawPrinter(){
     ${lista}
     <div class="field"><label>Ancho del papel</label>
       <div class="segm full">${[58,80].map(p=>`<button class="${PR.paper==p?'on':''}" onclick="PR.paper=${p};prSave();drawPrinter()">${p} mm</button>`).join('')}</div></div>
+    <div class="field"><label>Símbolo € y tildes <small style="font-weight:500;color:var(--muted)">· si en el ticket sale «õ» u otra letra rara en vez de €, prueba otra</small></label>
+      <div class="prtab">${PR_TABLAS.map(([k,n,d],i)=>`<button class="${prTabla()===k?'on':''}" onclick="PR.cp='${k}';prSave();drawPrinter()"><b>${i+1}. ${n}</b><small>${d}</small></button>`).join('')}</div>
+      <button class="btn btn-g" style="align-self:flex-start;margin-top:8px" onclick="prProbarTablas()">${I.printer}Imprimir prueba de las 4</button></div>
     <div class="toggle ${PR.autoPrint?'on':''}" onclick="PR.autoPrint=!PR.autoPrint;prSave();drawPrinter()"><div><b>Imprimir ticket al vender</b><small>Al confirmar una venta se imprime el recibo del cliente</small></div><span class="sw"></span></div>
     <div class="toggle ${PR.autoConnect?'on':''}" onclick="PR.autoConnect=!PR.autoConnect;prSave();drawPrinter()"><div><b>Conectar sola al abrir la app</b><small>Busca la última impresora usada</small></div><span class="sw"></span></div>
     <div class="toggle ${PR.cut?'on':''}" onclick="PR.cut=!PR.cut;prSave();drawPrinter()"><div><b>Corte automático</b><small>Corta el papel al terminar cada ticket</small></div><span class="sw"></span></div>
@@ -5829,7 +5918,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.75';
+const APP_VERSION='0.9.81';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
@@ -6088,7 +6177,7 @@ async function dicAdd(now){
 /* ================= FORZAR VENTA (venta manual) ================= */
 const BETTA_TYPES=['Crowntail','Longtail','Shorttail','Doble cola','Dumbo','Veiltail'];
 let M=null;
-function mName(){ if(!M) return ''; if(M.mode==='betta'){ const ex=(M.extra||'').trim(); const sx=M.sex.charAt(0).toUpperCase()+M.sex.slice(1); return `Betta ${sx} ${M.type}`+(M.sel?' Selección Bettarea':'')+(ex?' '+ex:''); } const tx=(M.text||'').trim(), sc=M.secId&&catById(M.secId); return sc?(tx?sc.name+' · '+tx:sc.name):tx; }
+function mName(){ if(!M) return ''; if(M.mode==='betta'){ const ex=(M.extra||'').trim(); const sx=M.sex.charAt(0).toUpperCase()+M.sex.slice(1); return `Betta ${sx} ${M.type}`+(ex?' '+ex:''); } const tx=(M.text||'').trim(), sc=M.secId&&catById(M.secId); return sc?(tx?sc.name+' · '+tx:sc.name):tx; }
 function openManual(){
   if(F) closeDrawer(); DEV.open=false; PR.open=false; $('#drawer').classList.remove('wide');
   M={ mode:'libre', text:'', secId:'', extra:'', sex:'macho', type:'Crowntail', sel:false, qty:1, price:'' };
@@ -6115,8 +6204,8 @@ function drawManual(){
         <div class="segm full">${['macho','hembra'].map(s=>`<button class="${M.sex===s?'on':''}" onclick="M.sex='${s}';drawManual()">${s==='macho'?'♂ Macho':'♀ Hembra'}</button>`).join('')}</div></div>
       <div class="field"><label>Tipo de aleta</label>
         <div class="tgrid">${BETTA_TYPES.map(t=>`<button class="tchip ${M.type===t?'on':''}" onclick="M.type='${t}';drawManual()">${t}</button>`).join('')}</div></div>
-      <div class="field"><label>Selección</label>
-        <div class="tgrid"><button class="tchip ${M.sel?'on':''}" onclick="M.sel=!M.sel;drawManual()">Selección Bettarea</button></div></div>
+      <div class="field"><label>Cría Bettarea</label>
+        <div class="tgrid"><button class="tchip ${M.sel?'on':''}" onclick="M.sel=!M.sel;drawManual()">Cría Bettarea</button></div></div>
       <div class="field"><label>Texto adicional (opcional)</label>
         <input class="inp" id="m-extra" value="${esc(M.extra)}" oninput="M.extra=this.value;mUpd()" placeholder="Ej. azul koi, rojo, pareja…"></div>`}
     </div><div class="mcol r">
@@ -6135,7 +6224,7 @@ function mUpd(){ const t=$('#m-total'), n=$('#m-name'); if(t) t.textContent=eur(
 async function mAdd(now){
   const price=r2(num(M.price));
   if(!(price>0)){ const p=$('#m-price'); if(p){ p.classList.add('err'); p.focus(); } toast('Pon el precio'); return; }
-  U.cart.push({ id:'m_'+uid(), qty:M.qty, custom:{ name:mName(), price, catId:M.mode==='libre'?(M.secId||''):((secList().find(c=>normTx(c.name)==='bettas')||{}).id||'') } });
+  U.cart.push({ id:'m_'+uid(), qty:M.qty, custom:{ name:mName(), price, sel:M.mode==='betta'&&!!M.sel, catId:M.mode==='libre'?(M.secId||''):((secList().find(c=>normTx(c.name)==='bettas')||{}).id||'') } });
   M=null; closeDrawer(); render();
   if(now){ await new Promise(r=>setTimeout(r,60)); confirmSale(); } else toast('Añadido a la cesta');
 }
