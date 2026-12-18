@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.81">
+<meta name="app-version" content="0.9.84">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -1374,7 +1374,7 @@ function normSettings(raw){
   const to=(r.ticket&&r.ticket.opt)||{}, ip=+to.ivaPct;
   out.sinStock=!!r.sinStock;
   const rv=r.vf||{}; out.vf={ on:!!rv.on, nombre:String(rv.nombre||''), nif:String(rv.nif||''), serie:rv.serie||'T', serieR:rv.serieR||'R', ent:rv.ent==='real'?'real':'pruebas', desde:+rv.desde||0, inst:rv.inst||'', nifProd:rv.nifProd||'', hist:Array.isArray(rv.hist)?rv.hist:[] };
-  out.ticket.opt={ iva:!!to.iva, ivaPct:ip>0&&ip<100?ip:21, pago:!!to.pago, arts:!!to.arts, fin:Math.max(0,Math.min(12,Math.round(+to.fin||0))) };
+  out.ticket.opt={ iva:!!to.iva, ivaPct:ip>0&&ip<100?ip:21, ivaPos:to.ivaPos==='junto'?'junto':'abajo', pago:!!to.pago, arts:!!to.arts, fin:Math.max(0,Math.min(12,Math.round(+to.fin||0))) };
   return out;
 }
 S.settings = normSettings(null); S.closures = [];
@@ -4481,6 +4481,7 @@ function cfgTicket(){
     <div class="sec-t">Total del ticket</div>
     <div class="toggle ${TO().iva?'on':''}" onclick="TO().iva=!TO().iva;saveSettings();drawDev()"><div><b>Desglosar IVA</b><small>Subtotal sin IVA, IVA y total</small></div><span class="sw"></span></div>
     <div class="sub-box ${TO().iva?'':'hide'}"><div class="ivarow"><label>IVA aplicable</label><input class="inp" inputmode="decimal" value="${esc(String(TO().ivaPct).replace('.',','))}" onchange="const v=num(this.value);if(v>0&&v<100){TO().ivaPct=v;saveSettings();drawDev()}else{toast('Pon un IVA válido');drawDev()}"><span>%</span></div></div>
+    ${TO().iva?'':`<div class="field"><label>«IVA incluido»</label><div class="segm full">${[['abajo','Debajo del total'],['junto','Al lado: TOTAL (IVA incluido)']].map(([k,t])=>`<button class="${(TO().ivaPos||'abajo')===k?'on':''}" onclick="TO().ivaPos='${k}';saveSettings();drawDev()">${t}</button>`).join('')}</div></div>`}
     <div class="toggle ${TO().pago?'on':''}" onclick="TO().pago=!TO().pago;saveSettings();drawDev()"><div><b>Medio de pago</b><small>Imprime con qué ha pagado el cliente</small></div><span class="sw"></span></div>
     <div class="toggle ${TO().arts?'on':''}" onclick="TO().arts=!TO().arts;saveSettings();drawDev()"><div><b>Cantidad de artículos</b><small>Imprime cuántos artículos lleva la compra</small></div><span class="sw"></span></div>
     <div class="sec-t">Final del ticket</div>
@@ -5527,7 +5528,7 @@ async function blockLines(b, data, paper){
   const LR=(l,r,o={})=>{ const w=o.w||1; for(const ln of lrText(l,r,Math.floor(N/w))) T(ln,{...o,align:'left'}); };
   const SEP=()=>T('-'.repeat(N));
   if(b.k==='logo'){ const c=await logoImage(b,paper); if(c) L.push({img:c}); }
-  else if(b.k==='hand'){ const c=handImage(b,paper); if(c) L.push({img:c}); }
+  else if(b.k==='hand'){ const c=handImage(b,paper); if(c){ T(''); L.push({img:c}); } } /* espacio entre el agradecimiento y «Enjoy the Betta!» */
   else if(b.k==='store') wrapT(b.text||'', {align:b.align, w:mw, h:mh, bold:true});
   else if(b.k==='thanks'||b.k==='custom') wrapT(b.text||'', {align:b.align, w:mw, h:mh, bold:b.k==='thanks'});
   else if(b.k==='info'){
@@ -5555,11 +5556,16 @@ async function blockLines(b, data, paper){
     if(venta&&data.vf){ for(const d of (data.vf.desg||[])){ LR(`Base imponible ${String(d.pct).replace('.',',')}%`, eur(+d.base)); LR(`IVA ${String(d.pct).replace('.',',')}%`, eur(+d.cuota)); } }
     else if(venta&&O.iva){ const pc=+O.ivaPct||21, base=r2((+data.total||0)/(1+pc/100)), iva=r2((+data.total||0)-base);
       LR('Subtotal sin IVA', eur(base)); LR(`IVA ${String(pc).replace('.',',')}%`, eur(iva)); }
-    LR('TOTAL', eur(data.total), {w:mw,h:mh,bold:true});
+    /* «IVA incluido» junto al total si se ha elegido y cabe en la línea; si no, debajo como siempre */
+    const ivaJ=venta&&!O.iva&&!data.vf&&O.ivaPos==='junto';
+    const cabe=(t,w)=>t.length+1+eur(data.total).length<=Math.floor(N/w);
+    let lbJ=null, wT=mw; if(ivaJ){ lbJ=['TOTAL (IVA incluido)','TOTAL (IVA incl.)'].find(t=>cabe(t,mw)); if(!lbJ&&mw>1){ wT=1; lbJ=['TOTAL (IVA incluido)','TOTAL (IVA incl.)'].find(t=>cabe(t,1)); } if(!lbJ) wT=mw; }
+    LR(ivaJ&&lbJ?lbJ:'TOTAL', eur(data.total), {w:wT,h:mh,bold:true});
     if(venta){ if(data.pay&&O.pago) LR('Pago', pagoNombre(data.pay)); if(data.given!=null){ LR('Entregado', eur(data.given)); LR('Cambio', eur(data.change||0)); } }
     const u=(data.items||[]).reduce((a,i)=>a+(+i.qty||0),0);
     if(!venta) T(`${data.count} venta${data.count===1?'':'s'} · ${u} uds`);
-    else { const tx=[O.arts?`${u} artículo${u===1?'':'s'}`:'', O.iva||data.vf?'':'IVA incluido'].filter(Boolean).join(' · '); if(tx) T(tx); }
+    else { const tx=[O.arts?`${u} artículo${u===1?'':'s'}`:'', O.iva||data.vf||(ivaJ&&lbJ)?'':'IVA incluido'].filter(Boolean).join(' · '); if(tx) T(tx); }
+    if(venta) T(''); /* espacio después del total */
     if(venta&&data.vf&&data.vf.qr){ SEP(); try{ L.push({img:QR.canvas(data.vf.qr,dotsW(paper),35)}); }catch(e){} T('VERI*FACTU',{align:'center',bold:true}); wrapT('Factura verificable en la sede electrónica de la AEAT',{align:'center'}); if(data.vf.ent!=='real') T('(entorno de pruebas)',{align:'center'}); }
     if(data.kind==='report'&&data.pays&&data.pays.length){ SEP(); T('POR MEDIO DE PAGO',{bold:true});
       for(const x of data.pays) LR(`${x.k==='nd'?'Sin indicar':pagoNombre(x.k)} (${x.count})`, eur(x.total)); }
@@ -5594,18 +5600,19 @@ async function renderTicket(data, scale){ return drawLines(await ticketLines(dat
 const CP858={'á':0xA0,'é':0x82,'í':0xA1,'ó':0xA2,'ú':0xA3,'ñ':0xA4,'Ñ':0xA5,'ü':0x81,'Ü':0x9A,'¿':0xA8,'¡':0xAD,'Á':0xB5,'É':0x90,'Í':0xD6,'Ó':0xE0,'Ú':0xE9,'€':0xD5,'º':0xA7,'ª':0xA6,'·':0xFA,'ç':0x87,'Ç':0x80};
 /* Tabla de caracteres de la impresora (Configuración › Impresora): no todas las impresoras entienden la 858.
    858 = € y tildes (Epson y la mayoría) · 1252 = Windows/Latin (muchas chinas de 58 mm) · 850 = tildes y «EUR» · ascii = sin tildes y «EUR» */
-const PR_TABLAS=[['858','Normal','€ y tildes (la mayoría)'],['1252','Latina','Muchas impresoras de 58 mm'],['850','Con EUR','Tildes y EUR en vez de €'],['ascii','Básica','Sin tildes y EUR']];
-const prTabla=()=>PR_TABLAS.some(t=>t[0]===PR.cp)?PR.cp:'858';
+const PR_TABLAS=[['858','Normal','€ y tildes (la mayoría)'],['1252','€ sin tildes','Impresoras de 58 mm'],['850','Con EUR','Tildes y EUR en vez de €'],['ascii','Básica','Sin tildes y EUR']];
+/* Si no se ha elegido: las de 58 mm suelen ser «Latina» (WPC1252); las de 80 mm, la 858 */
+const prTabla=()=>PR_TABLAS.some(t=>t[0]===PR.cp)?PR.cp:(+PR.paper===58?'1252':'858');
 /* «€» → «EUR» sin descuadrar las columnas: se quitan los espacios que sobran del hueco más largo */
 function prEur(s){ const t=s.replace(/€/g,'EUR'); let extra=t.length-s.length; if(extra<=0) return t;
   let best=null; t.replace(/ {2,}/g,(m,i)=>{ if(!best||m.length>best.l) best={i,l:m.length}; return m; });
   if(best){ const q=Math.min(extra,best.l-1); return t.slice(0,best.i)+' '.repeat(best.l-q)+t.slice(best.i+best.l); } return t; }
 function prCod(b,s,tabla){
   if(tabla==='850'||tabla==='ascii') s=prEur(s);
-  if(tabla==='ascii') s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'').replace(/[º]/g,'o').replace(/[ª]/g,'a').replace(/·/g,'-');
+  if(tabla==='ascii'||tabla==='1252') s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡]/g,'').replace(/[º]/g,'o').replace(/[ª]/g,'a').replace(/·/g,'-');
   for(const ch of s){ const c=ch.charCodeAt(0);
     if(c<128) b.push(c);
-    else if(tabla==='1252') b.push(ch==='€'?0x80:(c<256?c:0x3F));
+    else if(tabla==='1252') b.push(ch==='€'?0x80:0x3F); /* «Latina»: € sí, tildes fuera (en la de 58 mm salían símbolos raros) */
     else if(tabla==='ascii') b.push(0x3F);
     else b.push(CP858[ch]!==undefined?CP858[ch]:0x3F); } }
 const prTablaCmd=t=>t==='858'?[0x1B,0x74,19]:t==='1252'?[0x1B,0x74,16]:t==='850'?[0x1B,0x74,2]:[0x1B,0x74,0];
@@ -5903,7 +5910,7 @@ function drawPrinter(){
     <div class="field"><label>Ancho del papel</label>
       <div class="segm full">${[58,80].map(p=>`<button class="${PR.paper==p?'on':''}" onclick="PR.paper=${p};prSave();drawPrinter()">${p} mm</button>`).join('')}</div></div>
     <div class="field"><label>Símbolo € y tildes <small style="font-weight:500;color:var(--muted)">· si en el ticket sale «õ» u otra letra rara en vez de €, prueba otra</small></label>
-      <div class="prtab">${PR_TABLAS.map(([k,n,d],i)=>`<button class="${prTabla()===k?'on':''}" onclick="PR.cp='${k}';prSave();drawPrinter()"><b>${i+1}. ${n}</b><small>${d}</small></button>`).join('')}</div>
+      <div class="prtab">${PR_TABLAS.map(([k,n,d],i)=>`<button class="${prTabla()===k?'on':''}" onclick="PR.cp='${k}';prSave();drawPrinter()"><b>${i+1}. ${n}</b><small>${d}${!PR_TABLAS.some(t=>t[0]===PR.cp)&&prTabla()===k?' · automática':''}</small></button>`).join('')}</div>
       <button class="btn btn-g" style="align-self:flex-start;margin-top:8px" onclick="prProbarTablas()">${I.printer}Imprimir prueba de las 4</button></div>
     <div class="toggle ${PR.autoPrint?'on':''}" onclick="PR.autoPrint=!PR.autoPrint;prSave();drawPrinter()"><div><b>Imprimir ticket al vender</b><small>Al confirmar una venta se imprime el recibo del cliente</small></div><span class="sw"></span></div>
     <div class="toggle ${PR.autoConnect?'on':''}" onclick="PR.autoConnect=!PR.autoConnect;prSave();drawPrinter()"><div><b>Conectar sola al abrir la app</b><small>Busca la última impresora usada</small></div><span class="sw"></span></div>
@@ -5918,7 +5925,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.81';
+const APP_VERSION='0.9.84';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
