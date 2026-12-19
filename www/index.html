@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.89">
+<meta name="app-version" content="0.9.91">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -617,7 +617,8 @@ tbody tr:hover{background:var(--soft)}
 .catrow small{color:var(--muted);font-weight:600;white-space:nowrap}
 .addcat{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line);background:var(--soft);border-radius:0 0 var(--r) var(--r)}
 
-.sale{padding:12px 18px;border-bottom:1px solid var(--line-2);display:grid;grid-template-columns:120px 1fr auto auto;gap:14px;align-items:center}
+.cl-row{content-visibility:auto;contain-intrinsic-size:auto 76px}
+.sale{content-visibility:auto;contain-intrinsic-size:auto 66px;padding:12px 18px;border-bottom:1px solid var(--line-2);display:grid;grid-template-columns:120px 1fr auto auto;gap:14px;align-items:center}
 .sale:last-child{border-bottom:0}
 .sale .d{color:var(--muted);font-size:12px;font-weight:600}
 .sale .it{color:var(--ink-2);font-size:13px}
@@ -1269,10 +1270,13 @@ const I = {
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur = n => (Math.round((+n||0)*100)/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+/* Rendimiento (0.9.91): formateadores creados una vez (toLocaleString con opciones crea uno nuevo en cada llamada) + memoria de resultados */
+const FMT_EUR=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}), EUR_M=new Map();
+const eur = n => { const v=Math.round((+n||0)*100)/100; let s=EUR_M.get(v); if(s===undefined){ s=FMT_EUR.format(v); if(EUR_M.size>5000) EUR_M.clear(); EUR_M.set(v,s); } return s; };
 const r2 = n => Math.round((+n||0)*100)/100;
 const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
-const fdate = s => s ? new Date(s+'T12:00').toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const FMT_FD=new Intl.DateTimeFormat('es-ES',{day:'2-digit',month:'short',year:'numeric'}), FD_M=new Map();
+const fdate = s => { if(!s) return '—'; let r=FD_M.get(s); if(r===undefined){ r=FMT_FD.format(new Date(s+'T12:00')); if(FD_M.size>3000) FD_M.clear(); FD_M.set(s,r); } return r; };
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const num = v => { const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?0:n; };
 
@@ -1337,7 +1341,8 @@ async function lsLoad(){
   return { cats:defaultCats(), products:[], sales:[] };
 }
 /* Guardar: se agrupan los cambios seguidos y se escribe a la base en un momento */
-function lsSave(){ if(DBX.bloqueada) return; clearTimeout(DBX.t); DBX.t=setTimeout(lsSaveYa,250); }
+let DATOS_SER=0;
+function lsSave(){ DATOS_SER++; if(DBX.bloqueada) return; clearTimeout(DBX.t); DBX.t=setTimeout(lsSaveYa,250); }
 async function lsSaveYa(){
   clearTimeout(DBX.t); if(DBX.bloqueada||S.mode!=='local') return;
   if(DBX.ok){ try{ await dbPut('datos',datosObj()); return; }catch(e){ console.warn('IDB',e); } }
@@ -1411,7 +1416,8 @@ function shiftSales(){ const st=shiftStart(); return S.sales.filter(s=>s.ts>=st)
 const sumT = a => r2(a.reduce((x,s)=>x+(+s.total||0),0));
 const unitsOf = a => a.reduce((x,s)=>x+(s.items||[]).reduce((y,i)=>y+(+i.qty||0),0),0);
 function ticketNo(ts){ const d=new Date(ts); const p=n=>String(n).padStart(2,'0'); return `${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
-const fdt = ts => new Date(ts).toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const FMT_DT=new Intl.DateTimeFormat('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const fdt = ts => FMT_DT.format(new Date(ts));
 function aggPays(list){ const o={}; list.forEach(s=>{ const k=s.pay||'nd'; const x=o[k]||(o[k]={k,count:0,total:0}); x.count++; x.total=r2(x.total+(+s.total||0)); });
   const ord=['efectivo','tarjeta','paypal','bizum','otra','nd']; return Object.values(o).sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k)); }
 function aggItems(list){ const agg={}; list.forEach(s=>(s.items||[]).forEach(i=>{ const nm=i.name||'Venta sin texto'; const k=i.pid||('m:'+nm); const o=agg[k]||(agg[k]={name:nm,qty:0,total:0}); o.qty+=+i.qty||0; o.total=r2(o.total+(+i.total||0)); })); return Object.values(agg).sort((x,y)=>y.total-x.total); }
@@ -1427,7 +1433,7 @@ function quitarArranque(){ const a=$('#arranque'), H=document.documentElement; i
   setTimeout(()=>{ a.remove(); H.classList.remove('arr-anim'); },700); }
 async function boot(){
   setTimeout(quitarArranque,8000);
-  fotosCargar();
+  minisCargar().then(()=>fotosCargar());
   let db=null;
   try{ if (window.claude && window.claude.use) db = await window.claude.use('db'); }catch(e){ db=null; }
   if (db){
@@ -1516,12 +1522,47 @@ function renderNow(){
   const pos = keep && document.activeElement.selectionStart;
   segTick();
   navCabecera();
-  app.innerHTML = U.view==='inicio' ? viewInicio() : U.view==='venta' ? viewVenta() : U.view==='gestion' ? viewGestion() : viewConta();
-  if (keep){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos);}catch(e){} } }
+  RSER++;
+  const html = U.view==='inicio' ? viewInicio() : U.view==='venta' ? viewVenta() : U.view==='gestion' ? viewGestion() : viewConta();
+  /* Rendimiento (0.9.91): en la misma pantalla solo se cambia lo que ha cambiado (tarjetas, cesta, textos…);
+     las fotos, el scroll de las listas y el foco se quedan como estaban. Al cambiar de pantalla, se pinta entera. */
+  if(app.dataset.v===U.view && app.firstChild && !PINTA_ENTERA){ const tp=document.createElement('template'); tp.innerHTML=html; morphHijos(app,tp.content); }
+  else { app.innerHTML=html; app.dataset.v=U.view; }
+  PINTA_ENTERA=false;
+  if (keep && document.activeElement && document.activeElement.id!==keep){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos);}catch(e){} } }
+}
+let RSER=0, PINTA_ENTERA=false;
+/* Mini «morph»: compara el HTML nuevo con lo que hay en pantalla y toca solo lo distinto */
+function morphNodo(a,b){
+  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){ a.replaceWith(b); return b; }
+  if(a.nodeType!==1){ if(a.nodeValue!==b.nodeValue) a.nodeValue=b.nodeValue; return a; }
+  if(a.isEqualNode(b)){ morphForm(a,b); return a; }
+  const ka=a.getAttribute('data-pid'), kb=b.getAttribute('data-pid'); if(ka!==kb){ a.replaceWith(b); return b; }
+  const ba=b.attributes; for(let i=ba.length-1;i>=0;i--){ const x=ba[i]; if(a.getAttribute(x.name)!==x.value) a.setAttribute(x.name,x.value); }
+  const aa=a.attributes; for(let i=aa.length-1;i>=0;i--){ const n=aa[i].name; if(!b.hasAttribute(n)) a.removeAttribute(n); }
+  if(a.nodeName!=='TEXTAREA') morphHijos(a,b); morphForm(a,b); return a;
+}
+function morphForm(a,b){ const n=a.nodeName;
+  if(n==='INPUT'){ if(a.type==='checkbox'||a.type==='radio'){ if(a.checked!==b.hasAttribute('checked')) a.checked=b.hasAttribute('checked'); } else { const v=b.getAttribute('value')||''; if(a.value!==v) a.value=v; } }
+  else if(n==='TEXTAREA'){ if(a.value!==b.value) a.value=b.value; }
+  else if(n==='SELECT'){ const o=b.querySelector('option[selected]'); const v=o?o.value:(b.options&&b.options[0]?b.options[0].value:''); if(a.value!==v) a.value=v; } }
+function morphHijos(a,b){
+  const B=[...b.childNodes];
+  /* listas de tarjetas (data-pid): se reutiliza cada tarjeta aunque cambie de sitio (al buscar o filtrar) */
+  if(B.length&&B.every(x=>x.nodeType===1&&x.hasAttribute('data-pid'))&&a.firstElementChild&&a.firstElementChild.hasAttribute('data-pid')){
+    const mapa=new Map(); for(const c of [...a.childNodes]){ if(c.nodeType===1&&c.hasAttribute('data-pid')) mapa.set(c.getAttribute('data-pid'),c); else c.remove(); }
+    const res=B.map(nb=>{ const o=mapa.get(nb.getAttribute('data-pid')); if(o){ mapa.delete(nb.getAttribute('data-pid')); return morphNodo(o,nb); } return nb; });
+    for(const o of mapa.values()) o.remove();
+    for(let k=0;k<res.length;k++){ const cur=a.childNodes[k]; if(cur!==res[k]) a.insertBefore(res[k],cur||null); }
+    while(a.childNodes.length>res.length) a.lastChild.remove(); return; }
+  for(let i=0;i<B.length;i++){ const na=a.childNodes[i]; if(!na) a.appendChild(B[i]); else morphNodo(na,B[i]); }
+  while(a.childNodes.length>B.length) a.lastChild.remove();
 }
 
 /* Secciones (sin padre) y subsecciones (parent = id de la sección) */
 const byOrder = (a,b)=>(a.order??0)-(b.order??0);
+const COL_ES=(()=>{ try{ return new Intl.Collator('es'); }catch(e){ return {compare:(a,b)=>String(a).localeCompare(String(b))}; } })();
+const cmpNom=(a,b)=>COL_ES.compare(a||'',b||'');
 const catById = id => S.cats.find(c=>c.id===id);
 const secList = () => S.cats.filter(c=>!c.parent).sort(byOrder);
 const subsOf = id => S.cats.filter(c=>c.parent===id).sort(byOrder);
@@ -1530,7 +1571,12 @@ const secOf = id => { const a=parentsOf(id); return a.length?a[a.length-1]:id; }
 const catPath = id => [...parentsOf(id).reverse(), id].map(catById).filter(Boolean);
 const inCat = (p,id) => p.catId===id || parentsOf(p.catId).includes(id);
 const catName = id => { const pa=catPath(id); return pa.length?pa.map(c=>c.name).join(' · '):'Sin categoría'; };
-const countIn = id => S.products.filter(p=>inCat(p,id)).length;
+/* Rendimiento (0.9.91): recuento por sección calculado una sola vez por repintado */
+const CNT={s:-1,np:-1,nc:-1,m:null};
+const countIn = id => { if(CNT.s!==RSER||CNT.np!==S.products.length||CNT.nc!==S.cats.length||!CNT.m){ const m={};
+    for(const p of S.products){ m[p.catId]=(m[p.catId]||0)+1; for(const x of parentsOf(p.catId)) m[x]=(m[x]||0)+1; }
+    CNT.m=m; CNT.s=RSER; CNT.np=S.products.length; CNT.nc=S.cats.length; }
+  return CNT.m[id]||0; };
 const catOrderKey = id => { const pa=catPath(id); return pa.length?pa.map(c=>(c.order??0)+1):[999]; };
 const cmpKey = (x,y) => { for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; };
 /* Paso único a la estructura nueva: 6 secciones y las categorías antiguas de peces dentro de «Peces» */
@@ -1568,7 +1614,9 @@ async function migrateBettas(){
 }
 async function migrateAll(){ await migrateCats(); if(S.mode==='db') await sleep(1500); await migrateBettas(); }
 /* Búsqueda: sin tildes ni mayúsculas y con todas las palabras (sirve también para lo dictado) */
-function matchQ(p,q){ if(!q) return true; const t=normTx(p.name+' '+(p.tech||'')); return normTx(q).split(/\s+/).filter(Boolean).every(w=>t.includes(w)); }
+const NQ=new Map(); /* texto ya normalizado (sin tildes) por producto: la búsqueda no lo recalcula en cada letra */
+function matchQ(p,q){ if(!q) return true; const s=p.name+' '+(p.tech||''); let t=NQ.get(s); if(t==null){ t=normTx(s); if(NQ.size>3000) NQ.clear(); NQ.set(s,t); }
+  return normTx(q).split(/\s+/).filter(Boolean).every(w=>t.includes(w)); }
 /* ---------- Búsqueda por voz ---------- */
 const VOZ={on:false,rec:null,dest:'q'};
 const vozPlugin=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
@@ -1618,13 +1666,60 @@ async function vozBuscar(nombre){
 }
 /* ---------- Fotos guardadas dentro de la app (IndexedDB: cabe mucho más que en el almacenamiento normal) ---------- */
 const FOTOS={}; let fotosDb=null;
-function fotosAbrir(){ if(fotosDb) return fotosDb; fotosDb=new Promise((ok,ko)=>{ try{ const r=indexedDB.open('bettarea-fotos',1);
-  r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }catch(e){ ko(e); } }); return fotosDb; }
-async function fotoGuardar(k,v){ const db=await fotosAbrir(); await new Promise((ok,ko)=>{ const t=db.transaction('f','readwrite'); t.objectStore('f').put(v,k); t.oncomplete=ok; t.onerror=()=>ko(t.error); }); FOTOS[k]=v; }
-async function fotoBorrar(k){ try{ const db=await fotosAbrir(); await new Promise(ok=>{ const t=db.transaction('f','readwrite'); t.objectStore('f').delete(k); t.oncomplete=ok; t.onerror=ok; }); }catch(e){} delete FOTOS[k]; }
+function fotosAbrir(){ if(fotosDb) return fotosDb; fotosDb=new Promise((ok,ko)=>{ try{ const r=indexedDB.open('bettarea-fotos',2);
+  /* v2 (0.9.91): almacén «m» con las miniaturas de las tarjetas (no van en las copias de seguridad; se rehacen solas) */
+  r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains('f')) d.createObjectStore('f'); if(!d.objectStoreNames.contains('m')) d.createObjectStore('m'); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }catch(e){ ko(e); } }); return fotosDb; }
+async function fotoGuardar(k,v){ const db=await fotosAbrir(); await new Promise((ok,ko)=>{ const t=db.transaction('f','readwrite'); t.objectStore('f').put(v,k); t.oncomplete=ok; t.onerror=()=>ko(t.error); }); fotoUrlQuitar(k); miniQuitar(k); FOTOS[k]=v; }
+async function fotoBorrar(k){ try{ const db=await fotosAbrir(); await new Promise(ok=>{ const t=db.transaction('f','readwrite'); t.objectStore('f').delete(k); t.oncomplete=ok; t.onerror=ok; }); }catch(e){} fotoUrlQuitar(k); miniQuitar(k); delete FOTOS[k]; }
+/* ---------- Miniaturas (0.9.91): las tarjetas de Venta/Productos usan una copia pequeña (máx. 420 px) de cada foto.
+   Una foto de 800 px ocupa ~2,5 MB al descodificarla; la miniatura ~0,5 MB y se descodifica 4 veces más rápido (scroll más fluido).
+   Se hacen una sola vez, poco a poco y sin molestar, y se guardan en el almacén «m». La ficha y el editor siguen usando la foto grande. */
+const MINI_PX=420, MINI_URL={}, MINI_COLA=[], MINI_NO=new Set(); let miniOcupado=false, miniPintarT=0;
+function miniQuitar(k){ const u=MINI_URL[k]; if(u){ try{ URL.revokeObjectURL(u); }catch(e){} delete MINI_URL[k]; } MINI_NO.delete(k);
+  fotosAbrir().then(db=>{ try{ const t=db.transaction('m','readwrite'); t.objectStore('m').delete(k); }catch(e){} }).catch(()=>{}); }
+async function minisCargar(){ try{ const db=await fotosAbrir(); await new Promise(ok=>{ const t=db.transaction('m','readonly'), rq=t.objectStore('m').openCursor();
+  rq.onsuccess=()=>{ const c=rq.result; if(c){ if(!MINI_URL[c.key]&&c.value instanceof Blob) MINI_URL[c.key]=URL.createObjectURL(c.value); c.continue(); } else ok(); }; rq.onerror=ok; }); }catch(e){} }
+function miniPedir(k){ if(MINI_URL[k]||MINI_NO.has(k)||MINI_COLA.includes(k)) return; MINI_COLA.push(k); if(!miniOcupado) setTimeout(miniSiguiente,400); }
+async function miniSiguiente(){ if(miniOcupado) return; const k=MINI_COLA.shift(); if(!k) return; miniOcupado=true;
+  try{ const src=FOTO_URL[k]||(FOTOS[k]?fotoSrc('idb:'+k):''); if(!src) throw 0;
+    const im=new Image(); im.decoding='async'; im.src=src; await im.decode();
+    const w=im.naturalWidth, h=im.naturalHeight, s=Math.min(1,MINI_PX/Math.max(w,h));
+    if(s>=0.85){ MINI_NO.add(k); } /* ya es pequeña: se usa tal cual */
+    else { const c=document.createElement('canvas'); c.width=Math.round(w*s); c.height=Math.round(h*s); const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(im,0,0,c.width,c.height);
+      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.84)); if(!b) throw 0;
+      const db=await fotosAbrir(); await new Promise(ok=>{ const t=db.transaction('m','readwrite'); t.objectStore('m').put(b,k); t.oncomplete=ok; t.onerror=ok; });
+      MINI_URL[k]=URL.createObjectURL(b);
+      clearTimeout(miniPintarT); miniPintarT=setTimeout(()=>{ if(S.ready) render(); },700); }
+  }catch(e){ MINI_NO.add(k); }
+  miniOcupado=false; if(MINI_COLA.length) (window.requestIdleCallback?requestIdleCallback(miniSiguiente,{timeout:1500}):setTimeout(miniSiguiente,60)); }
+/* el texto base64 de las fotos se pasa a enlaces poco a poco en ratos libres y se suelta de la memoria */
+let fotosConvT=0;
+function fotosConvertir(){ for(const k in FOTOS) if(FOTO_URL[k]) delete FOTOS[k]; const ks=Object.keys(FOTOS).filter(k=>!FOTO_URL[k]); let i=0;
+  const paso=d=>{ const fin=performance.now()+8; while(i<ks.length&&(d&&d.timeRemaining?d.timeRemaining()>2:performance.now()<fin)){ const k=ks[i++]; if(FOTOS[k]&&!FOTO_URL[k]) fotoSrc('idb:'+k); }
+    if(i<ks.length) (window.requestIdleCallback?requestIdleCallback(paso,{timeout:2000}):setTimeout(paso,50)); };
+  if(ks.length) (window.requestIdleCallback?requestIdleCallback(paso,{timeout:2000}):setTimeout(paso,200)); }
+/* foto para las tarjetas: la miniatura si ya está; si no, la grande (y se pide la miniatura) */
+const miniSrc = ph => { if(!ph) return ''; ph=String(ph); if(!ph.startsWith('idb:')) return fotoSrc(ph); const k=ph.slice(4);
+  if(MINI_URL[k]) return MINI_URL[k]; const u=fotoSrc(ph); if(u) miniPedir(k); return u; };
 async function fotosCargar(){ try{ const db=await fotosAbrir(); await new Promise(ok=>{ const t=db.transaction('f','readonly'), st=t.objectStore('f'), rq=st.openCursor();
-  rq.onsuccess=()=>{ const c=rq.result; if(c){ FOTOS[c.key]=c.value; c.continue(); } else ok(); }; rq.onerror=ok; }); }catch(e){} if(S.ready) render(); }
-const fotoSrc = ph => !ph ? '' : String(ph).startsWith('idb:') ? (FOTOS[ph.slice(4)]||'') : ph;
+  rq.onsuccess=()=>{ const c=rq.result; if(c){ if(FOTOS[c.key]!==c.value){ if(FOTOS[c.key]!==undefined||!FOTO_URL[c.key]) fotoUrlQuitar(c.key); FOTOS[c.key]=c.value; } c.continue(); } else ok(); }; rq.onerror=ok; }); }catch(e){} clearTimeout(fotosConvT); fotosConvT=setTimeout(fotosConvertir,2500); if(S.ready) render(); }
+/* Rendimiento (0.9.91): las fotos se pintan con un enlace corto «blob:…» en vez de meter el texto base64 entero (≈100 KB por foto)
+   en el HTML de cada tarjeta. Antes cada repintado de Venta movía ~20 MB de texto; ahora unos pocos KB y el navegador no vuelve
+   a descodificar la imagen. FOTOS sigue guardando el texto (copias de seguridad); FOTO_URL guarda el enlace de cada foto. */
+const FOTO_URL={}, DATA_URL=new Map();
+function dataABlob(d){ try{ const i=d.indexOf(','), meta=d.slice(5,i), b64=/;base64/i.test(meta), mime=meta.split(';')[0]||'application/octet-stream';
+    if(!b64) return new Blob([decodeURIComponent(d.slice(i+1))],{type:mime});
+    const bin=atob(d.slice(i+1)), n=bin.length, u=new Uint8Array(n); for(let j=0;j<n;j++) u[j]=bin.charCodeAt(j); return new Blob([u],{type:mime}); }catch(e){ return null; } }
+function urlDeData(d){ if(!d||d.length<2000||!/^data:image\//.test(d)||!window.URL||!URL.createObjectURL) return d;
+  let u=DATA_URL.get(d); if(u) return u; const b=dataABlob(d); if(!b) return d; u=URL.createObjectURL(b);
+  if(DATA_URL.size>400){ const k=DATA_URL.keys().next().value; try{ URL.revokeObjectURL(DATA_URL.get(k)); }catch(e){} DATA_URL.delete(k); }
+  DATA_URL.set(d,u); return u; }
+function fotoUrlQuitar(k){ const u=FOTO_URL[k]; if(u){ try{ URL.revokeObjectURL(u); }catch(e){} delete FOTO_URL[k]; } }
+const fotoSrc = ph => { if(!ph) return ''; ph=String(ph);
+  if(ph.startsWith('idb:')){ const k=ph.slice(4); if(FOTO_URL[k]){ if(FOTOS[k]) delete FOTOS[k]; return FOTO_URL[k]; } const d=FOTOS[k]; if(!d) return '';
+    /* con el enlace hecho, el texto ya no hace falta en memoria (las copias de seguridad lo vuelven a leer de la base de fotos) */
+    const u=urlDeData(d); if(u!==d){ FOTO_URL[k]=u; DATA_URL.delete(d); delete FOTOS[k]; } return u; }
+  return ph.startsWith('data:')?urlDeData(ph):ph; };
 /* ---------- Dibujo por defecto cuando el producto no tiene foto (según sección y nombre) ---------- */
 const SIL={
   betta:'<rect width="64" height="64" mask="url(#bettaMask)"/>',
@@ -1671,7 +1766,7 @@ const silSvg = p => `<svg class="sil${silCls(p)}" viewBox="0 0 64 64" fill="curr
 function colorBox(){ if(!coloresOn()) return ''; const cur=F.color||'naranja';
   return `<div class="pcolor"><label>Color del dibujo</label><div class="sws">${COLORES.map(([k,n])=>`<button type="button" class="sc-${k} ${cur===k?'on':''}" title="${n}" aria-label="${n}" onclick="F.color='${k}';colorPintar()">${cur===k?I.check:''}</button>`).join('')}</div></div>`; }
 function colorPintar(){ const b=$('#pcolor'); if(b) b.innerHTML=colorBox(); silHint(); }
-const thumb = (p, cls) => { const src=fotoSrc(p.photo); return src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : silSvg(p); };
+const thumb = (p, cls) => { const src=miniSrc(p.photo); return src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : silSvg(p); };
 
 /* ================= VENTA ================= */
 /* ---------- Filtros especiales de Bettas en Venta ---------- */
@@ -1712,14 +1807,14 @@ function viewVenta(){
     .filter(p => !U.favs || p.fav)
     .filter(p => matchQ(p, U.q))
     .filter(p => U.showOut || hayStock(p))
-    .sort((a,b)=>a.name.localeCompare(b.name,'es'));
+    .sort((a,b)=>cmpNom(a.name,b.name));
   const cats = secList().filter(c=>countIn(c.id)>0);
   const subs = (U.cat!=='all'&&!esB) ? subsOf(U.cat).filter(c=>countIn(c.id)>0) : [];
   const subs2 = (subs.length&&U.sub!=='all') ? subsOf(U.sub).filter(c=>countIn(c.id)>0) : [];
   /* Favoritos arriba del todo en cualquier vista (sección, búsqueda, filtros), ordenados por lo que más vendes; sin repetirse abajo */
   const hayFav = S.products.some(p=>p.fav&&(U.showOut||hayStock(p)));
   const m = soldMap();
-  const favL = list.filter(p=>p.fav).sort((a,b)=>(hayStock(b)-hayStock(a))||(m[b.id]||0)-(m[a.id]||0)||a.name.localeCompare(b.name,'es'));
+  const favL = list.filter(p=>p.fav).sort((a,b)=>(hayStock(b)-hayStock(a))||(m[b.id]||0)-(m[a.id]||0)||cmpNom(a.name,b.name));
   const resto = U.favs ? [] : list.filter(p=>!p.fav);
   const favSec = favL.length ? `<div class="sec-h fav"><b>${I.starF}Favoritos</b><small>ordenados por lo que más vendes</small></div><div class="grid favgrid">${favL.map(pcard).join('')}</div>` : '';
 
@@ -1757,8 +1852,13 @@ function viewVenta(){
 }
 
 /* Favoritos: ordenados por unidades vendidas (últimas ventas) */
-function soldMap(){ const m={}; for(const s of S.sales) for(const i of (s.items||[])) if(i.pid) m[i.pid]=(m[i.pid]||0)+(+i.qty||0); return m; }
-function favList(){ const m=soldMap(); return S.products.filter(p=>p.fav).sort((a,b)=>((+b.stock>0)-(+a.stock>0))||(m[b.id]||0)-(m[a.id]||0)||a.name.localeCompare(b.name,'es')); }
+/* Rendimiento (0.9.91): no se recorren todas las ventas en cada repintado; se recalcula solo si cambian las ventas */
+const SOLD={n:-1,u:null,ser:-1,m:null};
+function soldMap(){ const n=S.sales.length, u=n?S.sales[n-1]:null;
+  if(SOLD.m&&SOLD.n===n&&SOLD.u===u&&SOLD.ser===DATOS_SER) return SOLD.m;
+  const m={}; for(const s of S.sales) for(const i of (s.items||[])) if(i.pid) m[i.pid]=(m[i.pid]||0)+(+i.qty||0);
+  SOLD.m=m; SOLD.n=n; SOLD.u=u; SOLD.ser=DATOS_SER; return m; }
+function favList(){ const m=soldMap(); return S.products.filter(p=>p.fav).sort((a,b)=>((+b.stock>0)-(+a.stock>0))||(m[b.id]||0)-(m[a.id]||0)||cmpNom(a.name,b.name)); }
 /* ---------- Control de stock (Configuración › Personalización › Stock). Apagado: productos sin cantidades ---------- */
 const stockOn=()=>!(S.settings&&S.settings.sinStock);
 const hayStock=p=>!stockOn()||(+p.stock||0)>0;
@@ -3000,8 +3100,8 @@ async function rsBorrar(){
       if(U.acc){ U.acc.sales=null; } lsSave();
     } else if(k==='prod'){
       await rsVaciar('products','products');
-      try{ const db=await fotosAbrir(); await new Promise(ok=>{ const t=db.transaction('f','readwrite'); t.objectStore('f').clear(); t.oncomplete=ok; t.onerror=ok; }); }catch(e){}
-      for(const x in FOTOS) delete FOTOS[x];
+      try{ const db=await fotosAbrir(); await new Promise(ok=>{ let t; try{ t=db.transaction(['f','m'],'readwrite'); t.objectStore('m').clear(); }catch(e){ t=db.transaction('f','readwrite'); } t.objectStore('f').clear(); t.oncomplete=ok; t.onerror=ok; }); }catch(e){}
+      for(const x in FOTOS) delete FOTOS[x]; for(const x in FOTO_URL) fotoUrlQuitar(x); for(const x in MINI_URL){ try{ URL.revokeObjectURL(MINI_URL[x]); }catch(e){} delete MINI_URL[x]; }
       U.cart=[]; U.cdisc=null; U.cuentas=null; U.ci=0;
       lsSave();
     } else {
@@ -3368,7 +3468,7 @@ function viewInv(){
     .filter(p=>gf==='all'||inCat(p,gf))
     .filter(p=>matchQ(p,U.gq))
     .filter(p=>{ const k=stockOn()?(U.gstk||'all'):'all', st=+p.stock||0; return k==='all'||(k==='con'?st>0:st<=0); })
-    .sort((a,b)=>cmpKey(catOrderKey(a.catId),catOrderKey(b.catId))||a.name.localeCompare(b.name,'es'));
+    .sort((a,b)=>cmpKey(catOrderKey(a.catId),catOrderKey(b.catId))||cmpNom(a.name,b.name));
   return `
   <div class="toolbar gtool">
     <div class="search">${I.search}<input class="inp" id="gq" placeholder="Buscar en inventario…" value="${esc(U.gq)}" oninput="U.gq=this.value;render()">${U.gq?`<button class="clr" onclick="U.gq='';render()" aria-label="Borrar búsqueda">${I.x}</button>`:''}</div>
@@ -3619,7 +3719,7 @@ function drawDrawer(){
 function openAltaVoz(){ openProduct(); F.voz={txt:'',res:null}; drawDrawer(); setTimeout(altaDictar,450); }
 function altaToggle(){ if(F.voz){ if(VOZ.on&&VOZ.dest==='alta') vozParar(); F.voz=null; } else F.voz={txt:'',res:null}; drawDrawer(); }
 function altaChips(r,hecho){ const esc2=x=>esc(String(x)), chip=(ok,t)=>`<span class="avc ${ok?'ok':'no'}">${ok?I.check:I.x}${t}</span>`;
-  if(!r) return `<span class="avhint">Di las palabras <b>nombre</b>, <b>precio</b>, <b>lote</b>, <b>sección</b>${stockOn()?', <b>stock</b>':''}, <b>favorito</b> o <b>cría bettarea</b>. Ej.: «nombre Ancistrus Snow, precio 5 euros, lote 3 por 10 euros, sección peces come algas, favorito»</span>`;
+  if(!r) return `<span class="avhint">Di las palabras <b>nombre</b>, <b>precio</b>, <b>lote</b>, <b>sección</b>${stockOn()?', <b>stock</b>':''}, <b>favorito</b> o <b>cría bettarea</b>. Ej.: «nombre Ancistrus Snow, precio 5 euros, 3 por 10, sección peces come algas, favorito» (o «3 unidades por 10 euros», «lote 3 por 10»)</span>`;
   return `${r.name?chip(true,'Nombre: '+esc2(r.name)):''}${r.price!=null?chip(true,'Precio '+eur(r.price)):''}${(r.lots||[]).map(l=>chip(true,'Lote '+l.qty+' por '+eur(l.price))).join('')}${(r.lotNo||[]).map(x=>chip(false,'Lote sin entender: «'+esc2(x)+'»')).join('')}${r.cat?chip(true,'Sección: '+esc2(catPath(r.cat).map(c=>c.name).join(' › '))):''}${r.catNo?chip(false,'No existe la sección «'+esc2(r.catNo)+'»: elígela o créala con +'):''}${stockOn()&&r.stock!=null?chip(true,'Stock '+r.stock):''}${r.tech?chip(true,'Nombre técnico: '+esc2(r.tech)):''}${r.color?chip(true,'Color '+esc2(r.colorN)):''}${r.btipo?chip(true,'Tipo '+esc2(r.btipoN)):''}${r.fav?chip(true,'Favorito'):''}${r.sel?chip(true,'Cría Bettarea'):''}<span class="avhint">${hecho?'Pasado a la ficha. Revisa y pulsa <b>Dar de alta</b> (o di «confirmar»)':'Así se entiende. Corrige el texto si hace falta y pulsa <b>Transmitir</b>'}</span>`; }
 function altaBarra(){ const V=F.voz, r=V.res||(V.txt&&V.txt.trim()?altaInterpretar(V.txt):null);
   return `<div class="altav">
@@ -3690,17 +3790,30 @@ function altaClaves(txt){
     if(x==='seleccion'&&y&&ALTA_BETA.test(y)) return ['sel',2];
     if(x==='color') return ['color',1];
     return null; };
+  /* lote sin decir «lote» (0.9.90): «5 por 10», «5 unidades por 10», «5 unidades por 15 euros», «5 x 10», «5 unidades a 15 euros» */
+  const UDS=/^(unidades|unidad|uds|ud|peces|ejemplares|piezas)$/;
+  const loteSolo=i=>{ const a=altaLeerNum(W,i); if(!a||a.j<=i||!Number.isInteger(a.v)||a.v<2) return false; if(/^(euros?|centimos?)$/.test(W[a.j-1]||'')) return false;
+    let k=a.j, uds=false; while(k<W.length&&UDS.test(W[k])){ k++; uds=true; }
+    if(!(W[k]==='por'||(uds&&/^(a|al|en|son)$/.test(W[k]||'')))) return false;
+    const b=altaLeerNum(W,k+1+(W[k+1]==='de'?1:0)); return !!(b&&b.v>0); };
   const seg=[]; let cur={k:'pre',a:0,b:0};
-  for(let i=0;i<W.length;){ const m=kw(i); if(m){ cur.b=i; seg.push(cur); cur={k:m[0],a:i+m[1],b:0}; i+=m[1]; } else i++; }
+  for(let i=0;i<W.length;){ const m=kw(i);
+    if(m){ cur.b=i; seg.push(cur); cur={k:m[0],a:i+m[1],b:0}; i+=m[1]; continue; }
+    if(!(cur.k==='lot'&&i-cur.a<=1)&&loteSolo(i)){ cur.b=i; seg.push(cur); cur={k:'lot',a:i,b:0}; i++; continue; }
+    i++; }
   cur.b=W.length; seg.push(cur);
   const fuertes=seg.filter(s=>/^(name|price|lot|cat|stock|tech)$/.test(s.k));
   if(!fuertes.length) return null; // sin palabras clave: intérprete libre
   const R={lots:[],lotNo:[]}, txtO=s=>O.slice(s.a,s.b).join(' ').replace(/^(de|del|el|la|es|:|=)\s+/i,'').trim();
-  const limpiaNom=s=>{ let n=s.replace(/\s+/g,' ').trim(); for(let k=0;k<3;k++) n=n.replace(/^(es|de|del|el|la|los|las|un|una|y|e|:)\s+/i,'').replace(/\s+(y|e|de|con|el|la|en|a|un|una)$/i,'').trim(); return n?n.charAt(0).toUpperCase()+n.slice(1):''; };
+  const limpiaNom=s=>{ let n=s.replace(/\s+/g,' ').trim(); for(let k=0;k<3;k++){ n=n.replace(/^(es|de|del|el|la|los|las|un|una|y|e|:)\s+/i,'').replace(/\s+(y|e|de|con|el|la|en|a|un|una)$/i,'').trim();
+      /* «pez» no va en el nombre: «nombre pez borrachito» → «Borrachito» (y va a Peces si no se dice sección) */
+      if(/^(pez|peces)\s+\S/i.test(n)){ n=n.replace(/^(pez|peces)\s+/i,''); R.pez=true; } } return n?n.charAt(0).toUpperCase()+n.slice(1):''; };
   for(const s of seg){ const Ws=W.slice(s.a,s.b);
     if(s.k==='pre'){ let a=s.a; const ini=[['dar','de','alta'],['da','de','alta'],['dame','de','alta'],['nuevo','producto'],['alta','de'],['alta'],['anadir'],['anade'],['crear'],['crea']];
       for(const f of ini){ if(f.every((x,k)=>W[a+k]===x)){ a+=f.length; break; } }
-      const n=limpiaNom(O.slice(a,s.b).join(' ')); if(n&&!R.name) R.preName=n; continue; }
+      let b=s.b;
+      for(let k=a;k<s.b;k++){ const n=altaLeerNum(W,k); if(n&&n.j>k&&/^euros?$/.test(W[n.j-1]||'')){ if(R.price==null) R.price=n.v; b=k; break; } }
+      const n=limpiaNom(O.slice(a,b).join(' ')); if(n&&!R.name) R.preName=n; continue; }
     if(s.k==='name'){ const n=limpiaNom(txtO(s)); if(n) R.name=n; continue; }
     if(s.k==='tech'){ const n=txtO(s); if(n) R.tech=n; continue; }
     if(s.k==='price'||s.k==='stock'){ let j=0; while(j<Ws.length&&/^(de|es|a|son|:|=)$/.test(Ws[j])) j++; const n=altaLeerNum(Ws,j);
@@ -3718,6 +3831,7 @@ function altaClaves(txt){
       if(CW[x]){ R.color=CW[x]; R.colorN=(COLORES.find(c=>c[0]===R.color)||[])[1]; } continue; }
   }
   if(!R.name&&R.preName) R.name=R.preName; delete R.preName;
+  if(R.pez&&!R.cat&&!R.catNo){ const c=secList().find(c=>/^peces/.test(normTx(c.name))); if(c) R.cat=c.id; } delete R.pez;
   if(R.name){ const nt=normTx(R.name); const bt=BT_TIPOS.find(x=>x[2].test(nt)&&BT_FORMAS.includes(x[0])); if(bt){ R.btipo=bt[0]; R.btipoN=bt[1]; } }
   if(!R.lots.length) delete R.lots; if(!R.lotNo.length) delete R.lotNo;
   return R; }
@@ -5374,7 +5488,7 @@ function stComparar(){
 function stAno(y){ let a=ST.years.slice(); if(a.includes(y)){ if(a.length>1) a=a.filter(x=>x!==y); } else { a.push(y); if(a.length>4) a.shift(); } stSet({years:a}); }
 function stCmpNombre(c){ if(c.startsWith('s:')){ const x=S.cats.find(z=>z.id===c.slice(2)); return x?x.name:'Sección'; } if(c.startsWith('p:')){ const p=S.products.find(z=>z.id===c.slice(2)); return p?p.name:'Producto'; } return 'Todas las ventas'; }
 function stCmpOpts(){ const c=ST.cmp;
-  const prods=S.products.slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  const prods=S.products.slice().sort((a,b)=>cmpNom(a.name,b.name));
   return `<option value="all" ${c==='all'?'selected':''}>Todas las ventas</option><optgroup label="Secciones">${secList().map(s=>`<option value="s:${s.id}" ${c==='s:'+s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</optgroup>
     <optgroup label="Productos">${prods.map(p=>`<option value="p:${p.id}" ${c==='p:'+p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`; }
 
@@ -5549,15 +5663,25 @@ async function teGuardar(){
   TE=null; closeModal(); render();
   toast(c.dev>0?`Devolución guardada · −${eur(c.dev)}${stockOn()?` · ${c.uds} ud${c.uds===1?'':'s'} al stock`:''}`:'Ticket actualizado');
 }
+/* Rendimiento (0.9.91): formateadores fijos y medios de pago de cada cierre calculados una vez (antes se recorrían todas las ventas por cada cierre) */
+const FMT_CLD=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}), FMT_HM=new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit'});
+const CL_PAYS=new WeakMap(); let CL_PAYS_N=-1;
+function cierrePagos(c){ if(CL_PAYS_N!==DATOS_SER+'/'+S.sales.length){ CL_PAYS_N=DATOS_SER+'/'+S.sales.length; CIERRE_IDX=null; }
+  let r=CL_PAYS.get(c); if(r&&r.n===CL_PAYS_N) return r.v;
+  if(!CIERRE_IDX){ CIERRE_IDX=S.sales.slice().sort((a,b)=>a.ts-b.ts); }
+  const A=CIERRE_IDX; let lo=0,hi=A.length; while(lo<hi){ const m=(lo+hi)>>1; if(A[m].ts<c.from) lo=m+1; else hi=m; }
+  const L=[]; for(let i=lo;i<A.length&&A[i].ts<=c.to;i++) L.push(A[i]);
+  const v=aggPays(L); CL_PAYS.set(c,{n:CL_PAYS_N,v}); return v; }
+let CIERRE_IDX=null;
 function cierresLista(){
   const cl=S.closures.slice().sort((x,y)=>y.ts-x.ts);
   if(!cl.length) return `<div class="card empty">${I.lock}<b>Todavía no hay cierres de caja</b>Cuando cierres caja desde «Hoy», cada cierre aparecerá aquí.</div>`;
   const grupos=[]; let last=null;
-  cl.forEach(c=>{ const d=new Date(c.from).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); if(d!==last){ grupos.push({d,items:[]}); last=d; } grupos[grupos.length-1].items.push(c); });
+  cl.forEach(c=>{ const d=FMT_CLD.format(new Date(c.from)); if(d!==last){ grupos.push({d,items:[]}); last=d; } grupos[grupos.length-1].items.push(c); });
   return `<div class="cl-list">${grupos.map(g=>`<div class="cl-day">${esc(g.d.charAt(0).toUpperCase()+g.d.slice(1))}</div>
-    ${g.items.map(c=>{ const pays=c.pays||aggPays(S.sales.filter(s=>s.ts>=c.from&&s.ts<=c.to));
+    ${g.items.map(c=>{ const pays=c.pays||cierrePagos(c);
       return `<div class="card cl-row" onclick="verCierre('${c.id}')">
-        <div class="cl-h"><span>${new Date(c.from).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} – ${new Date(c.to).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span><small>${c.count} venta${c.count===1?'':'s'} · ${c.units||0} uds</small></div>
+        <div class="cl-h"><span>${FMT_HM.format(new Date(c.from))} – ${FMT_HM.format(new Date(c.to))}</span><small>${c.count} venta${c.count===1?'':'s'} · ${c.units||0} uds</small></div>
         <div class="cl-p">${pays.map(x=>`<span>${x.k==='nd'?'Sin indicar':pagoNombre(x.k)} <b class="num">${eur(x.total)}</b></span>`).join('')}</div>
         <b class="num cl-t">${eur(c.total)}</b>
         <button class="icon-btn" title="Imprimir cierre" onclick="event.stopPropagation();printClosure('${c.id}')">${I.printer}</button>
@@ -6071,7 +6195,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.89';
+const APP_VERSION='0.9.91';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
