@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.84">
+<meta name="app-version" content="0.9.86">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -1049,8 +1049,10 @@ code{font-size:12px;background:var(--surface);padding:1px 5px;border-radius:5px}
 .altav{display:flex;gap:14px;align-items:flex-start;padding:10px 12px;margin:0 0 12px;border:2px solid var(--orange);border-radius:18px;background:color-mix(in srgb,var(--orange) 6%,var(--surface))}
 .altamic{position:relative;flex:none;width:56px;height:56px}
 .altav-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-.altav-c textarea{resize:none;min-height:56px;height:56px;font-size:16px;line-height:1.35}
+.altav-c textarea{resize:none;min-height:78px;height:78px;font-size:16px;line-height:1.35}
 .altaok{flex:none;height:56px}
+.altatx{position:relative}.altatx textarea{padding-right:44px}
+.altaborra{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--muted);display:grid;place-items:center;cursor:pointer}.altaborra svg{width:15px;height:15px}
 .avres{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .avc{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:4px 10px 4px 7px;border-radius:999px}
 .avc svg{width:13px;height:13px}
@@ -1559,12 +1561,12 @@ const VOZ={on:false,rec:null,dest:'q'};
 const vozPlugin=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
 function vozPoner(t){ t=String(t||'').trim().replace(/[.,;:!?¿¡]+/g,''); if(!t) return;
   if(VOZ.dest==='name'){ if(!F) return; t=t.charAt(0).toUpperCase()+t.slice(1); F.name=t; const i=$('#f-name'); if(i) i.value=t; silHint(); return; }
-  if(VOZ.dest==='alta'){ if(!F||!F.voz) return; F.voz.txt=t; const i=$('#alta-txt'); if(i) i.value=t; return; }
+  if(VOZ.dest==='alta'){ if(!F||!F.voz) return; const b=(F.voz.base||'').trim(); F.voz.ult=t; F.voz.txt=b?b+(/[,.]$/.test(b)?' ':', ')+t:t; const i=$('#alta-txt'); if(i){ i.value=F.voz.txt; i.scrollTop=i.scrollHeight; } altaPrevia(); return; }
   if(VOZ.dest==='dict'){ if(!M) return; M.dict=t; const i=$('#dc-txt'); if(i) i.value=M.dict; return; }
   U.q=t; render(); }
 function vozMic(){ const b=$('#f-mic'); if(b){ b.classList.toggle('on',VOZ.on&&VOZ.dest==='name'); } const i=$('#f-name'); if(i) i.placeholder=VOZ.on&&VOZ.dest==='name'?'Te escucho…':'Ej. Betta Halfmoon Koi'; }
 function vozNombre(){ if(VOZ.on) return vozParar(); VOZ.dest='name'; vozBuscar(true); }
-function vozFin(){ clearTimeout(VOZ.t); clearTimeout(VOZ.st); const d=VOZ.dest; VOZ.on=false; VOZ.rec=null; VOZ.dest='q'; if(d==='name') vozMic(); else if(d==='alta'){ altaMic(); if(F&&F.voz&&(F.voz.txt||'').trim()&&VOZ.got) altaAplicar(); } else if(d==='dict'){ dicMic(); if(M&&M.mode==='dictar'&&(M.dict||'').trim()&&VOZ.got) dicInterpretar(); } else render(); }
+function vozFin(){ clearTimeout(VOZ.t); clearTimeout(VOZ.st); const d=VOZ.dest; VOZ.on=false; VOZ.rec=null; VOZ.dest='q'; if(d==='name') vozMic(); else if(d==='alta'){ altaMic(); if(F&&F.voz&&VOZ.got&&ALTA_CONF.test(normTx(F.voz.ult||'').replace(/[.,!]/g,'').trim())){ F.voz.txt=F.voz.base||''; const i=$('#alta-txt'); if(i) i.value=F.voz.txt; altaAplicar(true); saveProduct(); } } else if(d==='dict'){ dicMic(); if(M&&M.mode==='dictar'&&(M.dict||'').trim()&&VOZ.got) dicInterpretar(); } else render(); }
 /* Segundo toque: se corta siempre, aunque el reconocimiento no conteste */
 function vozParar(){
   try{ VOZ.rec&&VOZ.rec.stop(); }catch(e){}
@@ -2829,9 +2831,13 @@ async function teGuardarVf(){
 }
 
 
-/* ================= VERSIÓN DE PRUEBA (broma): a las 2 h de uso salen 4 avisos seguidos y después nunca más ================= */
-const PRB_K='bettarea-prueba', PRB_MAX=2*3600*1000, PRB_PASO=30000;
-const prbLeer=()=>{ try{ return JSON.parse(localStorage.getItem(PRB_K)||'null')||{ms:0,desde:Date.now(),fin:false}; }catch(e){ return {ms:0,desde:Date.now(),fin:false}; } };
+/* ================= VERSIÓN DE PRUEBA (broma): a las 10 h de uso salen 4 avisos seguidos y después nunca más ================= */
+const PRB_K='bettarea-prueba', PRB_MAX=10*3600*1000, PRB_PASO=30000;
+const prbLeer=()=>{ let x=null; try{ x=JSON.parse(localStorage.getItem(PRB_K)||'null'); }catch(e){}
+  if(!x) x={ms:0,desde:Date.now(),fin:false,v10:1};
+  if(!x.v10){ x.v10=1; if(x.fin){ x.fin=false; x.ms=0; } } /* antes de 0.9.85 salía a las 2 h: si ya salió, vuelve a contar desde cero hasta las 10 h (una vez) */
+  return x; };
+let PRB_MAN=false;
 const prbGuardar=x=>{ try{ localStorage.setItem(PRB_K,JSON.stringify(x)); }catch(e){} };
 const PRB_TXT=[
   ['Versión de prueba','Ha alcanzado el uso máximo de la versión de prueba.<br><br>Si quiere seguir usándola, póngase en contacto con su proveedor y adquiera la <b>licencia continua</b> por tan solo','350 €'],
@@ -2839,9 +2845,10 @@ const PRB_TXT=[
   ['Última oferta','Bueno, por ser tú, tan solo','120 €'],
   ['Pues nada…','Haz lo que quieras.','']];
 let PRB_I=-1;
-function prbMostrar(i){
+function prbMostrar(i,man){
+  if(i===0) PRB_MAN=!!man;
   PRB_I=i; const [t,m,p]=PRB_TXT[i];
-  if(i===PRB_TXT.length-1){ const x=prbLeer(); x.fin=true; x.finTs=Date.now(); prbGuardar(x); }
+  if(i===PRB_TXT.length-1&&!PRB_MAN){ const x=prbLeer(); x.fin=true; x.finTs=Date.now(); prbGuardar(x); }
   $('#modal').innerHTML=`<div class="prb ${i===3?'fin':''}"><div class="prbi">${i===3?'🤷':I.lock||I.key||''}</div><h3>${t}</h3><p>${m}</p>${p?`<div class="prbp">${p}</div>`:''}
     <div class="acts"><button class="btn btn-p" onclick="prbSig()">${I.check}Aceptar</button></div></div>`;
   capaOn($('#modal')); $('#ov').classList.add('on');
@@ -2855,9 +2862,9 @@ function prbTick(){
 }
 setInterval(prbTick,PRB_PASO);
 function prbCardDesa(){ const x=prbLeer(), min=Math.round(x.ms/60000);
-  return `<div class="devcard"><h4>Versión de prueba</h4><p>A las 2 horas de uso salen los avisos de licencia (350 € → 8.000 rupias → 120 € → «haz lo que quieras») y la app queda desbloqueada para siempre. No sale en modo desarrollador.</p>
-    <div class="devkv" style="margin-top:8px"><span>Uso contado</span><b>${Math.floor(min/60)} h ${min%60} min de 2 h</b><span>Estado</span><b>${x.fin?'Desbloqueada (ya no sale)':'En prueba'}</b></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-g" onclick="prbMostrar(0)">Ver los avisos</button><button class="btn btn-t" onclick="prbGuardar({ms:0,desde:Date.now(),fin:false});drawDev();toast('Contador de prueba a cero')">Reiniciar contador</button></div></div>`; }
+  return `<div class="devcard"><h4>Versión de prueba</h4><p>A las 10 horas de uso salen los avisos de licencia (350 € → 8.000 rupias → 120 € → «haz lo que quieras») y la app queda desbloqueada para siempre. No sale en modo desarrollador.</p>
+    <div class="devkv" style="margin-top:8px"><span>Uso contado</span><b>${Math.floor(min/60)} h ${min%60} min de 10 h</b><span>Estado</span><b>${x.fin?'Desbloqueada (ya no sale)':'En prueba'}</b></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-g" onclick="prbMostrar(0,1)">Ver los avisos</button><button class="btn btn-t" onclick="prbGuardar({ms:0,desde:Date.now(),fin:false,v10:1});drawDev();toast('Contador de prueba a cero')">Reiniciar contador</button></div></div>`; }
 
 /* ================= BAJAS DE STOCK (peces muertos, regalos, roturas…) ================= */
 const BAJA_MOT=[['muerte','Muerte','#2B2622'],['enfermo','Enfermo / retirado','#8C7B6E'],['regalo','Regalo','#FF6600'],['propio','Uso propio','#F2A15F'],['rotura','Rotura / defecto','#5A4E45'],['caduca','Caducado','#D9480F'],['otro','Otro','#BFB3A8']];
@@ -3598,18 +3605,23 @@ function drawDrawer(){
    (con el botón o diciendo «confirmar»). */
 function openAltaVoz(){ openProduct(); F.voz={txt:'',res:null}; drawDrawer(); setTimeout(altaDictar,450); }
 function altaToggle(){ if(F.voz){ if(VOZ.on&&VOZ.dest==='alta') vozParar(); F.voz=null; } else F.voz={txt:'',res:null}; drawDrawer(); }
-function altaBarra(){ const V=F.voz, r=V.res, esc2=x=>esc(String(x));
-  const chip=(ok,t)=>`<span class="avc ${ok?'ok':'no'}">${ok?I.check:I.x}${t}</span>`;
+function altaChips(r,hecho){ const esc2=x=>esc(String(x)), chip=(ok,t)=>`<span class="avc ${ok?'ok':'no'}">${ok?I.check:I.x}${t}</span>`;
+  if(!r) return `<span class="avhint">Di las palabras <b>nombre</b>, <b>precio</b>, <b>lote</b>, <b>sección</b>${stockOn()?', <b>stock</b>':''}, <b>favorito</b> o <b>cría bettarea</b>. Ej.: «nombre Ancistrus Snow, precio 5 euros, lote 3 por 10 euros, sección peces come algas, favorito»</span>`;
+  return `${r.name?chip(true,'Nombre: '+esc2(r.name)):''}${r.price!=null?chip(true,'Precio '+eur(r.price)):''}${(r.lots||[]).map(l=>chip(true,'Lote '+l.qty+' por '+eur(l.price))).join('')}${(r.lotNo||[]).map(x=>chip(false,'Lote sin entender: «'+esc2(x)+'»')).join('')}${r.cat?chip(true,'Sección: '+esc2(catPath(r.cat).map(c=>c.name).join(' › '))):''}${r.catNo?chip(false,'No existe la sección «'+esc2(r.catNo)+'»: elígela o créala con +'):''}${stockOn()&&r.stock!=null?chip(true,'Stock '+r.stock):''}${r.tech?chip(true,'Nombre técnico: '+esc2(r.tech)):''}${r.color?chip(true,'Color '+esc2(r.colorN)):''}${r.btipo?chip(true,'Tipo '+esc2(r.btipoN)):''}${r.fav?chip(true,'Favorito'):''}${r.sel?chip(true,'Cría Bettarea'):''}<span class="avhint">${hecho?'Pasado a la ficha. Revisa y pulsa <b>Dar de alta</b> (o di «confirmar»)':'Así se entiende. Corrige el texto si hace falta y pulsa <b>Transmitir</b>'}</span>`; }
+function altaBarra(){ const V=F.voz, r=V.res||(V.txt&&V.txt.trim()?altaInterpretar(V.txt):null);
   return `<div class="altav">
     <button type="button" class="dcmic altamic ${VOZ.on&&VOZ.dest==='alta'?'on':''}" id="alta-mic" onclick="altaDictar()" aria-label="Dictar el producto">${I.mic}</button>
     <div class="altav-c">
-      <textarea class="inp" id="alta-txt" rows="2" oninput="F.voz.txt=this.value" placeholder="${VOZ.on&&VOZ.dest==='alta'?'Te escucho…':'Pulsa el micro y di, por ejemplo: «Dar de alta betta macho Magnum rojo, precio 15 euros, stock 20»'}">${esc(V.txt)}</textarea>
-      ${r?`<div class="avres">${r.cat?chip(true,'Sección: '+esc2(catPath(r.cat).map(c=>c.name).join(' › '))):''}${r.catNo?`<span class="avc no">${I.x}No existe la sección «${esc2(r.catNo)}»: elígela o créala con +</span>`:''}${r.name?chip(true,'Nombre: '+esc2(r.name)):''}${r.price!=null?chip(true,'Precio '+eur(r.price)):''}${stockOn()&&r.stock!=null?chip(true,'Stock '+r.stock):''}${r.color?chip(true,'Color '+esc2(r.colorN)):''}${r.btipo?chip(true,'Tipo '+esc2(r.btipoN)):''}${r.fav?chip(true,'Favorito'):''}${r.sel?chip(true,'Cría Bettarea'):''}${r.tech?chip(true,'Nombre técnico'):''}<span class="avhint">Revisa la ficha y pulsa <b>Dar de alta</b> (o di «confirmar»)</span></div>`:''}
+      <div class="altatx"><textarea class="inp" id="alta-txt" rows="3" oninput="F.voz.txt=this.value;F.voz.res=null;altaPrevia()" placeholder="${VOZ.on&&VOZ.dest==='alta'?'Te escucho…':'Pulsa el micro y dicta: nombre…, precio…, lote… por…, sección…'}">${esc(V.txt)}</textarea>${V.txt?`<button type="button" class="altaborra" onclick="altaBorrar()" aria-label="Borrar el texto">${I.x}</button>`:''}</div>
+      <div class="avres" id="alta-res">${altaChips(r,!!V.res)}</div>
     </div>
-    <button type="button" class="btn btn-g altaok" onclick="altaAplicar()">${I.check}Rellenar</button>
+    <button type="button" class="btn btn-p altaok" onclick="altaAplicar()">${I.check}Transmitir</button>
   </div>`; }
+let ALTA_PT=null;
+function altaPrevia(){ clearTimeout(ALTA_PT); ALTA_PT=setTimeout(()=>{ if(!F||!F.voz) return; const el=$('#alta-res'); if(!el) return; const t=(F.voz.txt||'').trim(); el.innerHTML=F.voz.res?altaChips(F.voz.res,true):altaChips(t?altaInterpretar(t):null,false); },120); }
+function altaBorrar(){ if(!F||!F.voz) return; if(VOZ.on&&VOZ.dest==='alta') vozParar(); F.voz.txt=''; F.voz.base=''; F.voz.res=null; drawDrawer(); setTimeout(()=>{ const i=$('#alta-txt'); i&&i.focus(); },50); }
 function altaMic(){ const b=$('#alta-mic'); if(b) b.classList.toggle('on',VOZ.on&&VOZ.dest==='alta'); const t=$('#alta-txt'); if(t&&VOZ.on&&VOZ.dest==='alta') t.placeholder='Te escucho…'; }
-function altaDictar(){ if(!F||!F.voz) return; if(VOZ.on) return vozParar(); F.voz.txt=''; const t=$('#alta-txt'); if(t) t.value=''; VOZ.dest='alta'; vozBuscar(true); altaMic(); }
+function altaDictar(){ if(!F||!F.voz) return; if(VOZ.on) return vozParar(); const t=$('#alta-txt'); if(t) F.voz.txt=t.value; F.voz.base=F.voz.txt||''; F.voz.ult=''; F.voz.res=null; VOZ.dest='alta'; vozBuscar(true); altaMic(); }
 const ALTA_CONF=/^(confirmar|confirma|confirmo|confirmado|guardar|guarda|dar de alta|dalo de alta|vale guardalo|si confirmar|ok confirmar)$/;
 let ALTA_NUM_=null; const altaNums=()=>ALTA_NUM_||(ALTA_NUM_=Object.assign({},DIC_NUM,{veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,sesenta:60,setenta:70,ochenta:80,noventa:90,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,mil:1000}));
 /* Lee un número desde w[i]: «15», «15,50», «quince», «ciento cincuenta», «treinta y cinco», «15 con 50», «15 coma 5» */
@@ -3627,7 +3639,77 @@ function altaLeerNum(w,i){ const ALTA_NUM=altaNums();
   if(['con','coma'].includes(w[k])){ const d=altaLeerNum(w,k+1); if(d&&d.v<100&&Number.isInteger(d.v)){ v=+(v+'.'+(w[k]==='coma'?String(d.v):String(d.v).padStart(2,'0'))); return {v,j:d.j+(['centimos','centimo','euros'].includes(w[d.j])?1:0)}; } }
   return {v,j:k};
 }
+/* Alta por voz con palabras clave (0.9.86): «nombre X, precio 5 euros, lote 3 por 10 euros, sección peces come algas, favorito, cría bettarea».
+   Cada palabra clave abre un campo que dura hasta la siguiente. Si no hay ninguna, se usa el intérprete libre de antes. */
+const ALTA_FON=s=>normTx(s).replace(/[^a-z0-9]/g,'').replace(/h/g,'').replace(/v/g,'b').replace(/z/g,'s').replace(/c([ei])/g,'s$1').replace(/qu/g,'k').replace(/c/g,'k').replace(/ll/g,'y').replace(/w/g,'u').replace(/x/g,'ks').replace(/(.)\1+/g,'$1').replace(/s$/,'');
+function altaLev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let pr=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const cu=[i]; for(let j=1;j<=n;j++) cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1)); pr=cu; } return pr[n]; }
+/* Busca la sección por cómo suena: «peces con mi alga» → Peces › Come algas; «come algas» → Peces › Come algas */
+function altaSeccion(txt){
+  const w=normTx(txt).split(/[^a-z0-9]+/).filter(x=>x&&!/^(en|la|el|los|las|de|del|dentro|seccion|subseccion|categoria|y|mete|metelo|metela|ponlo|ponla|me|lo|la|metes|pones|que|va|ir|a)$/.test(x));
+  if(!w.length) return null; const d=ALTA_FON(w.join('')); if(!d) return null;
+  let mejor=null;
+  for(const c of S.cats){ const path=catPath(c.id), cand=[];
+    for(let k=0;k<path.length;k++) cand.push(path.slice(k).map(a=>a.name).join(''));
+    for(const s of cand){ const f=ALTA_FON(s); if(!f) continue; const sc=1-altaLev(d,f)/Math.max(d.length,f.length);
+      const v=sc+path.length*0.001+(s===cand[0]?0.002:0); if(!mejor||v>mejor.v) mejor={c,v,sc}; } }
+  return mejor&&mejor.sc>=0.72?mejor.c.id:null; }
+const ALTA_CRIA=/^(cria|crias|criada|criado|crea)$/, ALTA_BETA=/^(b|v)[ae]+t+[aei]*r+[ei]*a$|^(b|v)et+area$|^bettarea$|^betarea$|^betaria$|^vetaria$|^beteria$/;
+function altaClaves(txt){
+  const orig=String(txt||'').replace(/[¿?¡!;:]+/g,' ').replace(/(\d)\s*€/g,'$1 euros').replace(/€/g,' euros').replace(/(\d)\s*[x×]\s*(\d)/gi,'$1 por $2').replace(/,(?!\d)/g,' ').replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+  const O=orig.split(' ').filter(Boolean), W=O.map(x=>normTx(x));
+  // palabras clave → [campo, cuántas palabras ocupa]
+  const kw=i=>{ const x=W[i], y=W[i+1], z=W[i+2];
+    if(x==='nombre'&&(y==='tecnico'||y==='cientifico')) return ['tech',2];
+    if(x==='nombre') return ['name',1];
+    if(x==='precio'||x==='pvp') return ['price',1];
+    if((x==='oferta'||x==='precio')&&y==='por'&&/^lotes?$/.test(z)) return ['lot',3];
+    if(/^lotes?$/.test(x)) return ['lot',1];
+    if(/^(stock|estok|estoc|existencias)$/.test(x)) return ['stock',1];
+    if(/^(seccion|subseccion|categoria)$/.test(x)) return ['cat',1];
+    if(/^(metelo|metela|ponlo|ponla)$/.test(x)&&y==='en') return ['cat',2];
+    if((x==='me'||x==='lo'||x==='la')&&/^(lo|la)$/.test(y)&&/^(metes|pones|mete|pon)$/.test(z)) return ['cat',W[i+3]==='en'?4:3];
+    if((x==='lo'||x==='la')&&/^(metes|pones|mete|pon)$/.test(y)) return ['cat',z==='en'?3:2];
+    if(/^favorit[oa]s?$/.test(x)) return ['fav',1];
+    if((ALTA_CRIA.test(x)&&y&&ALTA_BETA.test(y))) return ['sel',2];
+    if(ALTA_CRIA.test(x)&&y==='de'&&z&&ALTA_BETA.test(z)) return ['sel',3];
+    if(x==='de'&&ALTA_CRIA.test(y)&&z&&ALTA_BETA.test(z)) return ['sel',3];
+    if(x==='seleccion'&&y&&ALTA_BETA.test(y)) return ['sel',2];
+    if(x==='color') return ['color',1];
+    return null; };
+  const seg=[]; let cur={k:'pre',a:0,b:0};
+  for(let i=0;i<W.length;){ const m=kw(i); if(m){ cur.b=i; seg.push(cur); cur={k:m[0],a:i+m[1],b:0}; i+=m[1]; } else i++; }
+  cur.b=W.length; seg.push(cur);
+  const fuertes=seg.filter(s=>/^(name|price|lot|cat|stock|tech)$/.test(s.k));
+  if(!fuertes.length) return null; // sin palabras clave: intérprete libre
+  const R={lots:[],lotNo:[]}, txtO=s=>O.slice(s.a,s.b).join(' ').replace(/^(de|del|el|la|es|:|=)\s+/i,'').trim();
+  const limpiaNom=s=>{ let n=s.replace(/\s+/g,' ').trim(); for(let k=0;k<3;k++) n=n.replace(/^(es|de|del|el|la|los|las|un|una|y|e|:)\s+/i,'').replace(/\s+(y|e|de|con|el|la|en|a|un|una)$/i,'').trim(); return n?n.charAt(0).toUpperCase()+n.slice(1):''; };
+  for(const s of seg){ const Ws=W.slice(s.a,s.b);
+    if(s.k==='pre'){ let a=s.a; const ini=[['dar','de','alta'],['da','de','alta'],['dame','de','alta'],['nuevo','producto'],['alta','de'],['alta'],['anadir'],['anade'],['crear'],['crea']];
+      for(const f of ini){ if(f.every((x,k)=>W[a+k]===x)){ a+=f.length; break; } }
+      const n=limpiaNom(O.slice(a,s.b).join(' ')); if(n&&!R.name) R.preName=n; continue; }
+    if(s.k==='name'){ const n=limpiaNom(txtO(s)); if(n) R.name=n; continue; }
+    if(s.k==='tech'){ const n=txtO(s); if(n) R.tech=n; continue; }
+    if(s.k==='price'||s.k==='stock'){ let j=0; while(j<Ws.length&&/^(de|es|a|son|:|=)$/.test(Ws[j])) j++; const n=altaLeerNum(Ws,j);
+      if(n){ if(s.k==='price') R.price=n.v; else if(Number.isInteger(n.v)) R.stock=n.v; } continue; }
+    if(s.k==='lot'){ let j=0; while(j<Ws.length&&/^(de|es|son|:)$/.test(Ws[j])) j++;
+      const a=altaLeerNum(Ws,j); let ok=false;
+      if(a){ let k=a.j; while(k<Ws.length&&/^(unidades|unidad|uds|ud|peces|ejemplares|piezas|x|euros|euro)$/.test(Ws[k])) k++;
+        if(/^(por|a|en|vale|valen|cuesta|cuestan|son|al|=)$/.test(Ws[k]||'')){ k++; if(Ws[k]==='de') k++; }
+        const b=altaLeerNum(Ws,k); if(b&&Number.isInteger(a.v)&&a.v>1&&b.v>0){ R.lots.push({qty:a.v,price:b.v}); ok=true; } }
+      if(!ok&&Ws.length) R.lotNo.push(txtO(s)); continue; }
+    if(s.k==='cat'){ const t=txtO(s); if(!t) continue; const c=altaSeccion(t); if(c){ R.cat=c; R.catDicha=true; } else R.catNo=t; continue; }
+    if(s.k==='fav'){ R.fav=true; const r=txtO(s); if(r&&!R.name&&!R.preName) R.preName=limpiaNom(r); continue; }
+    if(s.k==='sel'){ R.sel=true; continue; }
+    if(s.k==='color'){ const x=Ws[0]; const CW={rojo:'rojo',roja:'rojo',azul:'azul',verde:'verde',amarillo:'amarillo',amarilla:'amarillo',naranja:'naranja',rosa:'rosa',morado:'morado',morada:'morado',lila:'morado',violeta:'morado',turquesa:'turquesa',gris:'gris',marron:'marron'};
+      if(CW[x]){ R.color=CW[x]; R.colorN=(COLORES.find(c=>c[0]===R.color)||[])[1]; } continue; }
+  }
+  if(!R.name&&R.preName) R.name=R.preName; delete R.preName;
+  if(R.name){ const nt=normTx(R.name); const bt=BT_TIPOS.find(x=>x[2].test(nt)&&BT_FORMAS.includes(x[0])); if(bt){ R.btipo=bt[0]; R.btipoN=bt[1]; } }
+  if(!R.lots.length) delete R.lots; if(!R.lotNo.length) delete R.lotNo;
+  return R; }
 function altaInterpretar(txt){
+  { const r=altaClaves(txt); if(r) return r; }
   const orig=String(txt||'').replace(/[¿?¡!;:]+/g,' ').replace(/(\d)\s*€/g,'$1 euros').replace(/,(?!\d)/g,' ').replace(/\s+/g,' ').trim();
   const O=orig.split(' ').filter(Boolean), W=O.map(x=>normTx(x).replace(/\.$/,''));
   const quitar=new Set(), R={};
@@ -3707,12 +3789,14 @@ function altaInterpretar(txt){
     if(bp){ R.cat=bp.catId; R.catDe=bp.name; } }
   return R;
 }
-function altaAplicar(){ if(!F||!F.voz) return; const t=(F.voz.txt||'').trim(); if(!t) return toast('Dicta o escribe primero el producto');
+function altaAplicar(sinPintar){ if(!F||!F.voz) return; const ta=$('#alta-txt'); if(ta) F.voz.txt=ta.value; const t=(F.voz.txt||'').trim(); if(!t){ if(!sinPintar) toast('Dicta o escribe primero el producto'); return; }
   if(ALTA_CONF.test(normTx(t).replace(/[.,!]/g,'').trim())){ F.voz.txt=''; return saveProduct(); }
-  const r=altaInterpretar(t); F.voz.res=r;
-  if(r.cat) F.catId=r.cat; if(r.name) F.name=r.name; if(r.price!=null) F.price=String(r.price).replace('.',','); if(r.stock!=null) F.stock=String(r.stock);
+  clearTimeout(ALTA_PT); const r=altaInterpretar(t); F.voz.res=r;
+  if(r.cat){ F.catId=r.cat; F.catVer=null; } if(r.name) F.name=r.name; if(r.stock!=null) F.stock=String(r.stock);
+  if(r.price!=null){ if(F.oferta) F.precioAnt=String(r.price).replace('.',','); else F.price=String(r.price).replace('.',','); }
+  if(r.lots&&r.lots.length){ F.lotsOn=true; F.lots=r.lots.map(l=>({qty:String(l.qty),price:String(l.price).replace('.',',')})); }
   if(r.color) F.color=r.color; if(r.btipo) F.btipo=r.btipo; if(r.fav) F.fav=true; if(r.sel) F.sel=true; if(r.tech) F.tech=r.tech;
-  drawDrawer(); }
+  if(sinPintar) return; drawDrawer(); toast('Pasado a la ficha'); }
 /* ---------- Precio de oferta: precio anterior tachado + precio rebajado (como «regular» y «rebajado» de la web) ---------- */
 const ofV=x=>x==null?'':String(x).replace('.',',');
 function ofToggle(){ const pr=$('#f-price'); if(pr){ if(F.oferta) F.precioAnt=pr.value; else F.price=pr.value; }
@@ -5925,7 +6009,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.84';
+const APP_VERSION='0.9.86';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
