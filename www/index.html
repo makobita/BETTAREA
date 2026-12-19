@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.92">
+<meta name="app-version" content="0.9.93">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -559,25 +559,10 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
 .toolbar .sp{flex:1}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
 .stats.st3{grid-template-columns:repeat(3,1fr)!important}
-.accent{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
-.accbtn{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);text-align:left;cursor:pointer;transition:border-color .18s,transform .15s}
-.accbtn:active{transform:scale(.985)}.accbtn:hover{border-color:var(--orange)}
-.accbtn>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.accbtn b{font-size:16px}.accbtn small{color:var(--muted);font-size:12.5px}
-.accbtn>svg{width:20px;height:20px;color:var(--muted);flex:none}
-.acci{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--orange) 13%,transparent);color:var(--orange);display:grid;place-items:center;flex:none}.acci svg{width:22px;height:22px}
-@media (max-width:720px){.accent{grid-template-columns:1fr}}
-#accw{position:fixed;inset:14px;z-index:62;background:var(--bg,var(--surface));border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(18px) scale(.985);pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
-#accw.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .22s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
-.aw-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
-.aw-t{flex:1;min-width:0;display:flex;flex-direction:column}.aw-t b{font-size:19px}.aw-t small{color:var(--muted);font-size:13px}
-.aw-x{width:42px;height:42px;border-radius:50%;border:0;background:var(--line-2);display:grid;place-items:center;cursor:pointer;flex:none}.aw-x svg{width:20px;height:20px}
-.aw-b{flex:1;overflow:auto;padding:18px 20px 30px;overscroll-behavior:contain}
-.awper{display:flex;gap:8px;flex-wrap:wrap}
-.awper button{height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:15px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
-.awper button.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
-.awpick{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:14px 0 16px}.awpick:empty{display:none}.awpick .inp{width:auto;min-width:180px}
-.awf{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:700}
-.awfil{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.awcria{margin-left:auto}
+.accsecs{flex-wrap:wrap}.accsecs button{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;font-size:15px}
+.accsecs button svg{width:18px;height:18px;flex:none}
+@media (max-width:820px){.accsecs button span{font-size:14px}.accsecs button{padding:0 12px}.acc-top .accsecs{width:100%}.acc-top .accsecs+.sp{display:none}}
+.awpick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0}.awpick:empty{display:none}.awpick .inp{width:auto;min-width:180px}
 .stats.st4{grid-template-columns:repeat(4,1fr)}@media (max-width:720px){.stats.st4{grid-template-columns:1fr 1fr}}
 .awcard{margin-top:14px}.awdos{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:820px){.awdos{grid-template-columns:1fr}}
 .acc-filter .segm button svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
@@ -1526,7 +1511,6 @@ function viewInicio(){
     if(TT) return tutoFin(true);
     if($('#modal').classList.contains('on')) return closeModal();
     if($('#drawer').classList.contains('on')) return (typeof DEV!=='undefined'&&DEV.open&&typeof closeDev==='function')?closeDev():closeDrawer();
-    if(ACCW) return accwCerrar();
     if(navMode()==='inicio'&&U.view!=='inicio') return navIr('inicio');
     if(A.minimizeApp) A.minimizeApp(); else if(A.exitApp) A.exitApp();
   }); }catch(e){} })();
@@ -1550,7 +1534,6 @@ function renderNow(){
   if(app.dataset.v===U.view && app.firstChild && !PINTA_ENTERA){ const tp=document.createElement('template'); tp.innerHTML=html; morphHijos(app,tp.content); }
   else { app.innerHTML=html; app.dataset.v=U.view; }
   PINTA_ENTERA=false;
-  if(ACCW) try{ accwPintar(); }catch(e){ console.warn(e); }
   if (keep && document.activeElement && document.activeElement.id!==keep){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos);}catch(e){} } }
 }
 let RSER=0, PINTA_ENTERA=false;
@@ -1906,7 +1889,7 @@ async function toggleFav(id){ const p=S.products.find(x=>x.id===id); if(!p) retu
 function emptyState(t,s,cta){
   return `<div class="card empty" style="margin-top:16px">${I.box}<b>${t}</b>${s}${cta?`<div style="margin-top:16px"><button class="btn btn-p" onclick="goGestion()">${I.plus}Dar de alta producto</button></div>`:''}</div>`;
 }
-function goConta(){ if(ACCW) accwCerrar(); if(U.view!=='conta'&&SEG_PASA!=='conta'&&SEG.con&&SEG.hash&&!DEVM&&(SEG.final||!segYaOk())) return segVista('conta',goConta); U.view='conta'; U.acc.mode='hoy'; [...$('#seg').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='conta')); render(); }
+function goConta(){ if(U.view!=='conta'&&SEG_PASA!=='conta'&&SEG.con&&SEG.hash&&!DEVM&&(SEG.final||!segYaOk())) return segVista('conta',goConta); U.view='conta'; U.acc.mode='hoy'; U.acc.sec='dia'; [...$('#seg').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='conta')); render(); }
 function goGestion(){ if(U.view!=='gestion'&&SEG_PASA!=='gestion'&&SEG.ges&&SEG.hash&&!DEVM&&(SEG.final||!segYaOk())) return segVista('gestion',goGestion); U.view='gestion'; U.gtab='inv'; [...$('#seg').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='gestion')); render(); openProduct(); }
 
 /* Total de una línea: precio cambiado a mano / descuento, o el normal con lotes */
@@ -2339,9 +2322,8 @@ function tutoPasos(){
   add({sec:'Alta de producto',t:'Dar de alta',d:'Cuando esté todo, pulsa <b>Dar de alta</b>. (Ahora no lo pulses: estamos en el tutorial y cierro la ficha sin guardar.)',v:'gestion',form:1,pre:FP,el:()=>tq('#drawer .df .btn-p')});
   add({sec:'Productos',t:'Secciones',d:'En la pestaña <b>Secciones</b> creas, renombras, ordenas y borras las <b>secciones</b> y <b>subsecciones</b> de tu tienda.',v:'gestion',pre:()=>{ U.gtab='cat'; render(); },el:()=>tq('#app .tabs button:nth-child(2)')});
   /* CONTABILIDAD */
-  add({sec:'Contabilidad',t:'Hoy y últimos cierres',d:'En <b>Hoy</b> ves las ventas del turno y haces el <b>cierre de caja</b>. En <b>Últimos cierres</b>, los cierres de días anteriores.',v:'conta',pre:()=>{ U.gtab='inv'; },el:()=>tq('#app .accseg')});
-  add({sec:'Contabilidad',t:'Contabilidad avanzada',d:'Abre una ventana para ver un <b>mes</b>, un <b>trimestre</b>, un <b>año</b> o unas <b>fechas concretas</b>, con su informe en Word.',v:'conta',el:()=>tq('#app .accav')});
-  add({sec:'Contabilidad',t:'Estadísticas',d:'Abre una ventana con lo <b>facturado</b>, <b>cómo van las ventas</b>, <b>lo más vendido</b> y las <b>secciones</b>, comparado con el periodo anterior.',v:'conta',el:()=>tq('#app .accstats')});
+  add({sec:'Contabilidad',t:'Tres pestañas',d:'Arriba tienes <b>Hoy y últimos cierres</b>, <b>Contabilidad avanzada</b> (mes, trimestre, año o fechas concretas) y <b>Estadísticas</b>. En cada una solo ves lo suyo.',v:'conta',pre:()=>{ U.gtab='inv'; if((U.acc.sec||'dia')!=='dia') accSec('dia'); },el:()=>tq('#app .accsecs')});
+  add({sec:'Contabilidad',t:'Hoy y últimos cierres',d:'En <b>Hoy</b> ves las ventas del turno y haces el <b>cierre de caja</b>. En <b>Últimos cierres</b>, los cierres de días anteriores.',v:'conta',el:()=>tq('#app .accseg')});
   add({sec:'Contabilidad',t:'Por medio de pago',d:'Filtra por efectivo, tarjeta, Bizum… y ves el importe de cada uno.',v:'conta',el:()=>tq('#app .accpay')});
   add({sec:'Contabilidad',t:'Ventas y devoluciones',d:'Abajo aparece cada venta. <b>Toca una venta</b> para editar el ticket: si te devuelven algo, quitas las unidades, vuelven al stock y se corrige la caja.',v:'conta',el:()=>tq('#app .sale')});
   add({sec:'Contabilidad',t:'Informe Word',d:'Genera un <b>informe en Word</b> del periodo, por medios de pago y, si quieres, con los productos vendidos. Lo guardas en la tablet o lo compartes por correo.',v:'conta',el:()=>tq('#app [onclick="openInforme()"]')});
@@ -3656,8 +3638,8 @@ function openProduct(id,pop){
   drawDrawer(); if(pop) $('#drawer').classList.add('on'); else capaOn($('#drawer')); $('#ov').classList.add('on');
 }
 function closeDrawer(){ if(POP&&$('#drawer').classList.contains('pop')&&$('#drawer').classList.contains('on')) return closePop(); POP=null; capaOff($('#drawer')); $('#drawer').classList.remove('on','pop'); $('#ov').classList.remove('on'); F=null; }
-$('#ov').onclick=()=>{ if(UM.open){ updClose(); return; } if(ACCW&&!$('#modal').classList.contains('on')&&!$('#drawer').classList.contains('on')){ accwCerrar(); return; } closeDrawer(); closeModal(); closePrQuick(); };
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(ACCW&&!$('#modal').classList.contains('on')&&!$('#drawer').classList.contains('on')) return accwCerrar(); closeModal(); closeDrawer(); } });
+$('#ov').onclick=()=>{ if(UM.open){ updClose(); return; } closeDrawer(); closeModal(); closePrQuick(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); closeDrawer(); } });
 
 /* Sección / subsección con pulsadores en una sola fila: lo elegido queda a la izquierda (naranja) y a la derecha las opciones del siguiente nivel.
    Pulsar una ya elegida vuelve a ese nivel para cambiarla. */
@@ -4587,7 +4569,7 @@ const capaOff=el=>{ if(el) el._t=(el._t||0)+1; };
 /* ---------- Ventana abierta = el fondo no se mueve (0.9.87) ----------
    Con una ventana o panel abierto, la página de detrás queda quieta: arrastrar fuera (sobre la capa oscura,
    la cabecera o la lista) no la desplaza, y al llegar al final de una lista de la ventana tampoco «pasa» al fondo. */
-const CAPAS=['#ov','#modal','#drawer','#fedw','#lock','#reg','#tuto','#accw'];
+const CAPAS=['#ov','#modal','#drawer','#fedw','#lock','#reg','#tuto'];
 const capaAbierta=()=>CAPAS.some(s=>{ const e=document.querySelector(s); return e&&e.classList.contains('on'); });
 function capaBloq(){ const on=capaAbierta(), h=document.documentElement; if(on===h.classList.contains('capa')) return; h.classList.toggle('capa',on); try{ arribaVer(); }catch(e){} }
 (function(){ const mo=new MutationObserver(capaBloq);
@@ -4618,7 +4600,7 @@ function arribaVer(){ let b=document.getElementById('arriba');
   if(on!==b.classList.contains('on')) b.classList.toggle('on',on); }
 function arribaIr(){ try{ window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }catch(e){ window.scrollTo(0,0); } }
 { let rqA=0; window.addEventListener('scroll',()=>{ if(rqA) return; rqA=requestAnimationFrame(()=>{ rqA=0; arribaVer(); }); },{passive:true}); }
-function closeModal(){ capaOff($('#modal')); $('#modal').classList.remove('on','paym','tem','wdum'); TE=null; if(PG&&!selling) PG=null; if(!$('#drawer').classList.contains('on')&&!ACCW) $('#ov').classList.remove('on'); }
+function closeModal(){ capaOff($('#modal')); $('#modal').classList.remove('on','paym','tem','wdum'); TE=null; if(PG&&!selling) PG=null; if(!$('#drawer').classList.contains('on')) $('#ov').classList.remove('on'); }
 async function runModal(){ const cb=modalCb; closeModal(); if(cb) await cb(); }
 let tt;
 function toast(m){ const t=$('#toast'); t.innerHTML=I.check+esc(m); t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2400); }
@@ -5351,7 +5333,7 @@ function stVentas(from,to){
   if(!ST.loading[k]){ ST.loading[k]=true; (async()=>{ let out=[],last=null;
     try{ for(let i=0;i<40;i++){ const q=S.db.collection('sales').where('ts','>=',from).where('ts','<',last??to).orderBy('ts','desc').limit(1000);
         const snap=await withRetry(()=>q.get()); const d=snap.docs.map(x=>({id:x.id,...x.data()})); out=out.concat(d); if(d.length<1000) break; last=d[d.length-1].ts; } }catch(e){}
-      ST.cache[k]=out; delete ST.loading[k]; if(U.view==='conta'&&(U.acc.mode==='stats'||ACCW)) render(); })(); }
+      ST.cache[k]=out; delete ST.loading[k]; if(U.view==='conta'&&U.acc.sec==='st') render(); })(); }
   return null;
 }
 /* Cada línea vendida con su importe real (con el descuento del ticket repartido), su sección y su producto */
@@ -5548,7 +5530,7 @@ async function loadAcc(){
   if(a.key===key){ a.loading=false; render(); }
 }
 let accT=null; function schedAcc(){ clearTimeout(accT); accT=setTimeout(loadAcc,900); }
-function setAccMode(k){ if(k==='stats') return accwAbrir('st'); if(!['hoy','cierres'].includes(k)&&!ACCW){ U.acc.mode=k; return accwAbrir('av'); } U.acc.mode=k; U.acc.cl=null; U.acc.sales=null; U.acc.pay='all'; render(); if(k!=='hoy'&&k!=='cierres') loadAcc(); }
+function setAccMode(k){ if(k==='stats') return accSec('st'); if(!['hoy','cierres'].includes(k)){ U.acc.avMode=k; if((U.acc.sec||'dia')!=='av') return accSec('av'); return accwPer(k); } if((U.acc.sec||'dia')!=='dia'){ U.acc.prev=k; return accSec('dia'); } U.acc.mode=k; U.acc.cl=null; U.acc.sales=null; U.acc.pay='all'; render(); }
 function verCierre(id){ U.acc.cl=id; U.acc.sales=null; render(); loadAcc(); }
 function accChanged(){ U.acc.sales=null; loadAcc(); }
 
@@ -5556,7 +5538,6 @@ function accPayList(){ const all=accSales(), p=U.acc.pay||'all'; return p==='all
 /* ================= CONTABILIDAD (0.9.92: más sencilla) =================
    Pantalla: Hoy · Últimos cierres (como siempre) + dos botones que abren VENTANAS:
    «Contabilidad avanzada» (mes, trimestre, año o fechas concretas) y «Estadísticas» (sencillas). */
-let ACCW=null; /* null | 'av' | 'st' */
 function accPicker(a,years){
   return a.mode==='rango'?`<label class="awf"><span>Desde</span><input class="inp" type="date" value="${a.from}" onchange="U.acc.from=this.value||today();accChanged()"></label><label class="awf"><span>Hasta</span><input class="inp" type="date" value="${a.to}" onchange="U.acc.to=this.value||today();accChanged()"></label>`
    : a.mode==='mes'?`<input class="inp" type="month" value="${a.month}" onchange="U.acc.month=this.value||today().slice(0,7);accChanged()">`
@@ -5592,94 +5573,79 @@ function accCuerpo(){
       </div></div>`
    : `<div class="card empty">${I.bag}<b>No hay ventas ${a.mode==='hoy'?'en este turno':'en este periodo'}</b>${a.mode==='hoy'?'Las ventas que confirmes aparecerán aquí.':'Prueba con otras fechas.'}</div>${closures?`<div style="margin-top:16px">${closures}</div>`:''}`}`;
 }
+/* ================= CONTABILIDAD (0.9.93) =================
+   Arriba del todo, sin título, 3 pestañas: «Hoy y últimos cierres» · «Contabilidad avanzada» · «Estadísticas».
+   En cada pestaña solo se ve lo suyo; los botones de esa pestaña (Informe Word, imprimir…) van en la misma fila. */
+function accSecs(sec){ return `<div class="segm accsecs">${[['dia','Hoy y últimos cierres',I.bag],['av','Contabilidad avanzada',I.doc],['st','Estadísticas',I.chart]].map(([k,tx,ic])=>`<button class="acs-${k} ${sec===k?'on':''}" onclick="accSec('${k}')">${ic}<span>${tx}</span></button>`).join('')}</div>`; }
+function accSec(k){ const a=U.acc, cur=a.sec||'dia'; if(k===cur) return;
+  if(cur==='dia') a.prev=a.mode==='cierres'?'cierres':'hoy';
+  a.sec=k; a.cl=null; a.pay='all'; a.sales=null;
+  if(k==='dia'){ a.mode=a.prev||'hoy'; render(); }
+  else if(k==='av'){ if(!['mes','trim','ano','rango'].includes(a.avMode)) a.avMode='mes'; a.mode=a.avMode; render(); loadAcc(); }
+  else { if(!['mes','ano','12m'].includes(ST.per)) ST.per='mes'; render(); }
+  try{ window.scrollTo(0,0); }catch(e){} }
 function viewConta(){
-  const a=U.acc; if(a.mode!=='hoy'&&a.mode!=='cierres'&&!ACCW) a.mode='hoy';
-  const base = ACCW==='av' ? (a.prev||'hoy') : a.mode;   /* con la ventana avanzada abierta, detrás se sigue viendo Hoy / Cierres */
-  const r = base===a.mode ? accRange() : null, all=base==='hoy'?shiftSales():[], pv=a.pay||'all';
-  const n = base==='hoy' ? (pv==='all'?all:all.filter(s=>(s.pay||'nd')===pv)).length : 0;
-  const entradas=`<div class="accent">
-      <button class="accbtn accav" onclick="accwAbrir('av')"><span class="acci">${I.doc}</span><span><b>Contabilidad avanzada</b><small>Mes, trimestre, año o fechas concretas</small></span>${I.chev||'›'}</button>
-      <button class="accbtn accstats" onclick="accwAbrir('st')"><span class="acci">${I.chart}</span><span><b>Estadísticas</b><small>Lo que más vendes y cómo van las ventas</small></span>${I.chev||'›'}</button>
-    </div>`;
-  const seg=`<div class="segm accseg">${[['hoy','Hoy'],['cierres','Últimos cierres']].map(([k,t])=>`<button class="${base===k?'on':''}" onclick="setAccMode('${k}')">${t}</button>`).join('')}</div>`;
-  if(base==='cierres'){
-    const cab=`<div class="acc-top"><div><div class="h1">Contabilidad</div><div class="sub">${esc(r?r.label:'Últimos cierres de caja')}</div></div><div class="sp"></div>
+  const a=U.acc; let sec=a.sec||'dia';
+  if(sec==='dia'&&a.mode!=='hoy'&&a.mode!=='cierres') a.mode='hoy';
+  if(sec==='av'&&!['mes','trim','ano','rango'].includes(a.mode)){ a.mode=a.avMode||'mes'; }
+  if(sec==='av') return accVistaAv();
+  if(sec==='st') return accVistaSt();
+  const r=accRange(), all=a.mode==='hoy'?shiftSales():[], pv=a.pay||'all';
+  const n = a.mode==='hoy' ? (pv==='all'?all:all.filter(s=>(s.pay||'nd')===pv)).length : 0;
+  const seg=`<div class="segm accseg">${[['hoy','Hoy'],['cierres','Últimos cierres']].map(([k,tx])=>`<button class="${a.mode===k?'on':''}" onclick="setAccMode('${k}')">${tx}</button>`).join('')}</div>`;
+  if(a.mode==='cierres'){
+    const cab=`<div class="acc-top">${accSecs(sec)}<div class="sp"></div>
       <button class="btn btn-g" onclick="openInforme()" ${S.closures.length?'':'disabled'}>${I.doc}<span class="hide-m">Informe Word</span></button>
-      ${a.cl&&!ACCW?`<button class="btn btn-g" onclick="printReport()">${I.printer}<span class="hide-m">Imprimir resumen</span></button>`:''}</div>
-      <div class="acc-filter">${seg}<div class="acc-pick">${a.cl&&!ACCW?`<button class="btn btn-t" onclick="U.acc.cl=null;render()">${I.back}Todos los cierres</button>`:`<span class="acc-since">${S.closures.length} cierre${S.closures.length===1?'':'s'} guardado${S.closures.length===1?'':'s'}</span>`}</div></div>${entradas}`;
-    if(a.cl&&!ACCW) return cab+accCuerpo();
-    return cab+cierresLista();
+      ${a.cl?`<button class="btn btn-g" onclick="printReport()">${I.printer}<span class="hide-m">Imprimir resumen</span></button>`:''}</div>
+      <div class="acc-filter">${seg}<div class="acc-pick">${a.cl?`<button class="btn btn-t" onclick="U.acc.cl=null;render()">${I.back}Todos los cierres</button><span class="acc-since">${esc(r.label)}</span>`:`<span class="acc-since">${S.closures.length} cierre${S.closures.length===1?'':'s'} guardado${S.closures.length===1?'':'s'}</span>`}</div></div>`;
+    return a.cl ? cab+accCuerpo() : cab+cierresLista();
   }
-  const rh = r || {label:'Turno actual · '+fdate(bizDate(Date.now())), from:shiftStart()};
-  return `<div class="acc-top">
-    <div><div class="h1">Contabilidad</div><div class="sub">${esc(rh.label)}</div></div>
-    <div class="sp"></div>
+  const rh={label:'Turno actual · '+fdate(bizDate(Date.now())), from:shiftStart()};
+  return `<div class="acc-top">${accSecs(sec)}<div class="sp"></div>
     <button class="btn btn-g" onclick="openInforme()" ${all.length?'':'disabled'}>${I.doc}<span class="hide-m">Informe Word</span></button>
     <button class="btn btn-g" onclick="printReport()" ${n?'':'disabled'}>${I.printer}<span class="hide-m">Imprimir resumen${pv==='all'?'':' de '+(pv==='nd'?'sin indicar':pagoNombre(pv))}</span></button>
     <button class="btn btn-d" onclick="askClose()" ${n?'':'disabled'}>${I.lock}Cierre de caja</button>
   </div>
-  <div class="acc-filter">${seg}<div class="acc-pick"><span class="acc-since">Desde ${fdt(rh.from)} · cierre automático a las ${esc(S.settings.cutoff)}</span></div></div>
-  ${entradas}
-  ${ACCW==='av'?'':accCuerpo()}`;
+  <div class="acc-filter">${seg}<div class="acc-pick"><span class="acc-since">${esc(rh.label)} · desde ${fdt(rh.from)} · cierre automático a las ${esc(S.settings.cutoff)}</span></div></div>
+  ${accCuerpo()}`;
 }
-/* ---------- Ventanas ---------- */
-function accwAbrir(k){
-  const a=U.acc; if(!ACCW) a.prev=(a.mode==='cierres'&&!a.cl)?'cierres':(a.mode==='cierres'?'cierres':'hoy');
-  ACCW=k;
-  if(k==='av'){ a.cl=null; if(!['mes','trim','ano','rango'].includes(a.mode)) a.mode='mes'; a.pay='all'; a.sales=null; loadAcc(); }
-  else { if(!['mes','ano','12m'].includes(ST.per)) ST.per='mes'; }
-  let w=document.getElementById('accw'); if(!w){ w=document.createElement('div'); w.id='accw'; w.setAttribute('role','dialog'); document.body.appendChild(w); }
-  w.innerHTML=''; accwPintar(); $('#ov').classList.add('on'); capaOn(w); render();
-}
-function accwCerrar(){ if(!ACCW) return; const w=document.getElementById('accw'); ACCW=null;
-  if(w){ capaOff(w); w.classList.remove('on'); }
-  const a=U.acc; a.mode=a.prev||'hoy'; a.cl=null; a.sales=null; a.pay='all';
-  if(!$('#drawer').classList.contains('on')&&!$('#modal').classList.contains('on')) $('#ov').classList.remove('on'); render(); }
-function accwPintar(){ const w=document.getElementById('accw'); if(!w||!ACCW) return;
-  const html=ACCW==='av'?accwAvanzada():accwStats();
-  if(!w.firstChild){ w.innerHTML=html; return; }
-  const tp=document.createElement('template'); tp.innerHTML=html; morphHijos(w,tp.content); }
-function accwAvanzada(){
-  const a=U.acc, r=accRange(), all=accSales(), pv=a.pay||'all', list=accPayList(), loading=S.mode==='db'&&(a.loading||a.sales===null);
+function accVistaAv(){
+  const a=U.acc, r=accRange(), all=accSales(), list=accPayList(), loading=S.mode==='db'&&(a.loading||a.sales===null);
   const years=[]; for(let y=new Date().getFullYear(); y>=2024; y--) years.push(y);
   const per=[['mes','Mes'],['trim','Trimestre'],['ano','Año'],['rango','Fechas concretas']];
-  return `<div class="aw-h"><span class="acci">${I.doc}</span><div class="aw-t"><b>Contabilidad avanzada</b><small>${esc(r.label)}</small></div>
+  return `<div class="acc-top">${accSecs('av')}<div class="sp"></div>
       <button class="btn btn-g" onclick="openInforme()" ${all.length&&!loading?'':'disabled'}>${I.doc}<span class="hide-m">Informe Word</span></button>
-      <button class="btn btn-g" onclick="printReport()" ${list.length&&!loading?'':'disabled'}>${I.printer}<span class="hide-m">Imprimir</span></button>
-      <button class="aw-x" onclick="accwCerrar()" aria-label="Cerrar">${I.x}</button></div>
-    <div class="aw-b">
-      <div class="awper">${per.map(([k,tx])=>`<button class="${a.mode===k?'on':''}" onclick="accwPer('${k}')">${tx}</button>`).join('')}</div>
-      <div class="awpick">${accPicker(a,years)}</div>
-      ${accCuerpo()}
-    </div>`;
+      <button class="btn btn-g" onclick="printReport()" ${list.length&&!loading?'':'disabled'}>${I.printer}<span class="hide-m">Imprimir resumen</span></button></div>
+    <div class="acc-filter"><div class="segm accper">${per.map(([k,tx])=>`<button class="${a.mode===k?'on':''}" onclick="accwPer('${k}')">${tx}</button>`).join('')}</div>
+      <div class="acc-pick awpick">${accPicker(a,years)}<span class="acc-since">${esc(r.label)}</span></div></div>
+    ${accCuerpo()}`;
 }
-function accwPer(k){ const a=U.acc; if(a.mode===k) return; a.mode=k; a.pay='all'; if(k==='rango'&&(!a.from||!a.to)){ a.from=today().slice(0,8)+'01'; a.to=today(); } a.sales=null; loadAcc(); }
+function accwPer(k){ const a=U.acc; if(a.mode===k) return; a.mode=k; a.avMode=k; a.pay='all'; if(k==='rango'&&(!a.from||!a.to)){ a.from=today().slice(0,8)+'01'; a.to=today(); } a.sales=null; render(); loadAcc(); }
 /* Estadísticas sencillas: periodo, 4 números, la evolución, lo más vendido y por secciones */
 function stPrev(){ const now=new Date(), y=now.getFullYear(), m=now.getMonth();
   if(ST.per==='mes') return {from:bizStart(ymd(new Date(y,m-1,1))),to:bizEnd(ymd(new Date(y,m,0))),label:'el mes pasado'};
   if(ST.per==='ano') return {from:bizStart(`${y-1}-01-01`),to:bizEnd(`${y-1}-12-31`),label:'el año pasado'};
   return {from:bizStart(ymd(new Date(y,m-23,1))),to:bizEnd(ymd(new Date(y,m-11,0))),label:'los 12 meses anteriores'}; }
-function accwStats(){
+function accVistaSt(){
+  if(!['mes','ano','12m'].includes(ST.per)) ST.per='mes';
   const r=stRango(), V=stVentas(r.from,r.to), pr=stPrev(), VP=stVentas(pr.from,pr.to);
-  const cab=`<div class="aw-h"><span class="acci">${I.chart}</span><div class="aw-t"><b>Estadísticas</b><small>${esc(r.label.charAt(0).toUpperCase()+r.label.slice(1))}</small></div>
-      <button class="aw-x" onclick="accwCerrar()" aria-label="Cerrar">${I.x}</button></div>`;
-  const filtros=`<div class="awper">${[['mes','Este mes'],['ano','Este año'],['12m','Últimos 12 meses']].map(([k,tx])=>`<button class="${ST.per===k?'on':''}" onclick="ST.per='${k}';render()">${tx}</button>`).join('')}</div>
-      <button class="chip stcria awcria ${ST.cria?'on':''}" onclick="ST.cria=!ST.cria;render()" title="Ver solo lo vendido de Cría Bettarea">${SELLO}Solo Cría Bettarea</button>`;
-  if(V===null) return cab+`<div class="aw-b"><div class="awfil">${filtros}</div>${stCargando()}</div>`;
+  const cab=`<div class="acc-top">${accSecs('st')}<div class="sp"></div>
+      <button class="chip stcria ${ST.cria?'on':''}" onclick="ST.cria=!ST.cria;render()" title="Ver solo lo vendido de Cría Bettarea">${SELLO}Solo Cría Bettarea</button></div>
+    <div class="acc-filter"><div class="segm accper">${[['mes','Este mes'],['ano','Este año'],['12m','Últimos 12 meses']].map(([k,tx])=>`<button class="${ST.per===k?'on':''}" onclick="ST.per='${k}';render()">${tx}</button>`).join('')}</div>
+      <div class="acc-pick"><span class="acc-since">${esc(r.label.charAt(0).toUpperCase()+r.label.slice(1))}</span></div></div>`;
+  if(V===null) return cab+stCargando();
   const L=stLineas(V), LP=VP?stLineas(VP):[];
   const res=X=>{ const tk=new Set(X.map(l=>l.sid)).size, imp=X.reduce((s,l)=>s+l.imp,0), uds=X.reduce((s,l)=>s+l.qty,0); return {tk,imp,uds,med:tk?imp/tk:0}; };
   const A=res(L), B=res(LP);
-  const kpi=(t,v,p,met)=>{ const d=p>0?(v-p)/p*100:null; return `<div class="card stat stkp"><span>${t}</span><b>${stFmt(v,met)}</b>${d===null?'<small class="stc">&nbsp;</small>':`<small class="stc ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% <em>vs ${pr.label}</em></small>`}</div>`; };
-  const top=stAgrupa(L,l=>l.key,l=>l.name).sort((a,b)=>b.imp-a.imp).slice(0,10);
-  const secs=stAgrupa(L,l=>l.sec,l=>l.secN).sort((a,b)=>b.imp-a.imp);
-  return cab+`<div class="aw-b">
-    <div class="awfil">${filtros}</div>
-    <div class="stats st4">${kpi('Facturado',A.imp,B.imp,'imp')}${kpi('Ventas',A.tk,B.tk,'tk')}${kpi('Unidades',A.uds,B.uds,'uds')}${kpi('Ticket medio',A.med,B.med,'imp')}</div>
+  const kpi=(tx,v,p,met)=>{ const d=p>0?(v-p)/p*100:null; return `<div class="card stat stkp"><span>${tx}</span><b>${stFmt(v,met)}</b>${d===null?'<small class="stc">&nbsp;</small>':`<small class="stc ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% <em>vs ${pr.label}</em></small>`}</div>`; };
+  const top=stAgrupa(L,l=>l.key,l=>l.name).sort((x,y)=>y.imp-x.imp).slice(0,10);
+  const secs=stAgrupa(L,l=>l.sec,l=>l.secN).sort((x,y)=>y.imp-x.imp);
+  return cab+`<div class="stats st4">${kpi('Facturado',A.imp,B.imp,'imp')}${kpi('Ventas',A.tk,B.tk,'tk')}${kpi('Unidades',A.uds,B.uds,'uds')}${kpi('Ticket medio',A.med,B.med,'imp')}</div>
     <div class="card awcard"><div class="card-h"><b>Cómo van las ventas</b><small>${ST.per==='mes'?'por días':'por meses'}</small></div>${stBarras(stSerie(L,r.from,r.to,'imp'),'imp')}</div>
     <div class="awdos">
       <div class="card awcard"><div class="card-h"><b>Lo más vendido</b><small>top ${top.length}</small></div>${stRanking(top,'imp',null)}</div>
       <div class="card awcard"><div class="card-h"><b>Por secciones</b><small>${secs.length}</small></div>${stRanking(secs,'imp',null)}</div>
-    </div></div>`;
+    </div>`;
 }
 function saleRow(s){ const dv=(s.devs||[]).reduce((a,d)=>a+(+d.amount||0),0); return `<div class="sale edt" onclick="teAbrir('${s.id}')" title="Editar ticket / devolución">
   <div class="d">${fdt(s.ts)}<small>Nº ${esc(s.no||ticketNo(s.ts))}${s.vf?' · <span class="vfmini">VF</span>':''}</small></div>
@@ -6284,7 +6250,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.92';
+const APP_VERSION='0.9.93';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
