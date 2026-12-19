@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.93">
+<meta name="app-version" content="0.9.95">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -348,6 +348,21 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
 .tot.condto b{color:var(--orange-d)}
 .modal.paym,.modal.wdum{width:min(760px,calc(100vw - 32px))}
 .modal.tem{width:min(640px,calc(100vw - 32px))}
+.modal.secw{width:min(980px,calc(100vw - 28px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;padding:0;overscroll-behavior:contain}
+.sw-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.sw-t{flex:1;min-width:0;display:flex;flex-direction:column}.sw-t small{color:var(--muted);font-size:12px;font-weight:700}.sw-t b{font-size:20px;font-weight:800}
+.sw-x{width:42px;height:42px;border-radius:50%;border:0;background:var(--line-2);display:grid;place-items:center;cursor:pointer;color:var(--ink)}.sw-x svg{width:20px;height:20px}
+.sw-f{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px 0}
+.sw-b{padding:4px 18px 22px}.sw-b .stats{margin-top:14px}
+.sw-met button{height:34px;padding:0 12px;font-size:13px}
+.sw-tab{display:flex;flex-direction:column}.sw-tr{display:grid;grid-template-columns:1.2fr .6fr .5fr 1.6fr 1.4fr;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line-2);font-size:14px}
+.sw-tr:last-child{border-bottom:0}.sw-th{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.sw-pr .sw-tr{grid-template-columns:28px 2.4fr .7fr .6fr 1fr .5fr}.sw-tr .stn{font-size:12px;font-weight:800;color:var(--muted);text-align:center}
+.sw-tr>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sw-top em,.sw-sv em{font-style:normal;color:var(--muted);font-size:12px}
+.sw-imp{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.sw-imp s{display:block;height:8px;border-radius:6px;background:var(--line-2);overflow:hidden;text-decoration:none}.sw-imp i{display:block;height:100%;border-radius:6px;background:var(--orange)}.sw-imp b{text-align:right;min-width:86px}
+.sw-pc{color:var(--muted);font-weight:700}
+.sw-sv{display:flex;flex-wrap:wrap;gap:6px}.sw-sv span{padding:6px 10px;border-radius:999px;background:var(--line-2);font-size:13px;font-weight:600}
+@media (max-width:720px){.sw-tr{grid-template-columns:1.2fr .6fr .5fr 1.2fr;font-size:13px}.sw-tr>span:nth-child(4){display:none}.sw-pr .sw-tr{grid-template-columns:24px 2fr .6fr 1fr}.sw-pr .sw-tr>span:nth-child(4),.sw-pr .sw-tr>span:nth-child(6){display:none}.sw-pr .sw-tr>span:nth-child(5){display:block}}
 .sale.edt{cursor:pointer}.sale.edt:hover{background:var(--line-2)}
 .sdev{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--danger) 13%,transparent);color:var(--danger);vertical-align:1px}
 .te-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.te-h small{color:var(--muted);font-size:12.5px;font-weight:600}
@@ -861,6 +876,9 @@ html.capa .ov{touch-action:none}
 .acc-top .sp{flex:1}
 .acc-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .acc-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acc-filter.accdia{min-height:58px;flex-wrap:nowrap}.accdia .acc-pick{flex:1;min-width:0}
+.cierrebig{height:58px;padding:0 28px;font-size:17px;font-weight:800;border-radius:16px;margin-left:auto;flex:none}.cierrebig svg{width:20px;height:20px}
+@media (max-width:720px){.cierrebig{padding:0 18px;font-size:16px}.accdia .acc-since{font-size:12px}}
 .acc-pick .inp{width:auto;min-width:160px}
 .acc-pick .dash{color:var(--muted);font-weight:600}
 .acc-since{color:var(--muted);font-size:13px;font-weight:600}
@@ -4600,7 +4618,7 @@ function arribaVer(){ let b=document.getElementById('arriba');
   if(on!==b.classList.contains('on')) b.classList.toggle('on',on); }
 function arribaIr(){ try{ window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }catch(e){ window.scrollTo(0,0); } }
 { let rqA=0; window.addEventListener('scroll',()=>{ if(rqA) return; rqA=requestAnimationFrame(()=>{ rqA=0; arribaVer(); }); },{passive:true}); }
-function closeModal(){ capaOff($('#modal')); $('#modal').classList.remove('on','paym','tem','wdum'); TE=null; if(PG&&!selling) PG=null; if(!$('#drawer').classList.contains('on')) $('#ov').classList.remove('on'); }
+function closeModal(){ SECW=null; capaOff($('#modal')); $('#modal').classList.remove('on','paym','tem','wdum','secw'); TE=null; if(PG&&!selling) PG=null; if(!$('#drawer').classList.contains('on')) $('#ov').classList.remove('on'); }
 async function runModal(){ const cb=modalCb; closeModal(); if(cb) await cb(); }
 let tt;
 function toast(m){ const t=$('#toast'); t.innerHTML=I.check+esc(m); t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2400); }
@@ -5333,7 +5351,7 @@ function stVentas(from,to){
   if(!ST.loading[k]){ ST.loading[k]=true; (async()=>{ let out=[],last=null;
     try{ for(let i=0;i<40;i++){ const q=S.db.collection('sales').where('ts','>=',from).where('ts','<',last??to).orderBy('ts','desc').limit(1000);
         const snap=await withRetry(()=>q.get()); const d=snap.docs.map(x=>({id:x.id,...x.data()})); out=out.concat(d); if(d.length<1000) break; last=d[d.length-1].ts; } }catch(e){}
-      ST.cache[k]=out; delete ST.loading[k]; if(U.view==='conta'&&U.acc.sec==='st') render(); })(); }
+      ST.cache[k]=out; delete ST.loading[k]; if(U.view==='conta'&&U.acc.sec==='st') render(); if(SECW) secwPintar(); })(); }
   return null;
 }
 /* Cada línea vendida con su importe real (con el descuento del ticket repartido), su sección y su producto */
@@ -5400,6 +5418,55 @@ function stSet(o){ Object.assign(ST,o); if(o.graf) try{ localStorage.setItem('be
 function stKpi(t,v,prev,met){ const d=prev>0?(v-prev)/prev*100:null;
   return `<div class="card stat stkp"><span>${t}</span><b>${stFmt(v,met)}</b>${d===null?'<small class="stc">&nbsp;</small>':`<small class="stc ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% <em>vs periodo anterior</em></small>`}</div>`; }
 
+/* ---------- Ventana de una sección (0.9.94): resumen, mes a mes, subsecciones y productos ---------- */
+let SECW=null; /* {id,name,per,met,ord} */
+function secwRango(per){ const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  if(per==='mes') return {from:bizStart(ymd(new Date(y,m,1))),to:bizEnd(ymd(new Date(y,m+1,0))),label:new Date(y,m,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'})};
+  if(per==='ano') return {from:bizStart(`${y}-01-01`),to:bizEnd(`${y}-12-31`),label:'Año '+y};
+  if(per==='todo'){ const t0=S.sales.reduce((a,s)=>Math.min(a,s.ts),Date.now()); const d=new Date(t0); return {from:bizStart(ymd(new Date(d.getFullYear(),d.getMonth(),1))),to:bizEnd(today()),label:'Desde el principio'}; }
+  return {from:bizStart(ymd(new Date(y,m-11,1))),to:bizEnd(ymd(new Date(y,m+1,0))),label:'Últimos 12 meses'}; }
+function secwAbrir(id){ const c=id==='_'?null:catById(id);
+  SECW={id,name:c?c.name:'Sin sección',per:ST.per==='mes'?'12m':(ST.per||'12m'),met:'imp',ord:'imp'};
+  const m=$('#modal'); m.classList.remove('paym','tem','wdum'); m.classList.add('secw'); secwPintar(); capaOn(m,'secw'); $('#ov').classList.add('on'); m.scrollTop=0; }
+function secwSet(o){ if(!SECW) return; Object.assign(SECW,o); secwPintar(); }
+function secwPintar(){
+  const W=SECW; if(!W) return; const m=$('#modal'); const st=m.scrollTop;
+  const r=secwRango(W.per), V=stVentas(r.from,r.to);
+  const per=[['mes','Este mes'],['ano','Este año'],['12m','Últimos 12 meses'],['todo','Desde el principio']];
+  const cab=`<div class="sw-h"><div class="sw-t"><small>Sección${ST.cria?' · solo Cría Bettarea':''}</small><b>${esc(W.name)}</b></div><button class="aw-x sw-x" onclick="closeModal()" aria-label="Cerrar">${I.x}</button></div>
+    <div class="sw-f"><div class="segm">${per.map(([k,tx])=>`<button class="${W.per===k?'on':''}" onclick="secwSet({per:'${k}'})">${tx}</button>`).join('')}</div><span class="acc-since">${esc(r.label.charAt(0).toUpperCase()+r.label.slice(1))}</span></div>`;
+  if(V===null){ m.innerHTML=cab+`<div class="sw-b">${stCargando()}</div>`; return; }
+  const LT=stLineas(V), L=LT.filter(l=>l.sec===W.id);
+  const imp=L.reduce((a,l)=>a+l.imp,0), uds=L.reduce((a,l)=>a+l.qty,0), tks=new Set(L.map(l=>l.sid)).size, totImp=LT.reduce((a,l)=>a+l.imp,0);
+  const prods=stAgrupa(L,l=>l.key,l=>l.name);
+  const enSec=W.id==='_'?S.products.filter(p=>!p.catId||!catById(p.catId)):S.products.filter(p=>inCat(p,W.id));
+  const vend=new Set(prods.map(p=>p.k)), sinV=enSec.filter(p=>!vend.has(p.id));
+  const kp=(tx,v,sub)=>`<div class="card stat"><span>${tx}</span><b>${v}</b>${sub?`<small class="stc">${sub}</small>`:''}</div>`;
+  const kpis=`<div class="stats st4">${kp('Facturado',eur(imp),totImp?Math.round(imp/totImp*100)+' % de toda la tienda':'')}${kp('Unidades vendidas',String(Math.round(uds)))}${kp('Ventas',String(tks),tks?'ticket medio de la sección '+eur(imp/tks):'')}${kp('Productos',String(prods.length),`vendidos de ${enSec.length} en la sección`)}</div>`;
+  if(!L.length) { m.innerHTML=cab+`<div class="sw-b">${kpis}${stVacio()}${sinV.length?secwSinVentas(sinV):''}</div>`; m.scrollTop=st; return; }
+  const porMes=W.per!=='mes';
+  const serie=stSerie(L,r.from,r.to,W.met);
+  /* mes a mes (o día a día este mes) */
+  const B=new Map(); const key=ts=>{ const d=new Date(ts-cutMin()*6e4); return porMes?ymd(d).slice(0,7):ymd(d); };
+  for(const l of L){ const k=key(l.ts); let o=B.get(k); if(!o){ o={imp:0,uds:0,tk:new Set(),pr:new Map()}; B.set(k,o); } o.imp+=l.imp; o.uds+=l.qty; o.tk.add(l.sid); o.pr.set(l.name,(o.pr.get(l.name)||0)+l.qty); }
+  const filas=[...B.entries()].sort((a,b)=>a[0]<b[0]?1:-1); const maxM=Math.max(...filas.map(([,o])=>o.imp))||1;
+  const mesN=k=>{ if(!porMes) return fdate(k); const s=new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleDateString('es-ES',{month:'long'}); return s.charAt(0).toUpperCase()+s.slice(1)+' '+k.slice(0,4); };
+  const tabla=`<div class="sw-tab"><div class="sw-tr sw-th"><span>${porMes?'Mes':'Día'}</span><span>Unidades</span><span>Ventas</span><span>Lo más vendido</span><span>Facturado</span></div>
+    ${filas.map(([k,o])=>{ const top=[...o.pr.entries()].sort((a,b)=>b[1]-a[1])[0]; return `<div class="sw-tr"><span><b>${esc(mesN(k))}</b></span><span>${Math.round(o.uds)}</span><span>${o.tk.size}</span><span class="sw-top">${top?esc(top[0])+` <em>×${Math.round(top[1])}</em>`:''}</span><span class="sw-imp"><s><i style="width:${Math.max(3,o.imp/maxM*100)}%"></i></s><b>${eur(o.imp)}</b></span></div>`; }).join('')}</div>`;
+  const subs=stAgrupa(L,l=>l.sub,l=>l.subN).sort((a,b)=>b.imp-a.imp);
+  const ordF={imp:(a,b)=>b.imp-a.imp,uds:(a,b)=>b.uds-a.uds,nom:(a,b)=>cmpNom(a.name,b.name)}[W.ord]||((a,b)=>b.imp-a.imp);
+  const pl=prods.slice().sort(ordF);
+  const plTab=`<div class="sw-tab sw-pr"><div class="sw-tr sw-th"><span>#</span><span>Producto</span><span>Unidades</span><span>Ventas</span><span>Facturado</span><span>%</span></div>
+    ${pl.map((o,i)=>`<div class="sw-tr"><span class="stn">${i+1}</span><span><b>${esc(o.name)}</b></span><span>${Math.round(o.uds)}</span><span>${o.tk}</span><span>${eur(o.imp)}</span><span class="sw-pc">${imp?Math.round(o.imp/imp*100):0} %</span></div>`).join('')}</div>`;
+  m.innerHTML=cab+`<div class="sw-b">${kpis}
+    <div class="card awcard"><div class="card-h"><b>${porMes?'Por meses':'Por días'}</b><div class="segm sw-met">${[['imp','Euros'],['uds','Unidades']].map(([k,tx])=>`<button class="${W.met===k?'on':''}" onclick="secwSet({met:'${k}'})">${tx}</button>`).join('')}</div></div>${stBarras(serie,W.met)}</div>
+    <div class="card awcard"><div class="card-h"><b>${porMes?'Mes a mes':'Día a día'}</b><small>${filas.length}</small></div>${tabla}</div>
+    ${subs.length>1||(subs[0]&&subs[0].k!=='_')?`<div class="card awcard"><div class="card-h"><b>Subsecciones</b><small>${subs.length}</small></div>${stRanking(subs,'imp',null)}</div>`:''}
+    <div class="card awcard"><div class="card-h"><b>Productos de la sección</b><div class="segm sw-met">${[['imp','Más facturado'],['uds','Más unidades'],['nom','A–Z']].map(([k,tx])=>`<button class="${W.ord===k?'on':''}" onclick="secwSet({ord:'${k}'})">${tx}</button>`).join('')}</div></div>${plTab}</div>
+    ${sinV.length?secwSinVentas(sinV):''}</div>`;
+  m.scrollTop=st;
+}
+function secwSinVentas(l){ l=l.slice().sort((a,b)=>cmpNom(a.name,b.name)); return `<div class="card awcard"><div class="card-h"><b>Sin vender en este periodo</b><small>${l.length}</small></div><div class="sw-sv">${l.slice(0,60).map(p=>`<span>${esc(p.name)}${stockOn()?` <em>${+p.stock||0} en stock</em>`:''}</span>`).join('')}${l.length>60?`<span><em>y ${l.length-60} más</em></span>`:''}</div></div>`; }
 function viewStats(){
   const met=ST.met, graf=ST.graf;
   const top=`<div class="stbar-top">
@@ -5596,17 +5663,17 @@ function viewConta(){
   if(a.mode==='cierres'){
     const cab=`<div class="acc-top">${accSecs(sec)}<div class="sp"></div>
       <button class="btn btn-g" onclick="openInforme()" ${S.closures.length?'':'disabled'}>${I.doc}<span class="hide-m">Informe Word</span></button>
-      ${a.cl?`<button class="btn btn-g" onclick="printReport()">${I.printer}<span class="hide-m">Imprimir resumen</span></button>`:''}</div>
-      <div class="acc-filter">${seg}<div class="acc-pick">${a.cl?`<button class="btn btn-t" onclick="U.acc.cl=null;render()">${I.back}Todos los cierres</button><span class="acc-since">${esc(r.label)}</span>`:`<span class="acc-since">${S.closures.length} cierre${S.closures.length===1?'':'s'} guardado${S.closures.length===1?'':'s'}</span>`}</div></div>`;
+      <button class="btn btn-g" onclick="printReport()" ${a.cl?'':'disabled'}>${I.printer}<span class="hide-m">Imprimir resumen</span></button></div>
+      <div class="acc-filter accdia">${seg}<div class="acc-pick">${a.cl?`<button class="btn btn-t" onclick="U.acc.cl=null;render()">${I.back}Todos los cierres</button><span class="acc-since">${esc(r.label)}</span>`:`<span class="acc-since">${S.closures.length} cierre${S.closures.length===1?'':'s'} guardado${S.closures.length===1?'':'s'}</span>`}</div></div>`;
     return a.cl ? cab+accCuerpo() : cab+cierresLista();
   }
   const rh={label:'Turno actual · '+fdate(bizDate(Date.now())), from:shiftStart()};
   return `<div class="acc-top">${accSecs(sec)}<div class="sp"></div>
     <button class="btn btn-g" onclick="openInforme()" ${all.length?'':'disabled'}>${I.doc}<span class="hide-m">Informe Word</span></button>
     <button class="btn btn-g" onclick="printReport()" ${n?'':'disabled'}>${I.printer}<span class="hide-m">Imprimir resumen${pv==='all'?'':' de '+(pv==='nd'?'sin indicar':pagoNombre(pv))}</span></button>
-    <button class="btn btn-d" onclick="askClose()" ${n?'':'disabled'}>${I.lock}Cierre de caja</button>
   </div>
-  <div class="acc-filter">${seg}<div class="acc-pick"><span class="acc-since">${esc(rh.label)} · desde ${fdt(rh.from)} · cierre automático a las ${esc(S.settings.cutoff)}</span></div></div>
+  <div class="acc-filter accdia">${seg}<div class="acc-pick"><span class="acc-since">${esc(rh.label)} · desde ${fdt(rh.from)} · cierre automático a las ${esc(S.settings.cutoff)}</span></div>
+    <button class="btn btn-d cierrebig" onclick="askClose()" ${n?'':'disabled'}>${I.lock}Cierre de caja</button></div>
   ${accCuerpo()}`;
 }
 function accVistaAv(){
@@ -5644,7 +5711,7 @@ function accVistaSt(){
     <div class="card awcard"><div class="card-h"><b>Cómo van las ventas</b><small>${ST.per==='mes'?'por días':'por meses'}</small></div>${stBarras(stSerie(L,r.from,r.to,'imp'),'imp')}</div>
     <div class="awdos">
       <div class="card awcard"><div class="card-h"><b>Lo más vendido</b><small>top ${top.length}</small></div>${stRanking(top,'imp',null)}</div>
-      <div class="card awcard"><div class="card-h"><b>Por secciones</b><small>${secs.length}</small></div>${stRanking(secs,'imp',null)}</div>
+      <div class="card awcard"><div class="card-h"><b>Por secciones</b><small>toca una para verla entera</small></div>${stRanking(secs,'imp',r=>`secwAbrir('${r.k}')`)}</div>
     </div>`;
 }
 function saleRow(s){ const dv=(s.devs||[]).reduce((a,d)=>a+(+d.amount||0),0); return `<div class="sale edt" onclick="teAbrir('${s.id}')" title="Editar ticket / devolución">
@@ -6250,7 +6317,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.93';
+const APP_VERSION='0.9.95';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
