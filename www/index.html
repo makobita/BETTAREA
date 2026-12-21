@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.106">
+<meta name="app-version" content="0.9.107">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -81,10 +81,10 @@ html[data-nav="inicio"] .brand{margin-right:auto}
 .brand b{font-size:20px}
 html[data-noavisos] #rmBtn{display:none}
 html:not([data-encargos]) #enBtn{display:none}
-.reloj{display:none;margin-left:auto;font-weight:800;font-size:24px;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;line-height:1}
+.reloj{display:none;flex:1 1 auto;text-align:center;font-weight:800;font-size:24px;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;line-height:1}
 html[data-reloj] .reloj{display:block}
-html[data-reloj] .seg{margin-left:8px}
-.reloj{flex:none}html[data-reloj] .brand{flex:none}
+html[data-reloj] .seg{margin-left:0}
+html[data-reloj] .brand{flex:none}
 @media (max-width:880px){html[data-reloj] .brand div{display:none}.reloj{font-size:21px}}
 @media (max-width:720px){html[data-reloj] .seg svg{display:none}.reloj{font-size:18px}}
 .seg{margin-left:auto;display:flex;background:var(--line-2);border-radius:999px;padding:4px}
@@ -217,6 +217,11 @@ main{max-width:1440px;margin:0 auto;padding:12px 24px 24px}
 .pos-top .search.voz .inp{padding-right:96px}
 .pos-top .search.voz .clr{right:50px}
 .pos-top .stkt,.pos-top .force{height:50px}
+.pos-top .search{flex:1 1 0;min-width:150px}
+.pos-top .search.voz .inp:placeholder-shown{padding-right:50px}
+@media (max-width:960px){.pos-top>div:first-child:has(.h1){display:none}}
+.chip.favico.favtop{flex:none;width:50px;min-width:50px;height:50px;border-radius:var(--r-sm)}
+.chip.favico.favtop svg{width:22px;height:22px}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
 .search .inp{padding-left:36px;padding-right:44px}
 .search .clr{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--line-2);color:var(--ink-2)}
@@ -1899,6 +1904,7 @@ function viewVenta(){
       <div class="pos-top">
         <div><div class="h1">Venta</div></div>
         <div class="search voz"> ${I.search}<input class="inp" id="q" placeholder="${VOZ.on?'Te escucho…':'Buscar o dictar…'}" value="${esc(U.q)}" oninput="U.q=this.value;render()">${U.q?`<button class="clr" onclick="U.q='';render()" aria-label="Borrar búsqueda">${I.x}</button>`:''}<button class="mic ${VOZ.on?'on':''}" onclick="vozBuscar()" aria-label="Buscar por voz" title="Buscar por voz">${I.mic}</button></div>
+        ${hayFav||U.favs?`<button class="chip selico favico favtop ${U.favs?'on':''}" onclick="U.favs=!U.favs;render()" title="Solo favoritos" aria-label="Solo favoritos">${I.starF}</button>`:''}
         ${stockOn()?`<button class="stkt ${U.showOut?'on':''}" onclick="toggleShowOut()" title="Mostrar también los productos sin stock">Sin stock<span class="sw"></span></button>`:''}
         <button class="btn btn-p force" onclick="openManual()">${I.bolt}<span>Forzar venta</span></button>
       </div>
@@ -1906,7 +1912,6 @@ function viewVenta(){
         <button class="chip ${U.cat==='all'?'on':''}" onclick="U.cat='all';U.sub='all';U.sub2='all';render()">Todos</button>
         ${cats.map(c=>`<button class="chip ${U.cat===c.id?'on':''}" onclick="U.cat='${c.id}';U.sub='all';U.sub2='all';U.bsex='all';U.btipo='all';render()">${esc(c.name)}</button>`).join('')}
         ${(()=>{ const hay=S.products.some(p=>isSel(p)&&(U.showOut||hayStock(p))); return hay||U.bsel?`<button class="chip selico ${U.bsel?'on':''}" onclick="U.bsel=!U.bsel;render()" title="Cría Bettarea" aria-label="Cría Bettarea">${SELLO}</button>`:''; })()}
-        ${hayFav||U.favs?`<button class="chip selico favico ${U.favs?'on':''}" onclick="U.favs=!U.favs;render()" title="Solo favoritos" aria-label="Solo favoritos">${I.starF}</button>`:''}
       </div>
       ${esB?btFiltros(S.products.filter(p=>inCat(p,BS.id)&&matchQ(p,U.q))):''}
       ${subs.length?`<div class="chips vchips subchips">
@@ -6422,7 +6427,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.106';
+const APP_VERSION='0.9.107';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
