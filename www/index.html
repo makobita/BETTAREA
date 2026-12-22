@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.123">
+<meta name="app-version" content="0.9.125">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -653,10 +653,11 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
 .tot b{font-size:28px;font-weight:800;letter-spacing:-.02em}
 .sell{width:100%;height:52px;font-size:15px;border-radius:12px}
 .sellrow{display:flex;gap:10px;align-items:stretch}.sellrow .sell{flex:1;min-width:0}
-.clubbtn{flex:none;width:60px;height:52px;border-radius:12px;border:2px solid var(--orange);background:var(--surface);color:var(--orange);display:grid;place-items:center;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:transform .15s ease}
-.clubbtn svg{width:28px;height:28px}.clubbtn.on{background:var(--orange);color:#fff;box-shadow:0 4px 14px rgba(255,102,0,.35)}
+.clubbtn{flex:none;width:60px;height:52px;border-radius:12px;border:1.5px solid var(--orange);background:var(--surface);color:var(--orange);display:grid;place-items:center;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:transform .15s ease}
+.cart.club{border-color:rgba(255,102,0,.45);box-shadow:0 0 0 1px rgba(255,102,0,.28),0 0 28px 2px rgba(255,102,0,.30)}
+.clubbtn svg{width:38px;height:38px}.clubbtn.on{background:var(--orange);color:#fff;box-shadow:0 4px 14px rgba(255,102,0,.35)}
 .clubbtn.lp{transform:scale(.92)}
-.tclub span{display:inline-flex;align-items:center;gap:5px;color:var(--orange);font-weight:700}.tclub svg{width:16px;height:16px}
+.tsub.tclub{align-items:center}.tclub span{display:inline-flex;align-items:center;gap:5px;color:var(--orange);font-weight:700}.tclub svg{width:20px;height:20px}
 .clubcfg{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1.5px solid rgba(255,102,0,.38);background:#FFF4EB;border-radius:14px;margin:-2px 0 10px}
 html[data-theme=dark] .clubcfg{background:rgba(255,102,0,.10)}
 .clubcfg b{flex:1}.clubcfg .inp{width:92px;text-align:right;font-weight:800;font-size:18px}.clubcfg .pc{font-weight:800}
@@ -847,7 +848,7 @@ html.capa .ov{touch-action:none}
 .pdb .addlot{height:36px}
 .pfoto{grid-column:1/-1}
 .bkok{width:56px;height:56px;border-radius:50%;background:var(--orange-50);color:var(--orange-d);display:flex;align-items:center;justify-content:center;margin-bottom:6px}.bkok svg{width:28px;height:28px}
-.bklast{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft)}.bklast span{flex:1;font-size:13.5px}.bklast small{color:var(--muted)}
+.drerr{color:var(--danger,#c42b2b)}.bklast{flex-wrap:wrap;display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft)}.bklast>span{flex:1 1 220px;font-size:13.5px}.bklast small{color:var(--muted)}
 .devbadge{position:fixed;left:12px;bottom:12px;z-index:60;background:#111;color:#7CE39B;font:800 11px/1 ui-monospace,monospace;letter-spacing:.1em;padding:7px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .devcard.devon{border-color:#7CE39B;background:rgba(124,227,155,.08)}.devcard.devon h4{display:flex;align-items:center;gap:6px}.devcard.devon h4 svg{width:18px;height:18px;color:#1F9D55}
 .about{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
@@ -1410,7 +1411,7 @@ html.arr-anim body>header,html.arr-anim #app{transition:transform .6s cubic-bezi
 <script>
 /* ---------- Iconos ---------- */
 const I = {
-  club:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 7.2l4.3 4.4L12 4.2l4.3 7.4 4.3-4.4-1.7 12.1H5.1z"/><path d="M14.2 13.6a2.5 2.5 0 1 0 0 3.2"/></svg>',
+  club:'<svg viewBox="0 0 100 100" fill="currentColor"><circle cx="50" cy="50" r="46.5" fill="none" stroke="currentColor" stroke-width="3"/><path transform="translate(-6 -6) scale(1.12)" d="M59.2 25.1Q66.4 25.1 69.8 27.6Q73.2 30.1 73.2 34.2Q73.2 37.9 71 40.8Q68.8 43.7 65.1 45.7Q61.5 47.7 57.2 48.7Q64.2 49.4 67.2 52.6Q70.2 55.7 70.2 60Q70.2 63.8 68.4 66.6Q66.6 69.4 63.5 71.2Q60.5 73.1 56.6 74Q52.7 75 48.4 75Q45.9 75 43 74.9Q40.2 74.8 36.2 74.8Q34.5 74.8 32.8 74.8Q31 74.9 29.4 74.9Q27.9 74.9 26.8 75L27.1 73.6Q29.5 73.4 30.9 73Q32.2 72.6 33 71.3Q33.8 70.1 34.4 67.5L43.7 32.5Q44.2 30.4 44.3 29.1Q44.4 27.8 43.3 27.1Q42.3 26.4 39.5 26.4L39.9 25Q41 25.1 42.5 25.1Q44 25.1 45.7 25.2Q47.5 25.2 49.1 25.2Q51.8 25.2 54.2 25.1Q56.6 25.1 59.2 25.1ZM45.8 49.6 46.1 48.4H51.5Q55.6 48.4 58.7 46.4Q61.7 44.4 63.2 41.1Q64.8 37.9 64.8 34.2Q64.8 30.4 63.2 28.4Q61.7 26.4 57.9 26.4Q55.2 26.4 54 27.4Q52.8 28.3 52 31.4L42.5 67.5Q42 69.4 41.9 70.8Q41.9 72.1 42.7 72.7Q43.6 73.4 45.8 73.4Q51.4 73.4 54.9 71.6Q58.3 69.8 60 66.5Q61.6 63.2 61.6 58.8Q61.6 56 60.6 54Q59.7 51.9 57.6 50.8Q55.5 49.6 52.1 49.6Z"/></svg>',
   baja:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M9 12h6"/></svg>',
   undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>',
   chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
@@ -2137,11 +2138,10 @@ function cartDtos(){ const base=cartBaseNormal(); let club=0, man=0;
 function cartDescuento(sub){ return cartDtos().tot; }
 function clubActivar(on){ S.settings.club={...(S.settings.club||{pct:10}),on:!!on}; if(!on) U.club=false; saveSettings(); drawDev(); render(); }
 function clubPctPoner(v){ const n=r2(num(v)); if(!(n>0&&n<=90)) return; S.settings.club={...(S.settings.club||{}),pct:n}; saveSettings(); render(); }
-function clubToggle(){ U.club=!U.club; render(); const D=cartDtos(), pc=String(clubPct()).replace('.',',');
-  toast(!U.club?'Club Bettarea quitado':!U.cart.length?`Club Bettarea: −${pc} % en esta cesta`:D.club>0?`Club Bettarea: −${pc} % · ahorra ${eur(D.club)}`:'Club Bettarea activado · los productos de la cesta ya están rebajados'); }
+function clubToggle(){ U.club=!U.club; render(); }
 /* Mantener pulsado el botón del Club: abre Configuración › Personalización en el descuento */
 function clubConfig(){ openDev(); DEV.tab='perso'; drawDev();
-  setTimeout(()=>{ const b=$('#clubcfg'), i=$('#cfg-clubpct'); if(!b) return; b.scrollIntoView({block:'center',behavior:'smooth'}); b.classList.add('cfgflash'); setTimeout(()=>b.classList.remove('cfgflash'),1800); if(i){ i.focus(); i.select(); } },120); }
+  setTimeout(()=>{ const b=$('#clubcfg'); if(!b) return; b.scrollIntoView({block:'center',behavior:'smooth'}); b.classList.add('cfgflash'); setTimeout(()=>b.classList.remove('cfgflash'),1800); },120); }
 const CLP={t:0,el:null,x:0,y:0,hecho:false};
 document.addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.closest('#clubBtn'); if(!b||(e.button&&e.button!==0)) return;
   CLP.hecho=false; CLP.el=b; CLP.x=e.clientX; CLP.y=e.clientY; b.classList.add('lp'); clearTimeout(CLP.t);
@@ -2206,7 +2206,7 @@ function cartPanel(){
       <div class="qty"><button onclick="chg('${p.id}',-1)" aria-label="Restar">${I.minus}</button><span class="num">${l.qty}</span><button onclick="chg('${p.id}',1)" aria-label="Sumar" ${l.qty>=(+p.stock||0)&&!l.force?'style="opacity:.45"':''}>${I.plus}</button></div>
       <div class="cl-act"><button class="icon-btn danger" onclick="rm('${p.id}')" aria-label="Eliminar">${I.trash}</button></div>
     </div>`;}).join('');
-  return `<aside class="card cart ${U.cartOpen?'open':''}">
+  return `<aside class="card cart ${U.cartOpen?'open':''} ${U.club&&clubOn()?'club':''}">
     <div class="cart-h"><b>${U.cuentas&&U.cuentas.length>1?`Cuenta ${U.cuentas[U.ci].n}`:'Cesta'}</b><span class="cart-hb">${U.cart.length?`<button class="btn btn-t" onclick="U.cart=[];U.cdisc=null;U.club=false;render()">Vaciar</button>`:''}${U.cart.length||(U.cuentas&&U.cuentas.length>1)?`<button class="btn btn-g nuevacta" onclick="cuentaNueva()" title="Deja esta cuenta guardada y abre otra para cobrar a otro cliente">${I.plus}Nueva cuenta</button>`:''}</span></div>
     ${cuentasBar()}
     <div class="cart-list">${lines || `<div class="cart-empty">${I.bag}<div>La cesta está vacía</div></div>`}</div>
@@ -2236,7 +2236,6 @@ function openLinePrice(id){
   else { const p=prodDe(id); if(!p) return;
     LP={id, base:+p.price||0, disc:l.disc||null, val:l.price!=null?String(l.price).replace('.',','):''}; }
   drawLinePrice(); capaOn($('#modal')); $('#ov').classList.add('on');
-  setTimeout(()=>{ const i=$('#lp-in'); if(i&&!LP.disc){ i.focus(); i.select(); } },150);
 }
 function drawLinePrice(){
   const l=U.cart.find(x=>x.id===LP.id); if(!l) return closeModal();
@@ -2432,7 +2431,7 @@ document.addEventListener('mousedown',e=>{ const b=e.target.closest&&e.target.cl
 function devEntrar(){
   if(DEVM){ DEV.tab='desa'; return drawDev(); }
   $('#modal').innerHTML=`<h3>Acceso de desarrollador</h3><form class="lk-f col" style="margin-top:10px" onsubmit="event.preventDefault();devProbar()"><input class="inp" id="dv-u" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuario"><input class="inp" id="dv-p" type="password" autocomplete="off" placeholder="Contraseña"><div class="lk-msg" id="dv-msg"></div><div class="acts"><button type="button" class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-p" type="submit">Entrar</button></div></form>`;
-  capaOn($('#modal')); $('#ov').classList.add('on'); setTimeout(()=>{ const u=$('#dv-u'); u&&u.focus(); },120);
+  capaOn($('#modal')); $('#ov').classList.add('on');
 }
 function devProbar(){
   const m=$('#dv-msg'); if(DEVF.hasta>Date.now()){ if(m) m.textContent='Demasiados intentos. Espera un minuto.'; return; }
@@ -2520,7 +2519,6 @@ function regPintar(){
   else b=`<h2>Acceso de desarrollador</h2><form class="lk-f col" onsubmit="event.preventDefault();regDev()"><input class="inp" id="rg-u" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuario"><input class="inp" id="rg-p" type="password" autocomplete="off" placeholder="Contraseña"><button class="btn btn-p" type="submit">Acceder</button></form>
     <div class="lk-msg">${esc(RGF.msg||'')}</div><button class="btn btn-t" onclick="RGF={fase:REG.bloq?'bloq':'clave',msg:''};regPintar()">${I.back}Volver</button>`;
   $('#reg').innerHTML=`<div class="lk-card">${logo}${b}</div>`;
-  if(RGF.fase==='clave') setTimeout(()=>{ const i=$('#rg0'); i&&i.focus(); },60);
 }
 const regLimpia=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function regEstado(){ const v=[0,1,2].map(i=>($('#rg'+i)||{}).value||''); v.forEach((x,i)=>{ const e=$('#rg'+i); e&&e.classList.toggle('full',x.length===3); }); const b=$('#rg-ok'); if(b) b.disabled=v.join('').length!==9; return v; }
@@ -2678,8 +2676,8 @@ function tutoFin(salir){
 function segPedir(motivo,onOk,cancelable){
   if(!SEG.hash||DEVM) return onOk&&onOk();
   LK={motivo,onOk,cancelable:!!cancelable,fase:SEG.final?'final':'clave',msg:''};
+  if(document.activeElement&&document.activeElement!==document.body) document.activeElement.blur();
   drawLock(); $('#lock').classList.add('on');
-  if(LK.fase==='clave') setTimeout(()=>{ const i=$('#lk-in'); i&&i.focus(); },150);
 }
 function lockCerrar(){ clearInterval(LK&&LK.t); LK=null; PIN=''; const l=$('#lock'); l.classList.remove('on'); l.innerHTML=''; }
 const LK_TIT={app:'Bettarea está protegida',ges:'Productos está protegida',con:'Contabilidad está protegida',seg:'Seguridad',quitar:'Confirma tu contraseña',reset:'Confirma tu contraseña'};
@@ -2724,7 +2722,7 @@ function lockProbar(){
   segSave();
   const sig=f<3?3:f<5?5:f<7?7:10, quedan=sig-f, espera=SEG.lockUntil>now;
   LK.msg=SEG.final?'':espera?`Contraseña incorrecta. ${f>=7?'Si vuelves a fallar 3 veces, la app se bloqueará del todo.':''}`:`Contraseña incorrecta. Te queda${quedan===1?'':'n'} ${quedan} intento${quedan===1?'':'s'} ${sig===10?'antes del bloqueo total':'antes de tener que esperar'}.`;
-  drawLock(); const n=$('#lk-in')||$('#pin-dots'); if(n){ if(n.focus) n.focus(); n.closest('.lk-card').classList.add('shake'); setTimeout(()=>n.closest('.lk-card')?.classList.remove('shake'),400); }
+  drawLock(); const n=$('#lk-in')||$('#pin-dots'); if(n){ n.closest('.lk-card').classList.add('shake'); setTimeout(()=>n.closest('.lk-card')?.classList.remove('shake'),400); }
 }
 function lockDev(){
   const u=($('#lk-u')||{}).value||'', p=($('#lk-p')||{}).value||'';
@@ -2799,7 +2797,7 @@ try{ BK.ultima=JSON.parse(localStorage.getItem('bettarea-ultimacopia')||'null');
 function bkStamp(d=new Date()){ const z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; }
 async function bkDatos(sinFotos){
   const fotos={}; if(!sinFotos){ try{ await fotosCargar(); }catch(e){} Object.assign(fotos,FOTOS); }
-  const extra={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('bettarea-')&&k!==LS_KEY&&k!=='bettarea-seg'&&k!=='bettarea-ultimacopia'&&k!=='bettarea-reg'&&k!=='bettarea-prueba'&&k!=='bettarea-beta'&&k!=='bettarea-red') extra[k]=localStorage.getItem(k); } }catch(e){}
+  const extra={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('bettarea-')&&k!==LS_KEY&&k!=='bettarea-seg'&&k!=='bettarea-ultimacopia'&&k!=='bettarea-reg'&&k!=='bettarea-prueba'&&k!=='bettarea-beta'&&k!=='bettarea-red'&&k!=='bettarea-copiadrive') extra[k]=localStorage.getItem(k); } }catch(e){}
   return { app:'bettarea', tipo:'copia', version:APP_VERSION, fecha:new Date().toISOString(),
     datos:{ cats:S.cats, products:S.products, sales:S.sales, closures:S.closures, reminders:S.reminders||[], encargos:S.encargos||[], bajas:S.bajas||[], vfreg:S.vfreg||[], settings:S.settings }, fotos, extra };
 }
@@ -2813,19 +2811,20 @@ async function bkCrear(){
   const btn=$('#bk-crear'); if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin sm"></span>Creando copia…'; }
   try{
     const d=await bkDatos(), txt=JSON.stringify(d), nombre=`Bettarea-copia-${bkStamp()}.json`;
-    const uri=await bkEscribir(nombre,txt,BK_DIR);
-    BK.ultima={nombre,fecha:d.fecha,prod:d.datos.products.length,ventas:d.datos.sales.length,kb:Math.round(txt.length/1024)};
+    const g=await copiaGuardar(nombre,txt,BK_DIR), uri=g.tablet||g.drive;
+    BK.ultima={nombre,donde:g.tablet?(g.drive?'ambas':'tablet'):(g.drive?'drive':''),fecha:d.fecha,prod:d.datos.products.length,ventas:d.datos.sales.length,kb:Math.round(txt.length/1024)};
     try{ localStorage.setItem('bettarea-ultimacopia',JSON.stringify(BK.ultima)); }catch(e){}
     BK.txt=txt;
     if(!uri){ /* fuera de la app: se descarga */ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
-    bkHecha(!!uri);
+    bkHecha(g);
   }catch(e){ toast('No se pudo crear la copia: '+String(e&&e.message||e)); }
   drawDev();
 }
-function bkHecha(enTablet){
+function bkHecha(g){
   const u=BK.ultima;
   $('#modal').innerHTML=`<div class="bkok">${I.check}</div><h3>Copia de seguridad creada</h3>
-    <p>${enTablet?`Está guardada en la tablet, en la carpeta:<br><b>Documentos › Bettarea › Copias</b><br>con el nombre <b>${esc(u.nombre)}</b>`:`Se ha descargado el archivo <b>${esc(u.nombre)}</b>.`}</p>
+    <p>${[g.drive?'Está guardada en <b>Google Drive</b>.':'',g.tablet?`Está guardada en la tablet, en la carpeta:<br><b>Documentos › Bettarea › Copias</b><br>con el nombre <b>${esc(u.nombre)}</b>`:''].filter(Boolean).join('<br><br>')||`Se ha descargado el archivo <b>${esc(u.nombre)}</b>.`}</p>
+    ${g.error?`<p class="note" style="margin:0 0 8px">No se ha podido guardar en Google Drive, por eso está en la tablet. ${esc(g.error)}</p>`:''}
     <p class="note" style="margin:0">${u.prod} productos · ${u.ventas} ventas · ${u.kb.toLocaleString('es-ES')} KB</p>
     <div class="acts"><button class="btn btn-g" onclick="closeModal()">Cerrar</button><button class="btn btn-p" onclick="bkCompartir()">${I.share||''}Compartir</button></div>`;
   capaOn($('#modal')); $('#ov').classList.add('on');
@@ -2871,7 +2870,7 @@ async function bkImportar(sinPrevia){
    En la tablet se guardan como archivos en Documentos › Bettarea › Copias › Automaticas (sobreviven aunque se desinstale la app).
    Fuera de la app (vista previa) se guardan dentro de la base de datos. */
 const AC_DIR='Bettarea/Copias/Automaticas';
-const acCfg=()=>{ let c={}; try{ c=JSON.parse(localStorage.getItem('bettarea-autocopia')||'{}')||{}; }catch(e){} return {on:c.on!==false,cada:['dia','cierre','semana'].includes(c.cada)?c.cada:'dia',guardar:[7,15,30,60].includes(+c.guardar)?+c.guardar:15,fotos:c.fotos!==false}; };
+const acCfg=()=>{ let c={}; try{ c=JSON.parse(localStorage.getItem('bettarea-autocopia')||'{}')||{}; }catch(e){} return {on:c.on!==false,cada:['dia','cierre','semana'].includes(c.cada)?c.cada:'dia',guardar:[7,15,30,60].includes(+c.guardar)?+c.guardar:15,fotos:c.fotos!==false,donde:['drive','ambas'].includes(c.donde)?c.donde:'tablet'}; };
 function acSet(o){ const c=Object.assign(acCfg(),o); try{ localStorage.setItem('bettarea-autocopia',JSON.stringify(c)); }catch(e){} drawDev(); if(o.on||o.cada) acAuto('ajuste'); }
 const acUlt=()=>{ try{ return JSON.parse(localStorage.getItem('bettarea-autocopia-ult')||'null'); }catch(e){ return null; } };
 const acFS=()=>{ const P=window.Capacitor&&window.Capacitor.Plugins; return enApp()&&P&&P.Filesystem?P.Filesystem:null; };
@@ -2879,6 +2878,7 @@ let AC={busy:false,lista:null};
 function acToca(motivo){
   const c=acCfg(); if(!c.on||!S.ready||S.mode!=='local'||DBX.bloqueada) return false;
   const u=acUlt(), t=u?new Date(u.fecha).getTime():0;
+  if(motivo==='inicio'&&c.donde!=='tablet'&&drUlt().error&&Date.now()-t>36e5) return true; /* la última no llegó a Drive: se repite */
   if(motivo==='cierre') return c.cada==='cierre'||c.cada==='dia';
   if(c.cada==='semana') return Date.now()-t>7*864e5;
   if(c.cada==='dia') return t<bizStart(today());
@@ -2891,18 +2891,70 @@ async function acAuto(motivo,forzar){
     const c=acCfg(); await lsSaveYa();
     const d=await bkDatos(!c.fotos); d.tipo='copia-automatica'; d.motivo=motivo;
     const txt=JSON.stringify(d), nombre=`Bettarea-auto-${bkStamp()}.json`, FS=acFS();
+    let g=null;
     if(FS){
-      await FS.writeFile({path:AC_DIR+'/'+nombre,data:txt,directory:'DOCUMENTS',encoding:'utf8',recursive:true});
-      try{ const r=await FS.readdir({path:AC_DIR,directory:'DOCUMENTS'}); const fs=(r.files||[]).map(f=>typeof f==='string'?f:f.name).filter(n=>/^Bettarea-auto-.*\.json$/.test(n)).sort();
+      g=await copiaGuardar(nombre,txt,AC_DIR);
+      if(g.tablet) try{ const r=await FS.readdir({path:AC_DIR,directory:'DOCUMENTS'}); const fs=(r.files||[]).map(f=>typeof f==='string'?f:f.name).filter(n=>/^Bettarea-auto-.*\.json$/.test(n)).sort();
         for(const n of fs.slice(0,Math.max(0,fs.length-c.guardar))) await FS.deleteFile({path:AC_DIR+'/'+n,directory:'DOCUMENTS'}); }catch(e){}
     } else {
       const L=(await dbGet('copias'))||[]; L.push({nombre,fecha:d.fecha,txt}); while(L.length>Math.min(c.guardar,5)) L.shift(); await dbPut('copias',L);
     }
-    try{ localStorage.setItem('bettarea-autocopia-ult',JSON.stringify({nombre,fecha:d.fecha,kb:Math.round(txt.length/1024),donde:FS?'tablet':'interna'})); }catch(e){}
-    AC.lista=null; if(forzar) toast('Copia automática hecha'); if(DEV.open&&DEV.tab==='copia') drawDev();
+    try{ localStorage.setItem('bettarea-autocopia-ult',JSON.stringify({nombre,fecha:d.fecha,kb:Math.round(txt.length/1024),donde:!FS?'interna':g.tablet?(g.drive?'ambas':'tablet'):'drive'})); }catch(e){}
+    AC.lista=null; if(forzar) toast(g&&g.error?'Copia guardada en la tablet: no se pudo guardar en Drive':g&&g.drive?'Copia guardada en Google Drive':'Copia automática hecha'); if(DEV.open&&DEV.tab==='copia') drawDev();
   }catch(e){ if(forzar) toast('No se pudo hacer la copia: '+String(e&&e.message||e)); }
   AC.busy=false;
 }
+/* ---------- Dónde se guardan: tablet, Google Drive o los dos (0.9.125) ----------
+   El complemento nativo CopiaDrive (scripts/permisos-android.js) deja elegir UNA vez el archivo de Drive con el selector de Android y
+   después lo actualiza solo. Lo sube la app de Drive: Bettarea no maneja cuentas ni contraseñas. Si falla, la copia se queda en la tablet. */
+const drPlug=()=>{ const C=window.Capacitor; if(!enApp()) return null; if(C.isPluginAvailable&&!C.isPluginAvailable('CopiaDrive')) return null; return (C.Plugins&&C.Plugins.CopiaDrive)||(C.registerPlugin?C.registerPlugin('CopiaDrive'):null); };
+const DR={est:null,busy:false};
+const drUlt=()=>{ try{ return JSON.parse(localStorage.getItem('bettarea-copiadrive')||'{}')||{}; }catch(e){ return {}; } };
+const drUltPoner=o=>{ try{ localStorage.setItem('bettarea-copiadrive',JSON.stringify(o)); }catch(e){} };
+const drMsg=e=>String(e&&e.message||e||'').replace(/^Drive: /,'');
+async function drEstado(pintar){ const D=drPlug(); let e={on:false,instalado:true,no:!D}; if(D) try{ e=await D.estado(); }catch(_){} DR.est=e; if(pintar&&DEV.open&&DEV.tab==='copia') drawDev(); return e; }
+async function copiaGuardar(nombre,txt,dir){
+  const FS=acFS(), donde=acCfg().donde, g={tablet:null,drive:null,error:''}; if(!FS) return g;
+  const D=donde!=='tablet'?drPlug():null, con=D?(await drEstado()).on:false;
+  if(donde!=='drive'||!con) g.tablet=await bkEscribir(nombre,txt,dir);
+  if(donde==='tablet') return g;
+  if(!con){ g.error='Falta conectar Google Drive.'; drUltPoner({...drUlt(),error:g.error}); return g; }
+  /* En Drive hay un solo archivo: una copia automática sin ventas (datos restaurados) no pisa la buena; a mano sí se puede */
+  const a=drUlt(); if(dir===AC_DIR&&((a.ventas&&!S.sales.length)||(a.prod&&!S.products.length))){ if(!g.tablet) g.tablet=await bkEscribir(nombre,txt,dir); g.error='La app está vacía y la copia de Drive no: no se ha sustituido. Para sustituirla, crea una copia a mano.'; drUltPoner({...a,error:g.error}); return g; }
+  try{ const ruta=g.tablet||await bkEscribir('Bettarea-drive.json',txt,null), r=await D.guardar({ruta});
+    if(!r.comprobado&&!g.tablet) g.tablet=await bkEscribir(nombre,txt,dir); /* Drive no deja comprobarla: se guarda también aquí por si acaso */
+    g.drive=ruta; drUltPoner({fecha:new Date().toISOString(),kb:Math.round(r.bytes/1024),ventas:S.sales.length,prod:S.products.length,error:''}); }
+  catch(e){ g.error=drMsg(e); drUltPoner({...drUlt(),error:g.error||'Drive no responde'}); if(!g.tablet) g.tablet=await bkEscribir(nombre,txt,dir); }
+  try{ await FS.deleteFile({path:'Bettarea-drive.json',directory:'CACHE'}); }catch(e){}
+  return g;
+}
+function drDonde(k){ acSet({donde:k}); if(k!=='tablet'&&drPlug()&&!(DR.est&&DR.est.on)) drConectar(); }
+function drConectar(){
+  if(!drPlug()) return toast(enApp()?'Actualiza la app para usar Google Drive':'Google Drive solo funciona en la app de la tablet');
+  if(DR.est&&DR.est.instalado===false) return modal('Falta la app Google Drive','Instala <b>Google Drive</b> desde Play Store, entra con tu cuenta y vuelve aquí.',()=>{}, 'Entendido','btn-p');
+  modal('Conectar con Google Drive',`Se abrirá el selector de archivos de la tablet:<br><br><b>1.</b> Toca <b>☰</b> y elige <b>Drive</b>.<br><b>2.</b> Entra en la carpeta que quieras.<br><b>3.</b> Toca <b>Guardar</b>.<br><br>Solo se hace una vez. Después la app actualiza sola ese archivo.`,()=>drElegir(),'Continuar','btn-p','Cancelar'); }
+async function drElegir(){
+  const D=drPlug(); if(!D||DR.busy) return; DR.busy=true;
+  try{ const r=await D.conectar({nombre:'Bettarea-copia-de-seguridad.json'});
+    if(r.otro) setTimeout(()=>modal('Eso no es Google Drive','Has elegido una carpeta de la tablet. Vuelve a intentarlo: toca <b>☰</b> y elige <b>Drive</b>.',()=>drElegir(),'Volver a intentarlo','btn-p','Cancelar'),350);
+    else if(r.on){ drUltPoner({}); await drEstado(); DR.busy=false; if(acCfg().donde==='tablet') acSet({donde:'drive'}); drawDev(); await acAuto('mano',true); }
+  }catch(e){ toast('No se pudo conectar: '+drMsg(e)); }
+  DR.busy=false; drEstado(true);
+}
+function drQuitar(){ modal('Desconectar Google Drive','Las copias volverán a guardarse en la tablet. El archivo que ya está en Drive no se borra.',async()=>{ try{ await drPlug().desconectar(); }catch(e){} drUltPoner({}); acSet({donde:'tablet'}); drEstado(true); toast('Google Drive desconectado'); },'Desconectar','btn-p','Cancelar'); }
+async function drRestaurar(){ const D=drPlug(), FS=acFS(); if(!D||!FS||DR.busy) return; DR.busy=true; toast('Leyendo la copia de Google Drive…');
+  try{ const r=await D.leer(), x=await FS.readFile({path:r.archivo,directory:'CACHE',encoding:'utf8'}); try{ await FS.deleteFile({path:r.archivo,directory:'CACHE'}); }catch(e){} await bkLeer({text:async()=>x.data}); }
+  catch(e){ toast('No se pudo leer de Drive: '+drMsg(e)); } DR.busy=false; }
+function cfgDonde(){
+  const c=acCfg(), u=drUlt(); if(DR.est===null){ DR.est={on:false,instalado:true,no:!drPlug()}; drEstado(true); } const e=DR.est, on=!!e.on;
+  const fmt=t=>new Date(t).toLocaleString('es-ES',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  return `<div class="devcard" id="cfgdonde"><h4>¿Dónde guardar las copias?</h4>
+    <div class="segm full" style="margin-top:12px">${[['tablet','En la tablet'],['drive','Google Drive'],['ambas','En los dos']].map(([k,t])=>`<button class="${c.donde===k?'on':''}" onclick="drDonde('${k}')">${t}</button>`).join('')}</div>
+    ${c.donde==='tablet'?'':on?`<div class="bklast"><span><b>${esc(e.nombre||'Google Drive')}</b><br><small>${u.error?`<span class="drerr">La última no llegó a Drive y está en la tablet: ${esc(u.error)}</span>`:u.fecha?`Guardada ${fmt(u.fecha)} · ${(+u.kb||0).toLocaleString('es-ES')} KB`:'Conectado'}</small></span>
+        <button class="btn btn-g" onclick="drRestaurar()">Restaurar…</button><button class="btn btn-t" onclick="drQuitar()">Desconectar</button></div>
+      <div class="note" style="margin-top:8px">Es siempre el mismo archivo. Drive guarda sus versiones anteriores unos 30 días.</div>`
+      :`<div class="bklast"><span>Falta conectar Drive. Mientras tanto se guardan en la tablet.</span><button class="btn btn-p" onclick="drConectar()">Conectar</button></div>`}
+  </div>`; }
 async function acListar(){
   const FS=acFS(); let L=[];
   try{
@@ -2923,14 +2975,14 @@ function cfgAutoCopia(){
   const c=acCfg(), u=acUlt(); if(AC.lista===null){ AC.lista=[]; acListar(); }
   const fmt=d=>d?d.toLocaleString('es-ES',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   return `<div class="devcard"><h4>Copias automáticas</h4>
-    <p>La app hace sola una copia de seguridad, sin que tengas que acordarte. ${enApp()?'Se guardan en <b>Documentos › Bettarea › Copias › Automaticas</b> y se conservan aunque se desinstale la app.':'En la vista previa se guardan dentro de la app (en la tablet van a la carpeta Documentos).'}</p>
+    <p>La app hace sola una copia de seguridad, sin que tengas que acordarte. ${!enApp()?'En la vista previa se guardan dentro de la app (en la tablet van a la carpeta Documentos).':c.donde==='drive'?'':'En la tablet están en <b>Documentos › Bettarea › Copias › Automaticas</b> y se conservan aunque se desinstale la app.'}</p>
     <div class="toggle ${c.on?'on':''}" style="margin-top:12px" onclick="acSet({on:${!c.on}})"><div><b>Copia automática</b><small>${c.on?'Activada':'Desactivada: solo se harán copias a mano'}</small></div><span class="sw"></span></div>
     ${c.on?`<div class="field" style="margin-top:12px"><label>¿Cuándo?</label><div class="segm full">${[['dia','Una vez al día'],['cierre','Al cerrar la caja'],['semana','Una vez a la semana']].map(([k,t])=>`<button class="${c.cada===k?'on':''}" onclick="acSet({cada:'${k}'})">${t}</button>`).join('')}</div></div>
-    <div class="field" style="margin-top:12px"><label>¿Cuántas guardar?</label><div class="segm full">${[7,15,30,60].map(n=>`<button class="${c.guardar===n?'on':''}" onclick="acSet({guardar:${n}})">Últimas ${n}</button>`).join('')}</div><div class="note" style="margin-top:6px">Al llegar al número, se borra sola la más antigua.</div></div>
+    <div class="field" style="margin-top:12px${c.donde==='drive'?';display:none':''}"><label>¿Cuántas guardar?${c.donde==='ambas'?' (en la tablet)':''}</label><div class="segm full">${[7,15,30,60].map(n=>`<button class="${c.guardar===n?'on':''}" onclick="acSet({guardar:${n}})">Últimas ${n}</button>`).join('')}</div><div class="note" style="margin-top:6px"${c.donde==='drive'?' hidden':''}>Al llegar al número, se borra sola la más antigua.</div></div>
     <div class="toggle ${c.fotos?'on':''}" style="margin-top:12px" onclick="acSet({fotos:${!c.fotos}})"><div><b>Incluir las fotos</b><small>${c.fotos?'Copias completas (ocupan más)':'Copias más ligeras, sin fotos de productos'}</small></div><span class="sw"></span></div>`:''}
     <div class="bklast" style="margin-top:12px"><span>${u?`Última copia automática: <b>${fmt(new Date(u.fecha))}</b><br><small>${esc(u.nombre)} · ${u.kb.toLocaleString('es-ES')} KB</small>`:'Todavía no se ha hecho ninguna copia automática.'}</span>
       <button class="btn btn-g" onclick="acAuto('mano',true)">Hacer una ahora</button></div>
-    ${AC.lista&&AC.lista.length?`<div class="aclist"><div class="sec-t" style="margin:14px 0 6px">Copias guardadas (${AC.lista.length})</div>${AC.lista.slice(0,10).map(x=>`<div class="acrow"><span>${fmt(acFecha(x.nombre))}<small>${x.kb!=null?x.kb.toLocaleString('es-ES')+' KB':''}</small></span><button class="btn btn-t" onclick="acRestaurar('${x.nombre}')">Restaurar…</button></div>`).join('')}${AC.lista.length>10?`<div class="note">… y ${AC.lista.length-10} más.</div>`:''}</div>`:''}
+    ${AC.lista&&AC.lista.length?`<div class="aclist"><div class="sec-t" style="margin:14px 0 6px">Copias en la tablet (${AC.lista.length})</div>${AC.lista.slice(0,10).map(x=>`<div class="acrow"><span>${fmt(acFecha(x.nombre))}<small>${x.kb!=null?x.kb.toLocaleString('es-ES')+' KB':''}</small></span><button class="btn btn-t" onclick="acRestaurar('${x.nombre}')">Restaurar…</button></div>`).join('')}${AC.lista.length>10?`<div class="note">… y ${AC.lista.length-10} más.</div>`:''}</div>`:''}
   </div>`;
 }
 async function dbInfo(){ try{ const e=await navigator.storage.estimate(); DBX.uso=e.usage; DBX.cuota=e.quota; }catch(e){} if(DEV.open&&DEV.tab==='copia') drawDev(); }
@@ -2944,16 +2996,16 @@ function cfgBaseDatos(){
 
 function cfgCopia(){
   const u=BK.ultima;
-  return cfgBaseDatos()+cfgAutoCopia()+`<div class="devcard"><h4>Crear copia de seguridad</h4>
+  return cfgDonde()+cfgAutoCopia()+`<div class="devcard"><h4>Crear copia de seguridad</h4>
       <p>Guarda en un archivo todos tus datos: productos y fotos, secciones, ventas, cierres, recordatorios y ajustes. No incluye la contraseña de Seguridad.</p>
       <button class="btn btn-p" id="bk-crear" style="margin-top:12px" onclick="bkCrear()">${I.down}Crear copia de seguridad</button>
-      ${u?`<div class="bklast"><span>Última copia: <b>${new Date(u.fecha).toLocaleString('es-ES',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b><br><small>Documentos › Bettarea › Copias › ${esc(u.nombre)}</small></span><button class="btn btn-g" onclick="bkCompartir()">Compartir</button></div>`:''}
+      ${u?`<div class="bklast"><span>Última copia: <b>${new Date(u.fecha).toLocaleString('es-ES',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b><br><small>${u.donde==='drive'?'Google Drive':(u.donde==='ambas'?'Google Drive y ':'')+'Documentos › Bettarea › Copias › '+esc(u.nombre)}</small></span><button class="btn btn-g" onclick="bkCompartir()">Compartir</button></div>`:''}
     </div>
     <div class="devcard"><h4>Importar copia de seguridad</h4>
       <p>Elige un archivo de copia de Bettarea (por ejemplo, de la carpeta Documentos › Bettarea › Copias, de Descargas o de Drive). Sustituye los datos de esta tablet; antes se guarda una copia automática de lo que hay.</p>
       <button class="btn btn-g" style="margin-top:12px" onclick="bkElegir()">${I.img?'':''}Elegir archivo de copia…</button>
       <input type="file" id="bk-file" accept=".json,application/json" class="hide" onchange="bkLeer(this.files[0])">
-    </div>`;
+    </div>`+cfgBaseDatos();
 }
 
 /* ================= RESTAURAR DATOS (con puzzle de confirmación) ================= */
@@ -3695,7 +3747,7 @@ function drawCalc(multi){
   const tabs=PG.test?`<div class="cvtabs">${CALCS.map(c=>`<button class="${c.k===st?'on':''}" onclick="PG.style='${c.k}';PG.dado='';PG.hist=[];drawCalc(false)">${c.n}${S.settings.pay.calc===c.k?' ✓':''}</button>`).join('')}</div>`:'';
   $('#modal').innerHTML=`${tabs}<div class="pgh"><h3>${PG.test?'Vista previa · prueba a tocar':'Calcular cambio'}</h3>${pgTk()}<b class="num">${T}</b></div><div class="calc-${st}">${body}</div>${calcPie(multi)}`;
   drawCambio(); calcSel();
-  if(st==='sencilla') setTimeout(()=>{ const i=$('#sn-in'); i&&i.focus(); },120);
+
 }
 function calcUsar(k){ S.settings.pay.calc=k; S.settings.pay.calcSel=true; saveSettings(); pagoCerrar(); drawDev(); toast('Calculadora elegida: '+(CALCS.find(c=>c.k===k)||{}).n); }
 function calcProbar(k){ PG={paso:'cambio',total:25.9,dado:'',test:true,style:k||S.settings.pay.calc}; drawCalc(false); capaOn($('#modal'),'paym'); $('#ov').classList.add('on'); }
@@ -3938,8 +3990,7 @@ function catNuevaAbrir(k,btn){ const pa=catPath(F.catId).map(c=>c.id), padre=k>0
   const dx=(r.left+r.width/2)-(rb.left+rb.width/2), dy=(r.top+r.height/2)-(rb.top+rb.height/2);
   w._desde=`translate(${dx}px,${dy}px) scale(.08)`;
   b.animate([{transform:w._desde,opacity:0,borderRadius:'50%'},{transform:'translate(0,0) scale(1.04)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.25,1.15)'});
-  w.animate([{opacity:0},{opacity:1}],{duration:220,fill:'both'});
-  setTimeout(()=>{ const i=$('#cn-in'); i&&i.focus(); },120); }
+  w.animate([{opacity:0},{opacity:1}],{duration:220,fill:'both'}); }
 function catNuevaCerrar(){ const w=$('#drawer .cnw'); if(!w||w._fuera) return; w._fuera=1; const b=w.querySelector('.cnbox');
   b.animate([{transform:'none',opacity:1},{transform:w._desde,opacity:0}],{duration:240,easing:'cubic-bezier(.5,0,.75,0)',fill:'both'});
   w.animate([{opacity:1},{opacity:0}],{duration:240,fill:'both'}).onfinish=()=>w.remove(); }
@@ -4022,7 +4073,7 @@ function altaBarra(){ const V=F.voz, r=V.res||(V.txt&&V.txt.trim()?altaInterpret
   </div>`; }
 let ALTA_PT=null;
 function altaPrevia(){ clearTimeout(ALTA_PT); ALTA_PT=setTimeout(()=>{ if(!F||!F.voz) return; const el=$('#alta-res'); if(!el) return; const t=(F.voz.txt||'').trim(); el.innerHTML=F.voz.res?altaChips(F.voz.res,true):altaChips(t?altaInterpretar(t):null,false); },120); }
-function altaBorrar(){ if(!F||!F.voz) return; if(VOZ.on&&VOZ.dest==='alta') vozParar(); F.voz.txt=''; F.voz.base=''; F.voz.res=null; drawDrawer(); setTimeout(()=>{ const i=$('#alta-txt'); i&&i.focus(); },50); }
+function altaBorrar(){ if(!F||!F.voz) return; if(VOZ.on&&VOZ.dest==='alta') vozParar(); F.voz.txt=''; F.voz.base=''; F.voz.res=null; drawDrawer(); }
 function altaMic(){ const b=$('#alta-mic'); if(b) b.classList.toggle('on',VOZ.on&&VOZ.dest==='alta'); const t=$('#alta-txt'); if(t&&VOZ.on&&VOZ.dest==='alta') t.placeholder='Te escucho…'; }
 function altaDictar(){ if(!F||!F.voz) return; if(VOZ.on) return vozParar(); const t=$('#alta-txt'); if(t) F.voz.txt=t.value; F.voz.base=F.voz.txt||''; F.voz.ult=''; F.voz.res=null; VOZ.dest='alta'; vozBuscar(true); altaMic(); }
 const ALTA_CONF=/^(confirmar|confirma|confirmo|confirmado|guardar|guarda|dar de alta|dalo de alta|vale guardalo|si confirmar|ok confirmar)$/;
@@ -4232,7 +4283,7 @@ function ofToggle(){ const pr=$('#f-price'); if(pr){ if(F.oferta) F.precioAnt=pr
   if(!F.oferta){ F.oferta=true; F.precioAnt=F.price; F.price=''; }
   else { F.oferta=false; if(F.precioAnt!=null&&F.precioAnt!=='') F.price=F.precioAnt; F.precioAnt=null; }
   const sc=document.querySelector('#drawer .pdb'), y=sc?sc.scrollTop:0; F.ofAnim=true; drawDrawer(); F.ofAnim=false; const sc2=document.querySelector('#drawer .pdb'); if(sc2) sc2.scrollTop=y;
-  if(F.oferta) setTimeout(()=>{ const i=$('#f-pof'); i&&i.focus(); },60); }
+}
 function ofTxt(){ const a=num(F.precioAnt), b=num(F.price); if(!(a>0)||!(b>0)) return 'Pon el precio rebajado. En Venta saldrá el precio unidad tachado y este en rojo.';
   if(b>=a) return '<span style="color:var(--danger,#c42b2b)">El precio de oferta tiene que ser más bajo que el precio unidad.</span>';
   return `Se verá <s>${eur(a)}</s> <b>${eur(b)}</b> · ${Math.round((1-b/a)*100)} % de descuento`; }
@@ -4572,7 +4623,7 @@ function fedRotOn(cual){ fedHist(); const v=FED.v, otro=cual==='marca'?v.texto:v
   else { const ult=fedRotPref()[cual]||{}, pref=(cual==='marca'?['br','bl','tr','tl','bc','tc']:['bl','tl','br','tr','tc','bc']);
     if(ult.pos) pref.unshift(ult.pos); const pos=pref.find(p=>!otro||otro.pos!==p), tam=FED_TAM[ult.tam]?ult.tam:'m';
     v[cual]=cual==='marca'?{pos,tam}:{txt:'',pos,tam,borde:!!ult.borde}; fedRotGuardar(cual); }
-  fedPintar(); fedRender(); if(cual==='texto'&&v.texto) setTimeout(()=>{ const i=document.querySelector('.frot.on .inp'); if(i) i.focus(); },80); }
+  fedPintar(); fedRender(); }
 function fedRotSet(cual,k,val){ const v=FED.v, otro=cual==='marca'?v.texto:v.marca; if(k==='pos'&&otro&&otro.pos===val) return;
   if(v[cual][k]===val) return; fedHist(); v[cual]=Object.assign({},v[cual],{[k]:val}); fedRotGuardar(cual); fedPintar(); fedRender(); }
 function fedFondoPanel(){ const f=FED.v.fondo, d=FED.dib; if(f.st==null){ f.st=[]; f.tol=50; }
@@ -4886,7 +4937,7 @@ function dupNo(id){
   $('#modal').innerHTML=`<h3>¿Quieres ir a la ficha de este producto?</h3><p>Así puedes cambiarle el stock a <b>${esc(d.name)}</b> (ahora tiene ${+d.stock||0} uds).</p>
     <div class="acts"><button class="btn btn-g" onclick="closeModal();closeDrawer();toast('Alta cancelada')">No, cancelar</button><button class="btn btn-p" onclick="dupFicha('${d.id}')">Sí, ir a la ficha</button></div>`;
 }
-function dupFicha(id){ closeModal(); F=null; closeDrawer(); setTimeout(()=>{ openProduct(id); setTimeout(()=>{ const s=$('#f-stock'); if(s){ s.focus(); s.select&&s.select(); } },350); },320); }
+function dupFicha(id){ closeModal(); F=null; closeDrawer(); setTimeout(()=>openProduct(id),320); }
 /* ---------- Modal y aviso ---------- */
 let modalCb=null;
 function modal(t,msg,cb,label,cls,cancelLabel){
@@ -4895,7 +4946,8 @@ function modal(t,msg,cb,label,cls,cancelLabel){
   capaOn($('#modal')); $('#ov').classList.add('on');
 }
 /* Abrir paneles y ventanas sin tirones: el contenido se maqueta en un fotograma y la animación empieza en el siguiente */
-function capaOn(el,...cls){ if(!el) return; if(cls.length) el.classList.add(...cls); el._t=(el._t||0)+1; const t=el._t; void el.offsetHeight;
+/* Al abrir una ventana nunca sale el teclado solo (0.9.124): no se pone el cursor en ningún campo y, si venía abierto de detrás (buscador), se cierra */
+function capaOn(el,...cls){ if(!el) return; const ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!el.contains(ae)) ae.blur(); if(cls.length) el.classList.add(...cls); el._t=(el._t||0)+1; const t=el._t; void el.offsetHeight;
   requestAnimationFrame(()=>{ if(el._t===t) el.classList.add('on'); }); }
 const capaOff=el=>{ if(el) el._t=(el._t||0)+1; };
 /* ---------- Ventana abierta = el fondo no se mueve (0.9.87) ----------
@@ -6720,7 +6772,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.123';
+const APP_VERSION='0.9.125';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
@@ -7182,7 +7234,7 @@ function drawEnEditor(foco){
     <div class="en-acts"><button class="btn btn-g" onclick="enCancelar()">Cancelar</button><button class="btn btn-p" onclick="enGuardar()">${I.check}${e.nuevo?'Guardar encargo':'Guardar cambios'}</button></div>
   </div>`;
   enSugPintar(); const n=$('#drawer .db'); if(n) n.scrollTop=top;
-  if(foco){ const q=$('#en-q'); q&&q.focus(); }
+
 }
 /* ---- dictar el encargo (0.9.105) ----
    «para Juan García, teléfono 600 123 456, 3 escalares albinos, 2 cardenales y un pleco, notas los quiere grandes» */
@@ -7233,7 +7285,7 @@ let ENV_PT=null;
 function enVozPrevia(){ clearTimeout(ENV_PT); ENV_PT=setTimeout(()=>{ const el=$('#env-res'); if(!el||!ENC.voz) return; const t=(ENC.voz.txt||'').trim(); el.innerHTML=enVozChips(t?enVozLeer(t):null); },120); }
 function enMic(){ const b=$('#env-mic'); if(b) b.classList.toggle('on',VOZ.on&&VOZ.dest==='enc'); const t=$('#env-txt'); if(t) t.placeholder=VOZ.on&&VOZ.dest==='enc'?'Te escucho…':'Pulsa el micro y dicta el encargo'; }
 function enDictar(){ if(!ENC.ed) return; if(VOZ.on) return vozParar(); if(!ENC.voz) ENC.voz={txt:''}; const t=$('#env-txt'); if(t) ENC.voz.txt=t.value; ENC.voz.base=ENC.voz.txt||''; VOZ.dest='enc'; vozBuscar(true); enMic(); }
-function enVozBorrar(){ enVozCortar(); ENC.voz={txt:'',base:''}; drawEnEditor(); setTimeout(()=>{ const i=$('#env-txt'); i&&i.focus(); },50); }
+function enVozBorrar(){ enVozCortar(); ENC.voz={txt:'',base:''}; drawEnEditor(); }
 function enVozAplicar(){ const e=ENC.ed; if(!e||!ENC.voz) return; const t=(($('#env-txt')||{}).value||ENC.voz.txt||'').trim();
   if(!t){ toast('Pulsa el micro y dicta el encargo'); return; }
   enVozCortar(); const r=enVozLeer(t);
