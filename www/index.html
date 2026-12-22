@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.120">
+<meta name="app-version" content="0.9.123">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -288,9 +288,6 @@ main{max-width:1440px;margin:0 auto;padding:12px 24px 24px}
 .pc.esp{border:2px solid var(--orange);box-shadow:0 6px 20px color-mix(in srgb,var(--orange) 22%,transparent)}
 .toggle.selt b{display:flex;align-items:center;gap:7px}.toggle.selt b svg{width:18px;height:18px;color:var(--orange)}
 .toggle.selt.on{border-color:var(--orange);background:var(--orange-50)}
-.btgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
-.btgrid button{height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font:700 12.5px/1 inherit;color:var(--ink-2);cursor:pointer;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btgrid button.on{border-color:var(--orange);background:var(--orange);color:#fff}
 .chip.selico{display:inline-grid;place-items:center;padding:0;width:44px;min-width:44px;background:var(--surface);border-color:var(--line);color:var(--orange)}
 .chip.selico svg{width:21px;height:21px}
 .chip.favico svg{width:20px;height:20px}
@@ -369,6 +366,7 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
   filter:drop-shadow(0 0 1px rgba(0,0,0,.35)) drop-shadow(0 2px 6px rgba(0,0,0,.25))}
 .pc .ph .agx svg{width:100%;height:100%;display:block;color:var(--orange)}
 .cl.clov .lt{color:var(--orange-d)}
+.lpfi{width:100%;margin-top:14px}.lpcor{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 6px;font-size:20px;font-weight:700;color:var(--muted)}.lpcor b{font-size:32px;font-weight:800;color:var(--orange-d)}.lpcor svg{width:20px;height:20px;flex:none}.lpcor small{font-size:14px;font-weight:600;margin-left:-6px}
 .tsub{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;color:var(--ink-2);font-size:14px}
 .tsub b{font-weight:700}
 .tdto{color:var(--orange-d)}
@@ -835,7 +833,7 @@ html.capa .ov{touch-action:none}
 .pcsep{color:var(--orange);font-weight:800;font-size:20px;line-height:1;margin:0 -2px}
 .pcops{display:contents}
 .pcops.nuevo>*{animation:pcIn .22s ease-out}
-.pchip.marca{border-color:var(--orange);color:var(--orange)}
+.pchip.pctipo{padding:0 14px}.pchip.marca{border-color:var(--orange);color:var(--orange)}
 .pchip.pcx{border-style:dashed;color:var(--muted)}
 .pcfin{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;font-size:13px}.pcfin svg{width:16px;height:16px;color:var(--orange)}
 @keyframes pcIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
@@ -1942,7 +1940,7 @@ const SIL={
 function silTipo(p){
   const pa=catPath(p.catId).map(c=>normTx(c.name)), sec=pa[0]||'', all=pa.join(' '), n=normTx((p.name||'')+' '+(p.tech||''));
   const has=re=>re.test(n)||re.test(all);
-  if(/^betta/.test(sec)||/\bbetta/.test(n)) return 'betta';
+  if(/^betta/.test(sec)||(/\bbettas?\b/.test(n)&&!/^(aliment|equipo|planta)/.test(sec))) return 'betta';
   if(has(/caracol|neritina|ampularia|planorbis|helena|melanoides|clea\b/)) return 'caracol';
   if(has(/cangrejo|cangrej|crab/)) return 'cangrejo';
   if(has(/gamba|camaron|neocaridina|caridina|red cherry|langost|cambar/)||sec==='invertebrados') return 'gamba';
@@ -2126,8 +2124,10 @@ function varSel(n,o){ const p=VP&&S.products.find(x=>x.id===VP.pid); if(!p) retu
   if((p.vars.attrs||[]).length===1&&VP.sel[n]&&varElegida(p)) return varAnadir();
   varPintar(); }
 function varAnadir(){ const p=VP&&S.products.find(x=>x.id===VP.pid), v=p&&varElegida(p); if(!v) return; const id=p.id+'~'+v.id; VP=null; closeModal(); addToCart(id); }
-function lineaNormal(l){ if(l.custom) return l.custom.base!=null?0:r2(l.qty*l.custom.price); if(l.price!=null) return 0;
-  const p=prodDe(l.id); if(!p||enOferta(p)) return 0; const pr=priceFor(p,l.qty); return pr.saved>0?0:pr.total; }
+/* Precio subido a mano = corrección de un precio sin actualizar: cuenta como precio normal y no enseña el anterior */
+function precioSubido(l){ if(l.custom) return l.custom.base!=null&&l.custom.price>l.custom.base; if(l.price==null) return false; const p=prodDe(l.id); return !!p&&l.price>(+p.price||0); }
+function lineaNormal(l){ const sb=precioSubido(l); if(l.custom) return l.custom.base!=null&&!sb?0:r2(l.qty*l.custom.price); if(l.price!=null&&!sb) return 0;
+  const p=prodDe(l.id); if(!p||enOferta(p)) return 0; if(sb) return r2(l.qty*l.price); const pr=priceFor(p,l.qty); return pr.saved>0?0:pr.total; }
 function cartBaseNormal(){ return r2(U.cart.reduce((a,l)=>a+lineaNormal(l),0)); }
 function cartDtos(){ const base=cartBaseNormal(); let club=0, man=0;
   if(U.club&&clubOn()&&clubPct()>0&&U.cart.length) club=r2(base*clubPct()/100);
@@ -2190,16 +2190,16 @@ function cartSub(){ return r2(U.cart.reduce((a,l)=>{ if(l.custom) return a+r2(l.
 function cartPanel(){
   U.cart = U.cart.filter(l=>l.custom||prodDe(l.id));
   const lines = U.cart.map(l=>{
-    if(l.custom){ const cb=l.custom.base, cov=cb!=null&&cb!==l.custom.price; return `<div class="cl ${cov?'clov':''}" ondblclick="if(!event.target.closest('button'))openLinePrice('${l.id}')">
+    if(l.custom){ const cb=l.custom.base, cov=cb!=null&&l.custom.price<cb; return `<div class="cl ${cov?'clov':''}" ondblclick="if(!event.target.closest('button'))openLinePrice('${l.id}')">
       <div><div class="nm">${l.custom.name?esc(l.custom.name):'<span class="muted-i">Venta sin texto</span>'}</div><div class="meta"><span class="mtag2">Manual</span> ${cov?`<s>${eur(cb)}</s> `:''}${eur(l.custom.price)} / ud</div>${cov?`<div class="save">${l.custom.disc?`Descuento ${l.custom.disc}%`:'Precio cambiado'}${l.custom.price<cb?` · −${eur(r2(l.qty*(cb-l.custom.price)))}`:''}</div>`:''}</div>
       <div class="lt num">${eur(r2(l.qty*l.custom.price))}</div>
       <div class="qty"><button onclick="chg('${l.id}',-1)" aria-label="Restar">${I.minus}</button><span class="num">${l.qty}</span><button onclick="chg('${l.id}',1)" aria-label="Sumar">${I.plus}</button></div>
       <div class="cl-act"><button class="icon-btn danger" onclick="rm('${l.id}')" aria-label="Eliminar">${I.trash}</button></div>
     </div>`; }
-    const p=prodDe(l.id); const pr=priceFor(p,l.qty), ov=l.price!=null;
+    const p=prodDe(l.id); const pr=priceFor(p,l.qty), ov=l.price!=null, sb=precioSubido(l);
     const lb=lotBreak(p,l.qty), nd=ov?null:lotNudge(p,l.qty);
-    return `<div class="cl ${ov?'clov':''}" ondblclick="if(!event.target.closest('button'))openLinePrice('${p.id}')">
-      <div><div class="nm">${esc(p.name)}</div>${ov?`<div class="meta"><s>${eur(p.price)}</s> ${eur(l.price)} / ud</div><div class="save">${l.disc?`Descuento ${l.disc}%`:'Precio cambiado'}${l.price<(+p.price||0)?` · −${eur(r2(l.qty*((+p.price||0)-l.price)))}`:''}</div>`
+    return `<div class="cl ${ov&&!sb?'clov':''}" ondblclick="if(!event.target.closest('button'))openLinePrice('${p.id}')">
+      <div><div class="nm">${esc(p.name)}</div>${sb?`<div class="meta">${eur(l.price)} / ud</div>`:ov?`<div class="meta"><s>${eur(p.price)}</s> ${eur(l.price)} / ud</div><div class="save">${l.disc?`Descuento ${l.disc}%`:'Precio cambiado'}${l.price<(+p.price||0)?` · −${eur(r2(l.qty*((+p.price||0)-l.price)))}`:''}</div>`
         :`<div class="meta">${lb.long?esc(lb.long):(enOferta(p)?`<s>${eur(p.precioAnt)}</s> `:'')+eur(p.price)+' / ud'}</div>${pr.saved>0?`<div class="save">Ahorro por lote −${eur(pr.saved)}</div>`:''}`}
         ${nd?`<button class="nudge" onclick="chg('${p.id}',${nd.k})">${I.plus}${nd.extra>0.009?`Añade ${nd.k} y completa el lote: +${eur(nd.extra)} <s>${eur(nd.extra+nd.save)}</s>`:nd.extra<-0.009?`Añade ${nd.k} más y paga ${eur(-nd.extra)} menos`:`Añade ${nd.k} más sin pagar nada`}</button>`:''}</div>
       <div class="lt num">${eur(lineTotal(p,l))}</div>
@@ -2272,11 +2272,23 @@ function cdAplicar(){ if(CD.val===''){ closeModal(); return; } const v=r2(num(CD
   if(v<r2(CD.sub-CD.rest)-0.004){ toast('Lo rebajado no admite más descuento'); return; }
   if(v===CD.sub){ U.cdisc=null; closeModal(); render(); return; }
   U.cdisc=CD.pct?{pct:CD.pct}:{amt:r2(CD.sub-v)}; closeModal(); render(); toast(CD.pct?`Descuento del ${CD.pct}% en todo el ticket`:'Total del ticket cambiado'); }
-function lpAplicar(){ const l=U.cart.find(x=>x.id===LP.id); if(!l) return closeModal();
+function lpConfirmar(v){ const l=U.cart.find(x=>x.id===LP.id), p=l.custom?{name:l.custom.name||'Venta manual'}:prodDe(LP.id);
+  $('#modal').innerHTML=`<h3>¿Seguro que quieres corregir el precio?</h3><p>${esc(p.name)}: el precio nuevo es <b>más alto</b> que el que tiene puesto.</p>
+    <div class="lpcor"><span>${eur(LP.base)}</span>${I.chev}<b>${eur(v)}</b><small>/ ud</small></div>
+    ${l.custom?'':`<button class="btn btn-g lpfi" onclick="lpFicha()">Corregir también en la ficha</button>`}
+    <div class="acts"><button class="btn btn-g" onclick="drawLinePrice()">Volver</button><button class="btn btn-p" onclick="lpAplicar(true)">${I.check}Sí, corregir</button></div>`; }
+/* Corrige el precio en la ficha del producto (o de la opción) además de en esta venta. Pide la contraseña de Productos si la hay */
+function lpFicha(){ if(SEG.ges&&SEG.hash&&!DEVM&&(SEG.final||!segYaOk())) return segPedir('ges',lpFicha,true);
+  const l=U.cart.find(x=>x.id===LP.id), v=r2(num(LP.val)), p=l&&S.products.find(x=>x.id===varBase(l.id)); if(!p||!(v>0)) return closeModal(); const vid=String(l.id).split('~')[1]; let d;
+  if(vid){ const list=varsDe(p).map(o=>{ if(String(o.id)!==vid) return o; const {ant,...r}=o; return {...r,price:v,...(+ant>v?{ant}:{})}; }); d={vars:{...p.vars,list},price:Math.min(...list.map(o=>+o.price))}; }
+  else d={price:v,...(p.oferta&&!(+p.precioAnt>v)?{oferta:false,precioAnt:null}:{})};
+  safe(async()=>{ await Store.patch('products',p.id,{...d,updated:Date.now()}); if(S.mode!=='local') Object.assign(p,d); delete l.price; delete l.disc; closeModal(); render(); toast('Precio corregido en la ficha'); }); }
+function lpAplicar(ok){ const l=U.cart.find(x=>x.id===LP.id); if(!l) return closeModal();
   if(LP.val===''){ closeModal(); return; } const v=r2(num(LP.val)); if(!(v>=0)){ toast('Pon un precio válido'); return; }
+  const sube=v>LP.base+0.004; if(sube&&ok!==true&&v!==(l.custom?l.custom.price:l.price)){ document.activeElement&&document.activeElement.blur(); return lpConfirmar(v); }
   if(l.custom){ if(l.custom.base==null) l.custom.base=+l.custom.price||0; l.custom.price=v; l.custom.disc=LP.disc||null; }
   else { l.price=v; l.disc=LP.disc||null; }
-  closeModal(); render(); toast(LP.disc?`Descuento del ${LP.disc}% aplicado`:'Precio cambiado para esta venta'); }
+  closeModal(); render(); toast(LP.disc?`Descuento del ${LP.disc}% aplicado`:sube?'Precio corregido':'Precio cambiado para esta venta'); }
 function lpQuitar(){ const l=U.cart.find(x=>x.id===LP.id);
   if(l&&l.custom){ if(l.custom.base!=null) l.custom.price=l.custom.base; delete l.custom.base; delete l.custom.disc; }
   else if(l){ delete l.price; delete l.disc; } closeModal(); render(); toast('Precio normal'); }
@@ -3941,18 +3953,22 @@ async function catNuevaOk(){ const w=$('#drawer .cnw'), i=$('#cn-in'); if(!w||!i
   let fallo=false; await safe(async()=>{ try{ await Store.put('categories',doc); }catch(e){ fallo=true; throw e; } }); if(fallo) return;
   if(!catById(doc.id)) S.cats.push(doc);
   toast(padre?'Subsección añadida':'Sección añadida'); catNuevaCerrar(); catElegir(doc.id); }
-function catElegir(id,nivel){ F.catId=id; F.catVer=null; catRedibujar(); }
-function catVolver(n){ F.catVer=n; catRedibujar(); }
+function catElegir(id,nivel){ F.catId=id; F.catVer=null; F.tipoVer=false; catRedibujar(); }
+function catVolver(n){ F.catVer=n; F.tipoVer=false; catRedibujar(); }
+/* Tipo de betta: un paso más de la fila de secciones (Bettas › Machos › Genéricos › Halfmoon) */
+function tipoVer(v){ F.catVer=null; F.tipoVer=v; catRedibujar(); }
+function tipoElegir(t){ F.btipo=F.btipo===t?'':t; F.tipoVer=false; catRedibujar(); }
 function drawDrawer(){
   const edit=!!F.id;
   $('#drawer').innerHTML=`
   <div class="dh mdh"><b>${edit?'Editar producto':'Nuevo producto'}</b><span class="mdh-r">${edit?'':`<button type="button" class="btn ${F.voz?'btn-p':'btn-g'} altabtn" onclick="altaToggle()">${I.mic}${F.voz?'Por voz':'Dar de alta por voz'}</button>`}<button class="icon-btn" onclick="closeDrawer()">${I.x}</button></span></div>
   <form class="db pdb" id="pform" onsubmit="event.preventDefault();saveProduct()">${!edit&&F.voz?altaBarra():''}<div class="pgrid">
     ${(()=>{ const pa=catPath(F.catId).map(c=>c.id), k=F.catVer==null?pa.length:Math.min(F.catVer,pa.length);
-      const ops=k===0?secList():subsOf(pa[k-1]), migas=pa.slice(0,k);
+      const ops=k===0?secList():subsOf(pa[k-1]), migas=pa.slice(0,k), bet=k>0&&k===pa.length&&esBetta({catId:F.catId}), tip=bet&&F.btipo?BT_TIPOS.find(t=>t[0]===F.btipo):null, verT=bet&&(F.tipoVer||(!ops.length&&!tip));
       return `<div class="pcats"><div class="field"><label>Sección</label><div class="pchips pcfila">
         ${migas.map((id,n)=>`<button type="button" class="pchip on" onclick="catVolver(${n})" title="Cambiar">${esc(catById(id).name)}</button><span class="pcsep">›</span>`).join('')}
-        <span class="pcops ${F.catAnim?'nuevo':''}">${ops.map(c=>`<button type="button" class="pchip ${k<pa.length&&pa[k]===c.id?'marca':''}" onclick="catElegir('${c.id}',${k})">${esc(c.name)}</button>`).join('')}${!ops.length&&k>0?`<span class="pcfin">${I.check||''}Listo</span>`:''}${true?`<button type="button" class="pchip pcmas" onclick="catNuevaAbrir(${k},this)" title="${k===0?'Añadir sección':'Añadir dentro de '+esc(catById(pa[k-1]).name)}" aria-label="Añadir">+</button>`:''}${k<pa.length?`<button type="button" class="pchip pcx" onclick="catVolver(null)">Cancelar</button>`:''}</span>
+        ${tip&&!verT&&!ops.length?`<button type="button" class="pchip on" onclick="tipoVer(true)" title="Cambiar">${esc(tip[1])}</button><span class="pcsep">›</span>`:''}
+        <span class="pcops ${F.catAnim?'nuevo':''}">${verT?BT_TIPOS.filter(t=>BT_FORMAS.includes(t[0])).map(t=>`<button type="button" class="pchip pctipo ${F.btipo===t[0]?'marca':''}" onclick="tipoElegir('${t[0]}')">${t[1]}</button>`).join('')+(F.tipoVer?`<button type="button" class="pchip pcx" onclick="tipoVer(false)">Cancelar</button>`:''):`${ops.map(c=>`<button type="button" class="pchip ${k<pa.length&&pa[k]===c.id?'marca':''}" onclick="catElegir('${c.id}',${k})">${esc(c.name)}</button>`).join('')}${bet&&ops.length?`<button type="button" class="pchip pctipo ${tip?'marca':'pcx'}" onclick="tipoVer(true)">${tip?esc(tip[1]):'Tipo de betta'}</button>`:''}${!ops.length&&k>0?`<span class="pcfin">${I.check||''}Listo</span>`:''}${true?`<button type="button" class="pchip pcmas" onclick="catNuevaAbrir(${k},this)" title="${k===0?'Añadir sección':'Añadir dentro de '+esc(catById(pa[k-1]).name)}" aria-label="Añadir">+</button>`:''}${k<pa.length?`<button type="button" class="pchip pcx" onclick="catVolver(null)">Cancelar</button>`:''}`}</span>
       </div></div></div>`; })()}
     <div class="pcol">
     <div class="field"><label>Nombre</label><div class="fvoz"><input class="inp" id="f-name" value="${esc(F.name)}" oninput="F.name=this.value;silHint()" placeholder="${VOZ.on&&VOZ.dest==='name'?'Te escucho…':(esInerte({catId:F.catId})?'Ej. Filtro interno 300 l/h':'Ej. Betta Halfmoon Koi')}"><button type="button" class="mic ${VOZ.on&&VOZ.dest==='name'?'on':''}" id="f-mic" onclick="vozNombre()" aria-label="Dictar el nombre" title="Dictar el nombre">${I.mic}</button></div></div>
@@ -3976,7 +3992,6 @@ function drawDrawer(){
     </div>
     </div>
     <div class="pcol">
-    ${esBetta({catId:F.catId})?`<div class="field"><label>Tipo de betta</label><div class="btgrid">${BT_TIPOS.filter(t=>BT_FORMAS.includes(t[0])).map(t=>`<button type="button" class="${F.btipo===t[0]?'on':''}" onclick="F.btipo=F.btipo==='${t[0]}'?'':'${t[0]}';drawDrawer()">${t[1]}</button>`).join('')}</div></div>`:''}
     <div class="toggle ${F.fav?'on':''}" onclick="F.fav=!F.fav;drawDrawer()"><div><b>${I.starF.replace('<svg','<svg class="tstar"')}Favorito</b><small>Sale arriba del todo en Venta</small></div><span class="sw"></span></div>
     ${esInerte({catId:F.catId})?'':`<div class="toggle selt ${F.sel?'on':''}" onclick="F.sel=!F.sel;drawDrawer()"><div><b>${SELLO}Cría Bettarea</b><small>Criado por Bettarea · control interno</small></div><span class="sw"></span></div>`}
     ${fechaOn()?`<div class="field"><label>Fecha de entrada</label><input class="inp" type="date" value="${esc(F.date)}" onchange="F.date=this.value"></div>`:''}
@@ -4954,6 +4969,35 @@ async function fixDemoPhotos(){
   catch(e){ demoFixDone=false; }
 }
 const dp = p => { const {pk,...r}=p; return {...r, photo: pk?(DEMO_PHOTOS[pk]||''):'', lots:(p.lots||[]).map(l=>({...l}))}; };
+/* Datos de ejemplo puestos al día (0.9.123): Bettas › sexo › línea › tipo, Cría Bettarea, ofertas, y productos con opciones (talla, peso, granulometría, potencia…) */
+const DEMO_V=2;
+(function demoModerno(){
+  const C=(id,name,order,parent)=>DEMO.cats.push({id,name,order,parent}); DEMO.cats.find(c=>c.id==='c00').v3=true;
+  [['cbm','Machos'],['cbh','Hembras']].forEach(([id,n],i)=>{ C(id,n,i,'c00'); BETTA_LINEAS.forEach((l,j)=>C(id+j,l,j,id)); });
+  ['Anubias y helechos','Musgos','Tallo'].forEach((n,i)=>C('cpl'+i,n,i,'cpl'));
+  ['Escamas','Granulado','Congelado'].forEach((n,i)=>C('cal'+i,n,i,'cal'));
+  ['Filtros','Calentadores','Iluminación','Sustratos','Acondicionadores'].forEach((n,i)=>C('ceq'+i,n,i,'ceq'));
+  const P=DEMO.products, por=n=>P.find(p=>p.name===n), mk=(attrs,filas)=>{ const L=filas.map((f,i)=>({id:'d'+(i+1),a:Object.fromEntries(attrs.map((n,j)=>[n,f[j]])),price:f[attrs.length]}));
+    return {attrs:attrs.map(n=>({n,ops:[...new Set(L.map(v=>v.a[n]))]})),list:L}; };
+  for(const p of P.filter(p=>p.catId==='c00')){ const sx=/hembra/i.test(p.name)?'cbh':'cbm', t=p.name.toLowerCase(); p.catId=sx+(/koi|galaxy|fancy|vampire|dumbo/.test(t)?2:p.price>=12?1:0);
+    const b=BT_TIPOS.find(x=>BT_FORMAS.includes(x[0])&&x[2].test(t)); if(b) p.btipo=b[0]; }
+  for(const n of ['Betta macho Koi Longtail','Betta macho Galaxy short tail','Betta macho Halfmoon','Betta macho Halfmoon Fancy Candy','Betta macho Dumbo Longtail','Betta hembra Koi short tail','Betta hembra Galaxy short tail','Betta hembra Rosetail Vampire Copper','Guppy macho Full Gold','Guppy macho Surtido Bettarea','Endler macho Blue Star','Gamba Red Cherry']) por(n).sel=true;
+  for(const n of ['Betta macho Halfmoon','Neón','Guppy macho Surtido Bettarea','Corydora Panda']) por(n).fav=true;
+  for(const [n,a] of [['Betta macho Crowntail',8.95],['Betta hembra Rosetail',10.95],['Botia Payaso',16.95],['Severum',8.95],['Escalar Platinum',13.95],['Langosta azul',15.95],['Globo enano',8.5],['Garra Panda',14.5],['Killi Payaso',5.95]]){ const p=por(n); p.oferta=true; p.precioAnt=a; }
+  const T=(n,...pr)=>{ const p=por(n); p.vars=mk(['Talla'],pr.map((x,i)=>[['S','M','L'][i],x])); p.price=pr[0]; p.lotsOn=false; p.lots=[]; };
+  T('Cometa Rojo',2.95,5.95,9.95); T('Cometa Oro',3.5,6.5,10.95); T('Telescopio Negro',4.5,7.95,12.95); T('Escalar Koi Red',9.5,14.5,22.5); T('Escalar Manacapuru Red Back',12.95,18.95,29.95); T('Oscar',3.95,9.95,19.95); T('Tiburón Plata',5.95,9.95); T('Ancistrus Super Red',11.5,16.5,24.95);
+  let k=230; const N=(catId,name,price,x)=>P.push({id:'demo'+(++k),catId,name,tech:'',stock:6+(k*7)%25,price,lotsOn:false,lots:[],date:P[k%200].date,photo:'',demo:true,...x}), V=(cat,n,at,fs)=>N(cat,n,Math.min(...fs.map(f=>f[at.length])),{vars:mk(at,fs)});
+  V('cpl0','Anubia nana',['Formato'],[['Maceta',6.95],['Sobre tronco',14.95],['In vitro',8.5]]); N('cpl0','Helecho de Java',5.95,{tech:'Microsorum pteropus'}); N('cpl0','Bucephalandra Red',11.95,{oferta:true,precioAnt:14.95});
+  V('cpl1','Musgo de Java',['Formato'],[['Porción',4.5],['Malla 10 × 10',8.95]]); N('cpl1','Musgo Christmas',5.95); N('cpl2','Elodea densa',2.5,{lotsOn:true,lots:[{qty:3,price:6}]}); N('cpl2','Rotala rotundifolia',3.95,{lotsOn:true,lots:[{qty:3,price:9.95}]}); N('cpl2','Cryptocoryne wendtii',4.95);
+  V('cal0','Escamas tropicales',['Peso'],[['50 g',4.95],['100 g',7.95],['250 g',15.95]]); V('cal0','Escamas de espirulina',['Peso'],[['50 g',5.95],['100 g',9.5]]);
+  V('cal1','Pienso para bettas',['Peso','Granulometría'],[['20 g','0,5 mm',4.5],['20 g','1 mm',4.5],['50 g','0,5 mm',8.95],['50 g','1 mm',8.95]]); V('cal1','Granulado para discos',['Peso','Granulometría'],[['100 g','1 mm',8.95],['250 g','1 mm',17.95],['250 g','2 mm',17.95],['1 kg','2 mm',49.95]]); N('cal1','Pastillas de fondo',6.95,{lotsOn:true,lots:[{qty:2,price:11.95}]});
+  V('cal2','Artemia congelada',['Peso'],[['100 g',3.95],['500 g',14.95]]); N('cal2','Larva roja congelada',3.95,{lotsOn:true,lots:[{qty:3,price:9.95}]});
+  V('ceq0','Filtro de esponja',['Tamaño'],[['Pequeño',5.95],['Mediano',8.95],['Grande',12.95]]); V('ceq0','Filtro mochila',['Caudal'],[['200 l/h',19.95],['400 l/h',29.95],['800 l/h',44.95]]);
+  V('ceq1','Calentador con termostato',['Potencia'],[['25 W',14.95],['50 W',17.95],['100 W',21.95],['200 W',27.95]]); V('ceq2','Pantalla LED',['Largo'],[['30 cm',24.95],['60 cm',39.95],['90 cm',59.95]]);
+  V('ceq3','Grava natural',['Peso','Granulometría'],[['2 kg','1-2 mm',4.95],['2 kg','3-5 mm',4.95],['5 kg','1-2 mm',9.95],['5 kg','3-5 mm',9.95],['10 kg','3-5 mm',16.95]]); V('ceq3','Sustrato nutritivo',['Peso'],[['3 kg',14.95],['9 kg',34.95]]);
+  V('ceq4','Acondicionador de agua',['Volumen'],[['100 ml',5.95],['250 ml',9.95],['500 ml',16.95]]); N('ceq4','Hojas de catappa',3.5,{lotsOn:true,lots:[{qty:3,price:8.95}]});
+  P.forEach(p=>p.demoV=DEMO_V);
+})();
 const DEV = { open:false, busy:false, done:0, total:0, label:'', tab:'perso' };
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 async function withRetry(fn){
@@ -5135,14 +5179,15 @@ function cfgDatos(){
     <p class="note" style="margin:0">Solo para probar la app. Los productos de bettarea.es están en Configuración › <b>Tienda online</b>.</p>
     <div class="devcard ${DEV.busy?'':'hide'}" id="devprog"><h4 id="devlbl">${esc(DEV.label)}</h4><div class="prog"><i id="devbar"></i></div><div class="proglbl" id="devnum"></div></div>
 
+    ${demoViejo()||ventasViejas()?`<div class="devcard"><h4>Tienes los datos de prueba antiguos</h4><button class="btn btn-p" style="margin-top:12px" ${bz} onclick="demoNueva()">${I.refresh}Actualizar datos de prueba</button></div>`:''}
     <div class="sec-t">1 · Datos de prueba inventados</div>
     <div class="toggle ${on?'on':''} ${DEV.busy?'busy':''}" onclick="toggleDemo(${on})">
-      <div><b>Cargar datos inventados</b><small>${DEMO.products.length} peces de ejemplo con stock y fechas inventados</small></div><span class="sw"></span></div>
+      <div><b>Cargar datos inventados</b><small>${DEMO.products.length} productos: bettas por tipo, peces por talla, plantas, comida y equipo con sus opciones, ofertas y lotes</small></div><span class="sw"></span></div>
     ${on?`<button class="btn btn-g" style="align-self:flex-start" ${bz} onclick="demoResetAsk()">${I.refresh}Restablecer stock inicial</button>`:''}
 
     <div class="sec-t">2 · Ventas de prueba</div>
     <div class="toggle ${ventasDemoN()?'on':''} ${DEV.busy?'busy':''}" onclick="toggleVentasDemo()">
-      <div><b>Cargar 3 años de ventas inventadas</b><small>${ventasDemoN()?`${ventasDemoN().toLocaleString('es-ES')} ventas y ${S.closures.filter(c=>c.demo).length.toLocaleString('es-ES')} cierres de caja inventados. Apágalo para quitarlos.`:'Ventas diarias de los últimos 3 años (con temporadas, fines de semana, descuentos y medios de pago) y su cierre de caja de cada día. No tocan el stock. Para probar Contabilidad, Estadísticas e informes.'}</small></div><span class="sw"></span></div>
+      <div><b>Cargar 3 años de ventas inventadas</b><small>${ventasDemoN()?`${ventasDemoN().toLocaleString('es-ES')} ventas y ${S.closures.filter(c=>c.demo).length.toLocaleString('es-ES')} cierres de caja inventados. Apágalo para quitarlos.`:'Ventas y cierre de caja de cada día, con opciones, Cría Bettarea, Club, lotes, ofertas y devoluciones. No tocan el stock.'}</small></div><span class="sw"></span></div>
 
     <div class="sec-t">Todo</div>
     <div class="devcard"><h4>Resetear</h4>
@@ -5612,16 +5657,18 @@ function webRemoveAsk(){ if(DEV.busy) return; modal('Quitar productos de la web'
 /* ---------- Ventas de prueba: 3 años inventados (para probar Contabilidad, Estadísticas e informes) ---------- */
 const ventasDemoN=()=>S.sales.filter(s=>s.demo).length;
 function toggleVentasDemo(){ if(DEV.busy) return; if(!ventasDemoN()&&vfOn()) return toast('Con Verifactu activado no se generan ventas de prueba'); ventasDemoN()?runDev('Quitando ventas de prueba…',quitarVentasDemo,'Ventas de prueba eliminadas'):runDev('Generando 3 años de ventas…',generarVentasDemo,'3 años de ventas de prueba generados'); }
-async function quitarVentasDemo(){
+async function quitarVentasDemo(sigue){
   const vs=S.sales.filter(s=>s.demo), cs=S.closures.filter(c=>c.demo);
   if(S.mode==='db'){ DEV.total=vs.length+cs.length; for(const x of vs){ await withRetry(()=>S.db.collection('sales').doc(x.id).delete()); step(); } for(const x of cs){ await withRetry(()=>S.db.collection('closures').doc(x.id).delete()); step(); } }
-  S.sales=S.sales.filter(s=>!s.demo); S.closures=S.closures.filter(c=>!c.demo); if(U.acc) U.acc.sales=null; ST.cache={}; lsSave();
+  S.sales=S.sales.filter(s=>!s.demo); S.closures=S.closures.filter(c=>!c.demo); if(U.acc) U.acc.sales=null; ST.cache={}; if(!sigue) await demoCatsQuitar(); lsSave();
 }
 async function generarVentasDemo(){
   if(!S.products.some(p=>+p.price>0)){ DEV.label='Cargando productos de prueba…'; updProg(); await loadDemo(); }
-  const ps=S.products.filter(p=>+p.price>0); if(!ps.length) throw {msg:'No hay productos con precio para inventar ventas'};
+  else if(demoViejo()) await demoActualizar();
+  const ps=S.products.filter(p=>+p.price>0||tieneVars(p)); if(!ps.length) throw {msg:'No hay productos con precio para inventar ventas'};
   let semilla=20261116; const rnd=()=>{ semilla=(semilla*1664525+1013904223)%4294967296; return semilla/4294967296; };
-  const peso=ps.map(()=>0.2+Math.pow(rnd(),2)*3);                       /* unos productos se venden mucho más que otros */
+  const inerte=new Set(ps.filter(p=>esInerte(p)||/^planta/.test(normTx((catPath(p.catId)[0]||{}).name||''))).map(p=>p.id)), bettas=new Set(ps.filter(esBetta).map(p=>p.id)), secBe=bettaSec();
+  const peso=ps.map(p=>(0.2+Math.pow(rnd(),2)*3)*(tieneVars(p)?1.7:1)*(bettas.has(p.id)?1.6:1)*(isSel(p)?1.5:1));                       /* unos productos se venden mucho más que otros */
   const sumP=peso.reduce((a,b)=>a+b,0);
   const elige=()=>{ let r=rnd()*sumP; for(let i=0;i<ps.length;i++){ r-=peso[i]; if(r<=0) return ps[i]; } return ps[ps.length-1]; };
   const MES=[.7,.75,1.1,1.2,1.1,.9,.8,.65,1,1.2,1.1,1.45], DIA=[.35,.9,.85,.95,1,1.25,1.7];   /* temporada y día de la semana */
@@ -5636,14 +5683,25 @@ async function generarVentasDemo(){
     const delDia=[];
     for(let k=0;k<n;k++){
       const t=new Date(f); t.setHours(10+Math.floor(rnd()*10),Math.floor(rnd()*60),Math.floor(rnd()*60));
-      const its=[], m=1+(rnd()<.45?1:0)+(rnd()<.18?1:0);
-      for(let j=0;j<m;j++){ const p=elige(); if(its.some(i=>i.pid===p.id)) continue; const q=esBetta(p)?1:1+Math.floor(rnd()*rnd()*6);
-        its.push({pid:p.id,name:p.name,qty:q,unit:+p.price,total:r2(+p.price*q)}); }
-      const sub=r2(its.reduce((a,i)=>a+i.total,0)); const dto=rnd()<.06?10:0; const tot=dto?r2(sub*(1-dto/100)):sub;
-      const r=rnd(), pay=r<.46?'efectivo':r<.86?'tarjeta':r<.97?'bizum':'paypal';
-      const s={id:'dv'+t.getTime().toString(36)+k,ts:t.getTime(),items:its,total:tot,pay,demo:true};
-      if(dto){ s.sub=sub; s.disc={pct:dto,amt:r2(sub-tot)}; }
+      const its=[], normal=[], m=1+(rnd()<.45?1:0)+(rnd()<.22?1:0)+(rnd()<.08?1:0);
+      for(let j=0;j<m;j++){
+        if(rnd()<.02){ const be=secBe&&rnd()<.5, u=[3,4.5,6,9.95,12][Math.floor(rnd()*5)], q=1+(rnd()<.2?1:0); its.push({pid:null,name:be?'Betta macho':['Bolsa de transporte','Pecera de segunda mano','Piedra decorativa'][Math.floor(rnd()*3)],qty:q,unit:u,total:r2(u*q),saved:0,manual:true,catId:be?secBe.id:'',...(be&&rnd()<.4?{sel:true}:{})}); normal.push(r2(u*q)); continue; }   /* Forzar venta */
+        const b=elige(), V=varsDe(b), p=V.length?varProd(b,V[Math.min(V.length-1,Math.floor(Math.pow(rnd(),1.4)*V.length))]):b, u=+p.price; if(!(u>0)||its.some(i=>i.pid===b.id&&(i.var||'')===(p._var||''))) continue;
+        const L=p.lotsOn?(p.lots||[]).filter(l=>l.qty>1&&l.qty<=15):[];
+        const q=L.length&&rnd()<.35?L[0].qty:inerte.has(b.id)||V.length?1+(rnd()<.12?1:0):bettas.has(b.id)?1+(rnd()<.15?1:0)+(rnd()<.04?1:0):1+Math.floor(rnd()*rnd()*6);
+        const it={pid:b.id,name:p.name,qty:q,unit:u,total:0,saved:0,catId:b.catId||'',...(p._var?{var:p._var,vetq:p._vetq}:{}),...(isSel(b)?{sel:true}:{})}, x=rnd(); let n=0;
+        if(x<.025){ const d=[10,20,30][Math.floor(rnd()*3)], tt=r2(q*r2(u*(1-d/100))); it.total=tt; it.saved=r2(q*u-tt); it.dto=d+'%'; }                       /* descuento a una línea */
+        else if(x<.035){ it.unit=r2(u+[.5,1,2][Math.floor(rnd()*3)]); it.total=n=r2(q*it.unit); }                                                     /* precio corregido al alza */
+        else { const pr=priceFor(p,q); it.total=pr.total; if(pr.saved>0){ it.saved=pr.saved; it.lots=lotBreak(p,q).short; } else if(!enOferta(p)) n=pr.total; }
+        if(!inerte.has(b.id)){ if(it.sel){ if(q>1&&rnd()<.25) it.cria=1+Math.floor(rnd()*(q-1)); } else if((bettas.has(b.id)&&rnd()<.12)||(q>1&&rnd()<.02)) it.cria=q>1?1+Math.floor(rnd()*q):1; }   /* reparto proveedor / Cría Bettarea */
+        its.push(it); normal.push(n); }
+      if(!its.length) continue;
+      const sub=r2(its.reduce((a,i)=>a+i.total,0)), base0=r2(normal.reduce((a,x)=>a+x,0)), rd=rnd(), cp=rd<.16?(clubPct()||10):0, mp=rd>=.16&&rd<.2?10:0, club=r2(base0*cp/100), dto=r2(club+r2(base0*mp/100)), tot=r2(sub-dto);
+      const r=rnd(), pay=r<.42?'efectivo':r<.84?'tarjeta':r<.97?'bizum':'paypal';
+      const s={id:'dv'+t.getTime().toString(36)+k,ts:t.getTime(),no:ticketNo(t.getTime()),items:its,total:tot,pay,demo:true,dv:DEMO_V};
+      if(dto>0){ s.sub=sub; s.disc={amt:dto,...(mp?{pct:mp}:{}),...(club>0?{club:{pct:cp,amt:club}}:{})}; let q=dto; const ul=normal.reduce((a,x,z)=>x>0?z:a,-1); its.forEach((i,z)=>{ if(!(normal[z]>0)) return; const d=z===ul?r2(q):r2(dto*normal[z]/base0); q=r2(q-d); if(d>0) i.dt=d; }); }
       if(pay==='efectivo'){ const g=Math.ceil(tot/5)*5; s.given=g; s.change=r2(g-tot); }
+      if(!dto&&rnd()<.02){ const i=its.find(i=>i.qty>1&&!i.saved); if(i){ const am=r2(i.total/i.qty); s.devs=[{ts:t.getTime()+18e5,items:[{pid:i.pid,name:i.name,qty:1,total:am}],amount:am}]; i.qty--; i.total=r2(i.total-am); if(i.cria>i.qty) i.cria=i.qty; s.total=r2(tot-am); } }   /* devolución de una unidad */
       delDia.push(s);
     }
     delDia.sort((a,b)=>a.ts-b.ts); ventas.push(...delDia);
@@ -5667,22 +5725,35 @@ async function generarVentasDemo(){
 function toggleDemo(on){ if (DEV.busy) return; on ? runDev('Quitando datos de prueba…', removeDemo, 'Datos de prueba eliminados') : runDev('Cargando datos de prueba…', loadDemo, 'Datos de prueba cargados'); }
 function askReset(){ modal('Resetear todo','Se borrarán <b>todos</b> los productos, ventas y categorías, y se cargarán de nuevo los datos de prueba. No se puede deshacer.', ()=>runDev('Reseteando…', resetAll, 'Reset completado')); }
 
+/* Secciones de ejemplo que falten: se buscan por nombre dentro de su sección (hay «Genéricos» en Machos y en Hembras). Las que se crean aquí se quitan con los datos */
+async function demoCats(){ const map={};
+  for(const c of DEMO.cats){ const pa=c.parent?map[c.parent]:null, ex=S.cats.find(x=>normTx(x.name)===normTx(c.name)&&(pa?x.parent===pa:!x.parent));
+    if(ex){ map[c.id]=ex.id; continue; } const n={...c,id:S.cats.some(x=>x.id===c.id)?uid():c.id}; if(c.parent){ n.parent=pa; n.demo=true; } map[c.id]=n.id;
+    if(S.mode==='local') S.cats.push(n); else { await withRetry(()=>Store.put('categories',n)); if(!S.cats.some(x=>x.id===n.id)) S.cats.push(n); } }
+  return map; }
+async function demoCatsQuitar(){ if(S.products.some(p=>p.demo)||ventasDemoN()) return; let q;
+  while((q=S.cats.filter(c=>c.demo&&!S.cats.some(x=>x.parent===c.id)&&!S.products.some(p=>p.catId===c.id))).length){ const ids=new Set(q.map(c=>c.id)); if(S.mode!=='local') for(const c of q) await withRetry(()=>Store.del('categories',c.id)); S.cats=S.cats.filter(c=>!ids.has(c.id)); } }
+const demoViejo=()=>S.products.some(p=>p.demo&&p.demoV!==DEMO_V), ventasViejas=()=>ventasDemoN()>0&&!S.sales.some(s=>s.demo&&s.dv===DEMO_V);
+/* Pone al día los productos de ejemplo que ya estaban cargados, sin tocar su stock ni lo que se haya cambiado a mano, y añade los nuevos */
+async function demoActualizar(){ const map=await demoCats(), out=[];
+  for(const d of DEMO.products){ const c=S.products.find(p=>p.id===d.id), n={...dp(d),catId:map[d.catId]||d.catId};
+    if(!c){ if(+d.id.slice(4)>230) out.push(n); continue; } if(c.demoV===DEMO_V) continue;
+    const be=esBetta(c)&&catPath(c.catId).length===1, x={...c,demoV:DEMO_V}; if(be) x.catId=n.catId; if(!x.btipo&&n.btipo) x.btipo=n.btipo; if(x.sel==null&&n.sel) x.sel=true; if(x.fav==null&&n.fav) x.fav=true;
+    if(n.vars&&!tieneVars(c)&&+c.price===+n.price){ x.vars=n.vars; x.lotsOn=false; x.lots=[]; } if(n.oferta&&!c.oferta&&+n.precioAnt>+c.price){ x.oferta=true; x.precioAnt=n.precioAnt; } out.push(x); }
+  if(S.mode==='local'){ out.forEach(x=>{ const i=S.products.findIndex(p=>p.id===x.id); if(i>=0) S.products[i]=x; else S.products.push(x); }); lsSave(); }
+  else for(const x of out) await withRetry(()=>Store.put('products',x)); }
+function demoNueva(){ if(DEV.busy) return; if(vfOn()&&ventasViejas()) return toast('Con Verifactu activado no se generan ventas de prueba');
+  runDev('Actualizando datos de prueba…',async()=>{ const v=ventasViejas(); if(demoViejo()) await demoActualizar(); if(v){ await quitarVentasDemo(true); DEV.label='Generando 3 años de ventas…'; await generarVentasDemo(); } render(); },'Datos de prueba actualizados'); }
 async function loadDemo(){
-  const map={};
-  if (S.mode==='local'){
-    for (const c of DEMO.cats){ const ex=S.cats.find(x=>x.name.toLowerCase()===c.name.toLowerCase()&&!!x.parent===!!c.parent); if(ex) map[c.id]=ex.id; else { const n={...c}; if(c.parent) n.parent=map[c.parent]||c.parent; S.cats.push(n); map[c.id]=c.id; } }
-    S.products = S.products.filter(p=>!p.demo).concat(DEMO.products.map(p=>({...dp(p),catId:map[p.catId]||p.catId})));
-    lsSave(); render(); return;
-  }
-  const missing=DEMO.cats.filter(c=>{ const ex=S.cats.find(x=>x.name.toLowerCase()===c.name.toLowerCase()&&!!x.parent===!!c.parent); if(ex){ map[c.id]=ex.id; return false; } map[c.id]=c.id; return true; });
-  DEV.total=missing.length+DEMO.products.length; updProg();
-  for (const c of missing){ const n={...c}; if(c.parent) n.parent=map[c.parent]||c.parent; await withRetry(()=>Store.put('categories',n)); step(); }
+  DEV.total=DEMO.products.length; DEV.done=0; updProg(); const map=await demoCats();
+  if (S.mode==='local'){ S.products = S.products.filter(p=>!p.demo).concat(DEMO.products.map(p=>({...dp(p),catId:map[p.catId]||p.catId}))); lsSave(); render(); return; }
   for (const p of DEMO.products){ await withRetry(()=>Store.put('products',{...dp(p),catId:map[p.catId]})); step(); }
 }
 async function removeDemo(){
-  if (S.mode==='local'){ S.products=S.products.filter(p=>!p.demo); lsSave(); render(); return; }
+  if (S.mode==='local'){ S.products=S.products.filter(p=>!p.demo); await demoCatsQuitar(); lsSave(); render(); return; }
   const list=S.products.filter(p=>p.demo); DEV.total=list.length; updProg();
   for (const p of list){ await withRetry(()=>Store.del('products',p.id)); step(); }
+  S.products=S.products.filter(p=>!p.demo); await demoCatsQuitar();
 }
 async function resetAll(){
   U.cart=[]; U.cdisc=null; U.club=false; U.cuentas=null; U.ci=0;
@@ -6649,7 +6720,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.120';
+const APP_VERSION='0.9.123';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
