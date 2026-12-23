@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.130">
+<meta name="app-version" content="0.9.132">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -218,7 +218,7 @@ main{max-width:1440px;margin:0 auto;padding:12px 24px 24px}
 .inp.err{border-color:var(--danger)}
 .search{position:relative;flex:1;max-width:340px}
 .pos-top .search{max-width:none;min-width:200px}
-.pos-top .search .inp{height:50px;font-size:16px;padding-left:42px}
+.pos-top .search .inp{height:50px;font-size:21px;padding-left:42px}
 .pos-top .search>svg{left:15px;width:18px;height:18px}
 .pos-top .search .mic{width:42px;height:42px;right:4px}
 .pos-top .search.voz .inp{padding-right:96px}
@@ -269,7 +269,17 @@ main{max-width:1440px;margin:0 auto;padding:12px 24px 24px}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
 .chip small{font-size:11px;opacity:.55;font-weight:700}
 .gtool .search{max-width:none;flex:1}
-.gtool .search .inp{height:48px;font-size:15px}
+.gtool .search .inp{height:48px;font-size:19px}
+/* Buscadores de Venta y Productos: letra grande y negra (0.9.132) */
+.pos-top .search .inp,.gtool .search .inp{color:var(--ink);font-weight:800;text-overflow:ellipsis}
+.pos-top .search .inp::placeholder,.gtool .search .inp::placeholder{color:var(--ink);opacity:1;font-weight:700}
+.pos-top .search .inp:placeholder-shown,.gtool .search .inp:placeholder-shown{font-weight:700}
+.pos-top .search>svg,.gtool .search>svg{color:var(--ink)}
+@media (max-width:1100px){.pos-top>div:first-child:has(.h1){display:none}.pos-top .search .inp{font-size:19px;padding-left:38px}.pos-top .search>svg{left:12px}.gtool .search .inp{font-size:17px}
+  .pos-top .search.voz .inp:not(:placeholder-shown){padding-right:48px}.pos-top .search.voz .inp:not(:placeholder-shown)~.mic{display:none}.pos-top .search.voz .clr{right:6px}}
+@media (min-width:721px) and (max-width:900px){.pos-top .search>svg{display:none}.pos-top .search .inp{font-size:16.5px;padding-left:13px}.pos-top .search.voz .inp:placeholder-shown{font-size:15.5px;padding-right:42px}.gtool .search .inp{font-size:16px;padding-left:34px}.gtool .search .inp:placeholder-shown{font-size:15.5px;padding-right:6px}}
+@media (max-width:720px){.gtool .search .inp{font-size:16px;padding-left:32px;padding-right:40px}.gtool .search .inp:placeholder-shown{padding-right:4px}}
+.gtool .search .inp:placeholder-shown{padding-right:8px}
 .gtool .btn-p{height:48px}
 .gstk{display:inline-flex;align-items:center;gap:6px}
 .gstk .stk{min-width:62px;text-align:center}
@@ -378,6 +388,7 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
 .modal.paym,.modal.wdum{width:min(760px,calc(100vw - 32px))}
 .modal.tem{width:min(640px,calc(100vw - 32px))}
 .modal.wsfin{width:min(680px,calc(100vw - 32px));padding-bottom:0}.modal.wsfin .wslist{max-height:none;overflow:visible}
+.wsret{font-size:14px}.wslist>.wsrh{align-items:center;border:0;padding:0 0 4px}.wsrh b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.wsrh .btn{height:40px;padding:0 14px;font-size:13px}.wsri{display:flex;width:100%;align-items:center;gap:12px;padding:7px 10px;margin-top:6px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;color:var(--ink)}.wsri.on{border-color:var(--orange);background:var(--tint)}.wsri .chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:transparent}.wsri.on .chk{background:var(--orange);border-color:var(--orange);color:#fff}.wsri .chk svg{width:16px;height:16px}.wsri .dupth{width:46px;height:46px;border-radius:10px}.wsrn{flex:1;min-width:0}.wsrn b,.wslist .wsrn small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}.wsri>.num{color:var(--muted);flex:none}.wsri>.num.hay{color:var(--orange-d);font-weight:800}
 .modal.wsfin .acts{position:sticky;bottom:0;background:var(--surface);margin:16px -24px 0;padding:14px 24px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
 @media (max-width:560px){.modal.wsfin .wsgrid{grid-template-columns:1fr}}
 .modal.secw{width:min(980px,calc(100vw - 28px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;padding:0;overscroll-behavior:contain}
@@ -5612,7 +5623,7 @@ async function loadWebX(){
   if(!Object.keys(C).length) throw webErr('La web no ha devuelto secciones');
   let all=[];
   for(let pg=1;pg<=30;pg++){ DEV.label=`Descargando productos de la web… (página ${pg})`; updProg();
-    const j=await webGet(WEB_API+`products?per_page=100&page=${pg}`); if(!Array.isArray(j)||!j.length) break; all=all.concat(j); if(j.length<100) break; }
+    const j=await webGet(WEB_API+`products?per_page=100&page=${pg}`); if(!Array.isArray(j)) throw webErr('La web no ha respondido bien. Vuelve a intentarlo'); if(!j.length) break; all=all.concat(j); if(j.length<100) break; }
   if(!all.length) throw webErr('La web no ha devuelto productos');
   const TOP={'bettas':'Bettas','peces':'Peces','plantas':'Plantas','plantas-naturales':'Plantas','alimentacion-peces':'Alimentación','alimentacion':'Alimentación','equipo-accesorios':'Equipo y Accesorios','equipo-y-accesorios':'Equipo y Accesorios'};
   const topName=c=>TOP[c.slug]||({'bettas':'Bettas','peces':'Peces','plantas naturales':'Plantas','plantas':'Plantas','alimentacion':'Alimentación','equipo y accesorios':'Equipo y Accesorios'})[normTx(c.name)];
@@ -5665,7 +5676,7 @@ async function loadWebX(){
     else if(ex.vars&&!varsDe(ex).some(v=>/^m/.test(String(v.id)))) delete d.vars;
     if(d.vars) lotesDeVars(d);
     return d; }).filter(Boolean);
-  const enWeb=new Set(plan.map(x=>x.webId)); RES.retirados=S.products.filter(p=>p.web&&p.webId&&!enWeb.has(p.webId)).map(p=>p.id);
+  const enWeb=new Set(plan.map(x=>x.webId)); all.forEach(p=>p&&enWeb.add(+p.id)); /* sigue en la web aunque esté en una sección que la app no usa */ RES.retirados=S.products.filter(p=>p.web&&p.webId&&!enWeb.has(p.webId)).map(p=>p.id);
   WEB_RES=RES;
   DEV.label='Guardando productos…'; DEV.total=docs.length; DEV.done=0; updProg();
   if(S.mode==='local'){ const idx={}; S.products.forEach((p,i)=>idx[p.id]=i); docs.forEach(d=>{ if(idx[d.id]!=null) S.products[idx[d.id]]=d; else S.products.push(d); }); DEV.done=docs.length; lsSave(); render(); }
@@ -5701,8 +5712,15 @@ async function webSync(){
   catch(e){ DEV.busy=false; render(); modal('No se pudo descargar', esc(e&&e.msg?e.msg:'Se interrumpió la conexión. Vuelve a intentarlo.')); }
   DEV.total=0;
 }
+/* Los que ya no están en la web (0.9.131): se marca cuáles borrar; sin marcar se quedan en la app */
+function webRetBotones(){ const r=WEB_RES, n=r.retSel.size, t=document.querySelectorAll('#modal .wsri').length;
+  $('#wsrTodos').textContent=n===t?'Desmarcar todos':'Marcar todos'; const q=$('#wsrQuitar'); q.disabled=!n; q.innerHTML=I.trash+(n?(n===t&&t>1?`Borrar los ${n}`:`Borrar ${n}`):'Borrar'); $('#wsrOk span').textContent=n?'No borrar':t===1?'Mantenerlo':'Mantener todos'; }
+function webRetPon(b,on){ const S1=WEB_RES.retSel, id=b.dataset.id; on?S1.add(id):S1.delete(id); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }
+function webRetToca(b){ webRetPon(b,!WEB_RES.retSel.has(b.dataset.id)); webRetBotones(); }
+function webRetTodos(){ const L=[...document.querySelectorAll('#modal .wsri')], on=WEB_RES.retSel.size!==L.length; L.forEach(b=>webRetPon(b,on)); webRetBotones(); }
 function webSyncFin(){
   const r=WEB_RES||{}, ret=(r.retirados||[]).map(id=>S.products.find(p=>p.id===id)).filter(Boolean), pr=r.precios||[], nu=r.nuevos||[];
+  if(ret.length){ ret.sort((a,b)=>cmpNom(a.name,b.name)); r.retSel=new Set([...(r.retSel||[])].filter(id=>ret.some(p=>p.id===id))); }
   const nada=!nu.length&&!pr.length&&!r.nombres&&!r.fotos&&!r.secciones&&!ret.length;
   const li=(t,n)=>n?`<div class="wsr"><b>${n}</b><span>${t}</span></div>`:'';
   const m=$('#modal'); m.classList.remove('paym','tem','wdum'); m.classList.add('wsfin'); m.scrollTop=0;
@@ -5710,10 +5728,10 @@ function webSyncFin(){
   m.innerHTML=`<h3>${nada?'Todo al día':'Descarga terminada'}</h3>
     <p class="note" style="margin:4px 0 12px">${nada?`Los ${r.total||0} productos de la web coinciden con los de la app.`:`Revisados ${r.total||0} productos de bettarea.es. El stock no se ha tocado.`}</p>
     ${nada?'':`<div class="wsgrid">${li('producto'+(nu.length===1?' nuevo':'s nuevos')+(stockOn()?' (stock 0)':''),nu.length)}${li('precio'+(pr.length===1?'':'s')+' cambiado'+(pr.length===1?'':'s'),pr.length)}${li('con opciones (talla, peso…)',r.opciones||0)}${li('opciones sin precio en la web: revísalas',r.sinPrecio||0)}${li('nombre'+(r.nombres===1?'':'s')+' cambiado'+(r.nombres===1?'':'s'),r.nombres)}${li('foto'+(r.fotos===1?' nueva':'s nuevas'),r.fotos)}${li('cambio'+(r.secciones===1?'':'s')+' de sección',r.secciones)}${li('ya no está'+(ret.length===1?'':'n')+' en la web',ret.length)}</div>`}
+    ${ret.length?`<div class="wslist wsret"><div class="wsrh"><b>Ya no están en la web</b><button type="button" class="btn btn-g" id="wsrTodos" onclick="webRetTodos()"></button></div>${ret.map(p=>{ const on=r.retSel.has(p.id); return `<button type="button" class="wsri ${on?'on':''}" data-id="${esc(p.id)}" aria-pressed="${on}" onclick="webRetToca(this)"><span class="chk">${I.check}</span><span class="dupth">${thumb(p)}</span><span class="wsrn"><b>${esc(p.name)}</b><small>${esc(catPath(p.catId).map(c=>c.name).join(' › '))} · ${eur(+p.price||0)}</small></span>${stockOn()?`<span class="num ${+p.stock>0?'hay':''}">${+p.stock||0} uds</span>`:''}</button>`; }).join('')}</div>`:''}
     ${pr.length?`<div class="wslist"><b>Precios</b>${pr.slice(0,N).map(([n,a,b])=>`<div><span>${esc(n)}</span><span class="num"><s>${eur(a)}</s> → <b>${eur(b)}</b></span></div>`).join('')}${pr.length>N?`<small>y ${pr.length-N} más</small>`:''}</div>`:''}
     ${nu.length?`<div class="wslist"><b>Nuevos</b>${nu.slice(0,N).map(n=>`<div><span>${esc(n)}</span></div>`).join('')}${nu.length>N?`<small>y ${nu.length-N} más</small>`:''}</div>`:''}
-    ${ret.length?`<div class="wslist"><b>Ya no están en la web</b>${ret.slice(0,N).map(p=>`<div><span>${esc(p.name)}</span><span class="num">${+p.stock||0} uds</span></div>`).join('')}${ret.length>N?`<small>y ${ret.length-N} más</small>`:''}<small>Puedes mantenerlos en la app o quitarlos.</small></div>`:''}
-    <div class="acts">${ret.length?`<button class="btn btn-t" style="margin-right:auto" onclick="webQuitarRetirados()">${I.trash}${ret.length===1?'Quitarlo de la app':`Quitar los ${ret.length}`}</button>`:''}<button class="btn btn-p" onclick="closeModal()">${I.check}${ret.length?(ret.length===1?'Mantenerlo':'Mantenerlos'):'Hecho'}</button></div>`;
+    <div class="acts">${ret.length?`<button class="btn btn-d" id="wsrQuitar" style="margin-right:auto" onclick="webQuitarRetirados()"></button>`:''}<button class="btn btn-p" id="wsrOk" onclick="closeModal()">${I.check}<span>Hecho</span></button></div>`; if(ret.length) webRetBotones();
   modalVer();
 }
 /* ---------- Productos de la web que coinciden con productos dados de alta a mano ---------- */
@@ -5755,9 +5773,9 @@ async function webDudasAplicar(){
   webSyncFin();
 }
 async function webQuitarRetirados(){
-  const ids=(WEB_RES&&WEB_RES.retirados)||[]; const list=S.products.filter(p=>ids.includes(p.id)); closeModal();
-  await safe(async()=>{ for(const p of list){ if(String(p.photo||'').startsWith('idb:')) await fotoBorrar(p.photo.slice(4)); if(S.mode==='local'){ S.products=S.products.filter(x=>x.id!==p.id); } else await Store.del('products',p.id); } if(S.mode==='local') lsSave(); });
-  render(); toast(`${list.length} producto${list.length===1?'':'s'} quitado${list.length===1?'':'s'}`);
+  const r=WEB_RES, sel=(r&&r.retSel)||new Set(); const list=S.products.filter(p=>sel.has(p.id)); if(!list.length) return; const quedan=r.retirados.filter(id=>!sel.has(id)&&S.products.some(p=>p.id===id)).length; closeModal();
+  await safe(async()=>{ for(const p of list){ if(String(p.photo||'').startsWith('idb:')&&!S.products.some(x=>x!==p&&x.photo===p.photo)) await fotoBorrar(p.photo.slice(4)); if(S.mode==='local'){ S.products=S.products.filter(x=>x.id!==p.id); } else await Store.del('products',p.id); } if(S.mode==='local') lsSave(); });
+  render(); toast(`${list.length} borrado${list.length===1?'':'s'}${quedan?` · ${quedan} se mantiene${quedan===1?'':'n'}`:''}`);
 }
 async function setWebStock(on){
   S.settings.webStock=on; saveSettings();
@@ -6843,7 +6861,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.130';
+const APP_VERSION='0.9.132';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
