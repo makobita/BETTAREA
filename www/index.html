@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.135">
+<meta name="app-version" content="0.9.136">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -1842,7 +1842,7 @@ function vozPoner(t){ t=String(t||'').trim().replace(/[.,;:!?¿¡]+/g,''); if(!t
   if(VOZ.dest==='alta'){ if(!F||!F.voz) return; const b=(F.voz.base||'').trim(); F.voz.ult=t; F.voz.txt=b?b+(/[,.]$/.test(b)?' ':', ')+t:t; const i=$('#alta-txt'); if(i){ i.value=F.voz.txt; i.scrollTop=i.scrollHeight; } altaPrevia(); return; }
   if(VOZ.dest==='enc'){ if(!ENC.ed||!ENC.voz) return; const b=(ENC.voz.base||'').trim(); ENC.voz.txt=b?b+(/[,.]$/.test(b)?' ':', ')+t:t; const i=$('#env-txt'); if(i){ i.value=ENC.voz.txt; i.scrollTop=i.scrollHeight; } enVozPrevia(); return; }
   if(VOZ.dest==='dict'){ if(!M) return; M.dict=t; const i=$('#dc-txt'); if(i) i.value=M.dict; return; }
-  U.qHecha=''; U.q=t; render(); }
+  qPon(t); render(); }
 function vozMic(){ const b=$('#f-mic'); if(b){ b.classList.toggle('on',VOZ.on&&VOZ.dest==='name'); } const i=$('#f-name'); if(i) i.placeholder=VOZ.on&&VOZ.dest==='name'?'Te escucho…':'Ej. Betta Halfmoon Koi'; }
 function vozNombre(){ if(VOZ.on) return vozParar(); VOZ.dest='name'; vozBuscar(true); }
 function vozFin(){ clearTimeout(VOZ.t); clearTimeout(VOZ.st); const d=VOZ.dest; VOZ.on=false; VOZ.rec=null; VOZ.dest='q'; if(d==='name') vozMic(); else if(d==='alta'){ altaMic(); if(F&&F.voz&&VOZ.got&&ALTA_CONF.test(normTx(F.voz.ult||'').replace(/[.,!]/g,'').trim())){ F.voz.txt=F.voz.base||''; const i=$('#alta-txt'); if(i) i.value=F.voz.txt; altaAplicar(true); saveProduct(); } } else if(d==='enc'){ enMic(); } else if(d==='dict'){ dicMic(); if(M&&M.mode==='dictar'&&(M.dict||'').trim()&&VOZ.got) dicInterpretar(); } else render(); }
@@ -2041,7 +2041,7 @@ function viewVenta(){
     <section>
       <div class="pos-top">
         <div><div class="h1">Venta</div></div>
-        <div class="search voz"> ${I.search}<input class="inp" id="q" placeholder="${VOZ.on?'Te escucho…':'Buscar o dictar…'}" value="${esc(U.q)}" onclick="qToca()" oninput="U.qHecha='';U.q=this.value;render()">${U.q?`<button class="clr" onclick="U.q='';render()" aria-label="Borrar búsqueda">${I.x}</button>`:''}<button class="mic ${VOZ.on?'on':''}" onclick="vozBuscar()" aria-label="Buscar por voz" title="Buscar por voz">${I.mic}</button></div>
+        <div class="search voz"> ${I.search}<input class="inp" id="q" placeholder="${VOZ.on?'Te escucho…':'Buscar o dictar…'}" value="${esc(U.q)}" onclick="qToca()" oninput="qPon(this.value);render()">${U.q?`<button class="clr" onclick="U.q='';render()" aria-label="Borrar búsqueda">${I.x}</button>`:''}<button class="mic ${VOZ.on?'on':''}" onclick="vozBuscar()" aria-label="Buscar por voz" title="Buscar por voz">${I.mic}</button></div>
         ${hayFav||U.favs?`<button class="chip selico favico favtop ${U.favs?'on':''}" onclick="U.favs=!U.favs;render()" title="Solo favoritos" aria-label="Solo favoritos">${I.starF}</button>`:''}
         ${stockOn()?`<button class="stkt ${U.showOut?'on':''}" onclick="toggleShowOut()" title="Mostrar también los productos sin stock">Sin stock<span class="sw"></span></button>`:''}
         <button class="btn btn-p force" onclick="openManual()">${I.bolt}<span>Forzar venta</span></button>
@@ -2407,6 +2407,9 @@ document.addEventListener('scroll',()=>{ if(GLP.el) glpCancelar(); },{passive:tr
 document.addEventListener('click',e=>{ if(GLP.hecho&&e.target.closest&&e.target.closest('#app .pcell')){ e.preventDefault(); e.stopPropagation(); GLP.hecho=false; } },true);
 document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#app .pcell')) e.preventDefault(); },true);
 /* Búsqueda ya usada (0.9.129): si con ella se añadió algo a la cesta, al volver a tocar el buscador se vacía; si no, se deja para corregirla */
+/* Una búsqueda nueva mira siempre en todos los productos, aunque hubiera una sección elegida (0.9.136); si después se toca una sección, se busca solo en ella y se respeta al seguir escribiendo */
+function qPon(v){ const a=normTx(U.q||'').trim(), b=normTx(v).trim(); if(b&&(!a||!(a.startsWith(b)||b.startsWith(a)))){ U.cat=U.sub=U.sub2='all'; U.bsex=U.btipo='all'; U.favs=false; U.bsel=false; }
+  U.qHecha=''; U.q=v; }
 function qToca(){ if(U.q&&U.qHecha===U.q){ U.q=U.qHecha=''; render(); } }
 function addToCart(id){
   const p=prodDe(id); if(!p) return;
@@ -6885,7 +6888,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.135';
+const APP_VERSION='0.9.136';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
