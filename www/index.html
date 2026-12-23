@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.129">
+<meta name="app-version" content="0.9.130">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -324,6 +324,9 @@ main{max-width:1440px;margin:0 auto;padding:12px 24px 24px}
 /* Venta */
 .pos{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
 .pos>section{min-width:0}
+.cvband{position:sticky;top:79px;z-index:30;display:flex;align-items:center;gap:14px;background:var(--orange);color:#fff;border-radius:16px;padding:9px 10px 9px 18px;margin-bottom:12px}.cvband>svg{width:22px;height:22px;flex:none}.cvband>div{flex:1;min-width:0;line-height:1.25}.cvband b{display:block;font-size:17px;font-weight:800}.cvband small{font-size:13px;opacity:.95}.cvband .btn{background:#fff;color:#1A1A1A;border:0;height:42px;flex:none}
+.pos.cv .cart{border-color:var(--orange)}.starde{display:inline-block;background:var(--orange-50);color:var(--orange-d);font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px}
+@media (min-width:721px){.pos.cv .cart{top:153px;max-height:calc(100dvh - 165px)}}
 .pos-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}
 .pc{content-visibility:auto;contain-intrinsic-size:auto 250px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:left;transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s,opacity .18s;position:relative;display:flex;flex-direction:column}
@@ -2000,6 +2003,7 @@ function btFiltros(base){
   </div>`;
 }
 function viewVenta(){
+  if(U.cv&&!cvCl()) cvFin();
   if(U.cat==='fav'){ U.cat='all'; U.sub='all'; U.sub2='all'; U.favs=true; }   /* antiguo chip «Favoritos» */
   const BS=bettaSec(), esB=!!BS&&U.cat===BS.id;
   const list = S.products
@@ -2020,7 +2024,7 @@ function viewVenta(){
   const resto = U.favs ? [] : list.filter(p=>!p.fav);
   const favSec = favL.length ? `<div class="sec-h fav"><b>${I.starF}Favoritos</b><small>ordenados por lo que más vendes</small></div><div class="grid favgrid">${favL.map(pcard).join('')}</div>` : '';
 
-  return `<div class="pos">
+  return `${cvBanda()}<div class="pos ${U.cv?'cv':''}">
     <section>
       <div class="pos-top">
         <div><div class="h1">Venta</div></div>
@@ -2049,7 +2053,7 @@ function viewVenta(){
     </section>
     ${cartPanel()}
   </div>
-  ${U.cart.length?`<button class="mbar" onclick="U.cartOpen=true;render()"><span>Cesta · ${U.cart.reduce((a,l)=>a+l.qty,0)} uds</span><b>${eur(cartTotal())}</b></button>`:''}
+  ${U.cart.length?`<button class="mbar" onclick="U.cartOpen=true;render()"><span>${U.cv?'Cesta del cierre':'Cesta'} · ${U.cart.reduce((a,l)=>a+l.qty,0)} uds</span><b>${eur(cartTotal())}</b></button>`:''}
   ${U.cartOpen?'<div class="ov on" style="z-index:35" onclick="U.cartOpen=false;render()"></div>':''}`;
 }
 
@@ -2208,7 +2212,30 @@ function cuentaTrasVenta(){ if(!U.cuentas||U.cuentas.length<2) return;
   if(llenas.length&&!U.cuentas[k].cart.length) k=llenas[llenas.length-1];
   cuentaCargar(k); setTimeout(()=>toast(`Cuenta ${n} cobrada · vuelves a la cuenta ${U.cuentas[k].n}`),700); }
 /* Unidades de un producto en todas las cuentas abiertas (para avisar del stock) */
-function enCuentas(id){ cuentasSync(); const b=varBase(id); return U.cuentas.reduce((a,c)=>a+c.cart.filter(l=>!l.custom&&varBase(l.id)===b).reduce((x,l)=>x+l.qty,0),0); }
+function enCuentas(id){ cuentasSync(); const b=varBase(id), otras=U.cv?(U.cv.prev.cuentas||[{cart:U.cv.prev.cart}]):[]; return U.cuentas.concat(otras).reduce((a,c)=>a+c.cart.filter(l=>!l.custom&&varBase(l.id)===b).reduce((x,l)=>x+l.qty,0),0); }
+/* ---------- Añadir una venta olvidada a un cierre ya hecho (0.9.130) ----------
+   U.cv={id,prev}: Venta trabaja para ese cierre; la cesta y las cuentas que hubiera quedan guardadas en prev y vuelven al terminar. */
+const cvCl=()=>U.cv?(S.closures||[]).find(c=>c.id===U.cv.id)||null:null;
+const cvDia=c=>new Date(c.from).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',...(new Date(c.from).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});
+function cvAbrir(id){ const c=S.closures.find(x=>x.id===id); if(!c) return;
+  if(vfOn()) return modal('No se puede con Verifactu','Con Verifactu activado las facturas llevan la fecha en que se hacen, así que no se pueden añadir ventas a un cierre anterior.',()=>{},'Entendido','btn-p');
+  if(U.cv) U.cv.id=id;
+  else { if(U.cuentas) cuentasSync(); U.cv={id,prev:{cart:U.cart,cdisc:U.cdisc||null,club:!!U.club,cuentas:U.cuentas||null,ci:U.ci||0}}; U.cart=[]; U.cdisc=null; U.club=false; U.cuentas=null; U.ci=0; }
+  U.cartOpen=false; U.q=''; navIr('venta'); }
+function cvFin(){ const v=U.cv&&U.cv.prev; if(!v) return; U.cv=null; U.cart=v.cart; U.cdisc=v.cdisc; U.club=v.club; U.cuentas=v.cuentas; U.ci=v.ci; U.cartOpen=false; U.q=''; }
+function cvVolver(id){ cvFin(); const a=U.acc; a.sec='dia'; a.mode='cierres'; a.cl=id; a.pay='all'; a.sales=null; navIr('conta'); }
+function cvCancelar(){ if(!U.cv) return; const id=U.cv.id; if(!U.cart.length) return cvVolver(id);
+  modal('¿Dejar de añadir la venta?','Se quitará lo que has puesto en la cesta para ese cierre.',()=>{ closeModal(); cvVolver(id); },'Sí, dejarlo','btn-d','Seguir'); }
+/* Hora de la venta: justo antes de cerrar aquella caja, sin repetir número de ticket */
+function cvHora(c){ const usados=new Set(S.sales.filter(s=>s.ts>=c.from&&s.ts<=c.to).map(s=>Math.floor(s.ts/1000))); let ts=c.to-1000; while(ts>c.from&&usados.has(Math.floor(ts/1000))) ts-=1000; return Math.max(c.from,ts); }
+async function cierreSumar(id,s){ const cl=S.closures.find(x=>x.id===id); if(!cl) return; const n=JSON.parse(JSON.stringify(cl)), N=netos(s);
+  n.total=r2((+n.total||0)+s.total); n.units=(+n.units||0)+unitsOf([s]); n.count=(+n.count||0)+1; n.items=n.items||[];
+  s.items.forEach((i,k)=>{ const nm=i.name||'Venta sin texto', x=n.items.find(y=>(y.name||'Venta sin texto')===nm); if(x){ x.qty=(+x.qty||0)+i.qty; x.total=r2((+x.total||0)+N[k]); } else n.items.push({name:nm,qty:i.qty,total:r2(N[k])}); });
+  n.items.sort((a,b)=>b.total-a.total);
+  if(Array.isArray(n.pays)){ const k=s.pay||'nd'; let b=n.pays.find(x=>x.k===k); if(!b){ b={k,count:0,total:0}; n.pays.push(b); } b.count++; b.total=r2(b.total+s.total);
+    const ord=['efectivo','tarjeta','paypal','bizum','web','otra','nd']; n.pays.sort((x,y)=>ord.indexOf(x.k)-ord.indexOf(y.k)); }
+  await Store.put('closures',n); }
+function cvBanda(){ const c=cvCl(); return c?`<div class="cvband">${I.lock}<div><b>Venta para el cierre del ${esc(cvDia(c))}</b><small>${FMT_HM.format(new Date(c.from))} – ${FMT_HM.format(new Date(c.to))} · ${eur(c.total)}</small></div><button class="btn" onclick="cvCancelar()">Cancelar</button></div>`:''; }
 function cuentasBar(){
   const C=U.cuentas; if(!C||C.length<2) return '';
   return `<div class="cuentas">${C.map((c,i)=>{ const on=i===U.ci, u=cuentaUds(on?{cart:U.cart}:c);
@@ -2236,14 +2263,14 @@ function cartPanel(){
       <div class="cl-act"><button class="icon-btn danger" onclick="rm('${p.id}')" aria-label="Eliminar">${I.trash}</button></div>
     </div>`;}).join('');
   return `<aside class="card cart ${U.cartOpen?'open':''} ${U.club&&clubOn()?'club':''}">
-    <div class="cart-h"><b>${U.cuentas&&U.cuentas.length>1?`Cuenta ${U.cuentas[U.ci].n}`:'Cesta'}</b><span class="cart-hb">${U.cart.length?`<button class="btn btn-t" onclick="U.cart=[];U.cdisc=null;U.club=false;render()">Vaciar</button>`:''}${U.cart.length||(U.cuentas&&U.cuentas.length>1)?`<button class="btn btn-g nuevacta" onclick="cuentaNueva()" title="Deja esta cuenta guardada y abre otra para cobrar a otro cliente">${I.plus}Nueva cuenta</button>`:''}</span></div>
+    <div class="cart-h"><b>${U.cv?'Cesta del cierre':U.cuentas&&U.cuentas.length>1?`Cuenta ${U.cuentas[U.ci].n}`:'Cesta'}</b><span class="cart-hb">${U.cart.length?`<button class="btn btn-t" onclick="U.cart=[];U.cdisc=null;U.club=false;render()">Vaciar</button>`:''}${!U.cv&&(U.cart.length||(U.cuentas&&U.cuentas.length>1))?`<button class="btn btn-g nuevacta" onclick="cuentaNueva()" title="Deja esta cuenta guardada y abre otra para cobrar a otro cliente">${I.plus}Nueva cuenta</button>`:''}</span></div>
     ${cuentasBar()}
     <div class="cart-list">${lines || `<div class="cart-empty">${I.bag}<div>La cesta está vacía</div></div>`}</div>
     <div class="cart-f">
       ${(()=>{ if(!U.cart.length) U.cdisc=null; const sub=cartSub(), D=cartDtos(), d=D.tot;
         return (d>0?`<div class="tsub"><span>Subtotal</span><b class="num">${eur(sub)}</b></div>${D.club>0?`<div class="tsub tdto tclub"><span>${I.club}Club Bettarea ${String(clubPct()).replace('.',',')}%</span><b class="num">−${eur(D.club)}</b></div>`:''}${D.man>0?`<div class="tsub tdto"><span>Descuento${U.cdisc.pct?' '+U.cdisc.pct+'%':''}</span><b class="num">−${eur(D.man)}</b></div>`:''}`:'')
           +`<div class="tot ${d>0?'condto':''}" ondblclick="openCartDisc()" title="Doble toque para aplicar un descuento a todo el ticket"><span>Total</span><b class="num">${eur(r2(sub-d))}</b></div>`; })()}
-      <div class="sellrow">${clubOn()?`<button type="button" class="clubbtn ${U.club?'on':''}" id="clubBtn" aria-pressed="${U.club?'true':'false'}" aria-label="Club Bettarea" title="Club Bettarea · mantén pulsado para cambiar el descuento">${I.club}</button>`:''}<button class="btn btn-p sell" id="sellBtn" ${U.cart.length?'':'disabled'} onclick="confirmSale()">${I.check}Confirmar venta</button></div>
+      <div class="sellrow">${clubOn()?`<button type="button" class="clubbtn ${U.club?'on':''}" id="clubBtn" aria-pressed="${U.club?'true':'false'}" aria-label="Club Bettarea" title="Club Bettarea · mantén pulsado para cambiar el descuento">${I.club}</button>`:''}<button class="btn btn-p sell" id="sellBtn" ${U.cart.length?'':'disabled'} onclick="confirmSale()">${I.check}${U.cv?'Añadir al cierre':'Confirmar venta'}</button></div>
     </div>
   </aside>`;
 }
@@ -2388,12 +2415,14 @@ function confirmSale(){
   if (selling || !U.cart.length) return;
   const P=S.settings.pay, act=PAGOS.filter(x=>P.m[x.k]);
   if(!P.on||!act.length) return registerSale(null);
-  PG={paso:'medios', total:cartTotal(), dado:''};
+  PG={paso:'medios', total:cartTotal(), dado:'', ...(U.cv?{tk:false}:{})};
   if(act.length===1){ return pagoElegir(act[0].k); }
   drawPago(); capaOn($('#modal'),'paym'); $('#ov').classList.add('on');
 }
 async function registerSale(pago){
-  if (selling || !U.cart.length) return; selling=true;
+  if (selling || !U.cart.length) return;
+  const cv=cvCl(); if(U.cv&&!cv){ cvFin(); render(); return toast('Ese cierre ya no existe'); }
+  selling=true;
   const btn=$('#sellBtn'); if(btn) btn.disabled=true;
   try{
     const items=[], bajas=[], pesos=U.cart.filter(l=>l.custom||prodDe(l.id)).map(lineaNormal);
@@ -2410,18 +2439,20 @@ async function registerSale(pago){
       items.push(Object.assign({pid,name:p.name,qty:l.qty,unit:+p.price||0,total:pr.total,saved:pr.saved||0,lots:lotBreak(p,l.qty).short},vx,isSel(p)?{sel:true}:{}));
     }
     const sub=r2(items.reduce((a,i)=>a+i.total,0)), dto=cartDescuento(sub), total=r2(sub-dto);
-    const ts=Date.now(), sale={id:uid(),ts,no:ticketNo(ts),items,total};
+    const ts=cv?cvHora(cv):Date.now(), sale={id:uid(),ts,no:ticketNo(ts),items,total,...(cv?{tarde:Date.now(),...(cv.demo?{demo:true}:{})}:{})};
     if(dto>0){ const D=cartDtos(); sale.sub=sub;
       let q=dto; const u=pesos.reduce((a,x,k)=>x>0?k:a,-1); items.forEach((i,k)=>{ if(!(pesos[k]>0)) return; const d=k===u?r2(q):r2(dto*pesos[k]/D.base); q=r2(q-d); if(d>0) i.dt=d; });
       sale.disc={amt:dto}; if(D.man>0&&U.cdisc&&U.cdisc.pct) sale.disc.pct=U.cdisc.pct; if(D.club>0) sale.disc.club={pct:clubPct(),amt:D.club}; }
     if(pago){ sale.pay=pago.k; if(pago.dado!=null){ sale.given=pago.dado; sale.change=r2(pago.dado-total); } }
     if(vfOn()){ sale.vf=await vfAlta(sale); sale.no=sale.vf.num; }
     await Store.put('sales',sale);
+    if(cv) await cierreSumar(cv.id,sale);
     for(const b of bajas) await b(); /* el stock baja cuando la venta ya está guardada */
-    U.cart=[]; U.cdisc=null; U.club=false; U.cartOpen=false; cuentaTrasVenta(); render();
+    if(cv) cvVolver(cv.id); else { U.cart=[]; U.cdisc=null; U.club=false; U.cartOpen=false; cuentaTrasVenta(); render(); }
     const pn=pago?' · '+pagoNombre(pago.k):'';
-    const sinTk=!!(pago&&pago.sinTicket);
-    if(PR.autoPrint && PR.status==='on' && !sinTk){ toast('Venta registrada'+pn+' · imprimiendo ticket'); printReceipt(sale); }
+    const sinTk=!!(pago&&pago.sinTicket)||!!(cv&&!pago);
+    if(PR.autoPrint && PR.status==='on' && !sinTk){ toast((cv?'Venta añadida al cierre':'Venta registrada')+pn+' · imprimiendo ticket'); printReceipt(sale); }
+    else if(cv) toast('Venta añadida al cierre del '+cvDia(cv)+' · '+eur(total)+pn);
     else toast('Venta registrada · '+eur(total)+pn+(sinTk?' · sin ticket':PR.autoPrint?' · impresora sin conectar':''));
   }catch(e){ toast('No se pudo registrar la venta'); }
   selling=false; render();
@@ -3698,7 +3729,7 @@ function drawCambio(){
 function drawPago(){
   const act=PAGOS.filter(x=>S.settings.pay.m[x.k]);
   if(PG.paso==='medios'){
-    $('#modal').innerHTML=`<div class="pgh"><h3>¿Cómo paga?</h3>${pgTk()}<b class="num">${eur(PG.total)}</b></div>
+    $('#modal').innerHTML=`<div class="pgh"><h3>${U.cv&&!PG.test?'¿Cómo pagó?':'¿Cómo paga?'}</h3>${pgTk()}<b class="num">${eur(PG.total)}</b></div>
       <div class="pgrid n${act.length}">${act.map(x=>`<button class="pgbtn" onclick="pagoElegir('${x.k}')"><span class="pgi">${x.ic}</span><b>${x.n}</b></button>`).join('')}</div>
       <div class="acts"><button class="btn btn-g" onclick="pagoCerrar()">Cancelar</button></div>`;
     return;
@@ -6049,7 +6080,7 @@ function viewConta(){
     const cab=`<div class="acc-top">${accSecs(sec)}<div class="sp"></div>
       <button class="btn btn-g" onclick="openInforme()" ${S.closures.length?'':'disabled'}>${I.doc}<span class="hide-m"><span class="atl">Informe Word</span><span class="atc">Informe</span></span></button>
       <button class="btn btn-g" onclick="printReport()" ${a.cl?'':'disabled'}>${I.printer}<span class="hide-m"><span class="atl">Imprimir resumen</span><span class="atc">Imprimir</span></span></button></div>
-      <div class="acc-filter accdia">${seg}<div class="acc-pick">${a.cl?`<button class="btn btn-t" onclick="U.acc.cl=null;render()">${I.back}Todos los cierres</button><span class="acc-since">${esc(r.label)}</span>`:''}</div></div>`;
+      <div class="acc-filter accdia">${seg}<div class="acc-pick">${a.cl?`<button class="btn btn-t" onclick="U.acc.cl=null;render()">${I.back}Todos los cierres</button><span class="acc-since">${esc(r.label)}</span>`:''}</div>${a.cl?`<button class="btn btn-p cierrebig" onclick="cvAbrir('${a.cl}')">${I.plus}Añadir venta</button>`:''}</div>`;
     return a.cl ? cab+accCuerpo() : cab+cierresLista();
   }
   const rh={label:'Turno actual · '+fdate(bizDate(Date.now())), from:shiftStart()};
@@ -6204,7 +6235,7 @@ function stVistaProd(L,LP,D){
 }
 function saleRow(s){ const dv=(s.devs||[]).reduce((a,d)=>a+(+d.amount||0),0); return `<div class="sale edt" onclick="teAbrir('${s.id}')" title="Editar ticket / devolución">
   <div class="d">${fdt(s.ts)}<small>Nº ${esc(s.no||ticketNo(s.ts))}${s.vf?' · <span class="vfmini">VF</span>':''}</small></div>
-  <div class="it">${s.rect?`<span class="sdev">Rectificativa de ${esc(s.rect.num)}</span> `:''}${(s.items||[]).length?(s.items||[]).map(i=>`${i.qty}× ${esc(i.name||'Venta sin texto')}`).join(' · '):'<i>Todo devuelto</i>'}${dv>0?`<span class="sdev">Devolución −${eur(dv)}</span>`:''}</div>
+  <div class="it">${s.rect?`<span class="sdev">Rectificativa de ${esc(s.rect.num)}</span> `:''}${(s.items||[]).length?(s.items||[]).map(i=>`${i.qty}× ${esc(i.name||'Venta sin texto')}`).join(' · '):'<i>Todo devuelto</i>'}${dv>0?`<span class="sdev">Devolución −${eur(dv)}</span>`:''}${s.tarde?` <span class="starde">Añadida el ${fdt(s.tarde)}</span>`:''}</div>
   <b class="num">${eur(s.total)}</b>
   <div class="rowact" onclick="event.stopPropagation()"><button class="icon-btn" title="Reimprimir ticket" onclick="reprint('${s.id}')">${I.printer}</button>${vfOn()||s.vf?'':`<button class="icon-btn danger" title="Anular venta" onclick="askDelSale('${s.id}')">${I.trash}</button>`}</div>
 </div>`; }
@@ -6812,7 +6843,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.129';
+const APP_VERSION='0.9.130';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
