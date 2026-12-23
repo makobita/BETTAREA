@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.132">
+<meta name="app-version" content="0.9.134">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -218,7 +218,7 @@ main{max-width:1440px;margin:0 auto;padding:12px 24px 24px}
 .inp.err{border-color:var(--danger)}
 .search{position:relative;flex:1;max-width:340px}
 .pos-top .search{max-width:none;min-width:200px}
-.pos-top .search .inp{height:50px;font-size:21px;padding-left:42px}
+.pos-top .search .inp{height:50px;font-size:16px;padding-left:42px}
 .pos-top .search>svg{left:15px;width:18px;height:18px}
 .pos-top .search .mic{width:42px;height:42px;right:4px}
 .pos-top .search.voz .inp{padding-right:96px}
@@ -269,17 +269,7 @@ main{max-width:1440px;margin:0 auto;padding:12px 24px 24px}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
 .chip small{font-size:11px;opacity:.55;font-weight:700}
 .gtool .search{max-width:none;flex:1}
-.gtool .search .inp{height:48px;font-size:19px}
-/* Buscadores de Venta y Productos: letra grande y negra (0.9.132) */
-.pos-top .search .inp,.gtool .search .inp{color:var(--ink);font-weight:800;text-overflow:ellipsis}
-.pos-top .search .inp::placeholder,.gtool .search .inp::placeholder{color:var(--ink);opacity:1;font-weight:700}
-.pos-top .search .inp:placeholder-shown,.gtool .search .inp:placeholder-shown{font-weight:700}
-.pos-top .search>svg,.gtool .search>svg{color:var(--ink)}
-@media (max-width:1100px){.pos-top>div:first-child:has(.h1){display:none}.pos-top .search .inp{font-size:19px;padding-left:38px}.pos-top .search>svg{left:12px}.gtool .search .inp{font-size:17px}
-  .pos-top .search.voz .inp:not(:placeholder-shown){padding-right:48px}.pos-top .search.voz .inp:not(:placeholder-shown)~.mic{display:none}.pos-top .search.voz .clr{right:6px}}
-@media (min-width:721px) and (max-width:900px){.pos-top .search>svg{display:none}.pos-top .search .inp{font-size:16.5px;padding-left:13px}.pos-top .search.voz .inp:placeholder-shown{font-size:15.5px;padding-right:42px}.gtool .search .inp{font-size:16px;padding-left:34px}.gtool .search .inp:placeholder-shown{font-size:15.5px;padding-right:6px}}
-@media (max-width:720px){.gtool .search .inp{font-size:16px;padding-left:32px;padding-right:40px}.gtool .search .inp:placeholder-shown{padding-right:4px}}
-.gtool .search .inp:placeholder-shown{padding-right:8px}
+.gtool .search .inp{height:48px;font-size:15px}
 .gtool .btn-p{height:48px}
 .gstk{display:inline-flex;align-items:center;gap:6px}
 .gstk .stk{min-width:62px;text-align:center}
@@ -1481,10 +1471,17 @@ function defaultCats(){ const out=SECCIONES.map((n,i)=>({id:uid(),name:n,order:i
   return out; }
 
 /* ---------- Precio con lotes (combinación más barata) ---------- */
+/* Oferta por lote (0.9.134). Lógico (por defecto): lotes completos y lo que sobra, suelto a su precio (5 por 20 → la 6.ª, 5 €).
+   Apagado: al llegar a la cantidad del lote, todas las unidades salen al precio unitario del lote (5 por 20 → todas a 4 €). */
+const loteLogico=()=>!(S.settings&&S.settings.loteLineal);
+function setLoteLogico(on){ S.settings.loteLineal=!on; saveSettings(); drawDev(); render(); }
+function loteTramo(p,n,lots){ let b=null; for(const l of lots) if(+l.qty<=n&&l.price/l.qty<(b?b.price/b.qty:+p.price||0)-1e-9) b=l; return b; }
 function priceFor(p, n){
   const unit = +p.price || 0;
   const lots = (p.lotsOn ? (p.lots||[]) : []).filter(l => l.qty > 1 && l.price > 0);
   if (!lots.length || n <= 0) return { total:r2(unit*n), parts:[], saved:0 };
+  if(!loteLogico()){ const l=loteTramo(p,n,lots); if(!l) return { total:r2(unit*n), parts:[], saved:0 };
+    const t=r2(n*l.price/l.qty); return { total:t, parts:[], saved:r2(unit*n-t), tramo:l }; }
   const cost=[0], pick=[null];
   for (let i=1;i<=n;i++){
     let best=cost[i-1]+unit, bp=null;
@@ -1498,7 +1495,8 @@ function priceFor(p, n){
 
 /* Desglose del precio: lotes + unidades sueltas */
 function lotBreak(p, n){
-  const pr=priceFor(p,n); if(!pr.parts.length) return {pr, short:'', long:''};
+  const pr=priceFor(p,n); if(pr.tramo){ const u=eur(pr.tramo.price/pr.tramo.qty); return {pr, short:`${n} a ${u}`, long:`${n} a ${u} / ud (lote de ${pr.tramo.qty})`}; }
+  if(!pr.parts.length) return {pr, short:'', long:''};
   const inLots=pr.parts.reduce((a,x)=>a+x.qty*x.count,0), loose=n-inLots;
   const short=pr.parts.map(x=>`${x.count>1?x.count+'× ':''}lote ${x.qty}`).join(' + ')+(loose?` + ${loose} ud${loose>1?'s':''}`:'');
   const long=pr.parts.map(x=>`${x.count>1?x.count+' × ':''}lote de ${x.qty} (${eur(x.price)})`).join(' + ')+(loose?` + ${loose} suelta${loose>1?'s':''} (${eur(loose*(+p.price||0))})`:'');
@@ -1508,6 +1506,8 @@ function lotBreak(p, n){
 function lotNudge(p, n){
   if(!p.lotsOn) return null; const lots=(p.lots||[]).filter(l=>l.qty>1&&l.price>0); if(!lots.length) return null;
   const cur=priceFor(p,n).total, unit=+p.price||0, max=Math.max(...lots.map(l=>l.qty)), stock=+p.stock||0;
+  if(!loteLogico()){ const l=lots.filter(l=>+l.qty>n).sort((a,b)=>a.qty-b.qty).find(l=>loteTramo(p,l.qty,lots)===l); if(!l) return null; const k=l.qty-n, extra=r2(priceFor(p,+l.qty).total-cur);
+    return n+k>stock||(extra>0.009&&k>Math.max(2,Math.ceil(l.qty*0.4)))?null:{k, extra, save:r2(unit*k-extra)}; }
   for(let k=1;k<=max;k++){ if(n+k>stock) break; const extra=r2(priceFor(p,n+k).total-cur), normal=r2(unit*k);
     if(extra<normal-0.009){ const lq=Math.min(...lots.filter(l=>l.qty>=k).map(l=>l.qty).concat([max])); if(extra<=0.009 || k<=Math.max(2,Math.ceil(lq*0.4))) return {k, extra, save:r2(normal-extra)}; return null; } }
   return null;
@@ -1595,7 +1595,7 @@ function normSettings(raw){
   for(const b of d.ticket.blocks) if(!seen.has(b.k)) out.ticket.blocks.push(b);
   const to=(r.ticket&&r.ticket.opt)||{}, ip=+to.ivaPct;
   out.sinStock=!!r.sinStock;
-  const rc=r.club||{}, cp=+rc.pct; out.club={ on:!!rc.on, pct:cp>0&&cp<=90?Math.round(cp*100)/100:10 };
+  const rc=r.club||{}, cp=+rc.pct; out.loteLineal=!!r.loteLineal; out.club={ on:!!rc.on, pct:cp>0&&cp<=90?Math.round(cp*100)/100:10 };
   const rv=r.vf||{}; out.vf={ on:!!rv.on, nombre:String(rv.nombre||''), nif:String(rv.nif||''), serie:rv.serie||'T', serieR:rv.serieR||'R', ent:rv.ent==='real'?'real':'pruebas', desde:+rv.desde||0, inst:rv.inst||'', nifProd:rv.nifProd||'', hist:Array.isArray(rv.hist)?rv.hist:[] };
   out.ticket.opt={ iva:!!to.iva, ivaPct:ip>0&&ip<100?ip:21, ivaPos:to.ivaPos==='junto'?'junto':'abajo', pago:!!to.pago, arts:!!to.arts, fin:Math.max(0,Math.min(12,Math.round(+to.fin||0))) };
   if(rm.web==null&&out.informe.pays&&['efectivo','tarjeta','paypal','bizum','otra'].every(k=>out.informe.pays.includes(k))) out.informe.pays.push('web'); /* 0.9.128: quien tenía todos los pagos en el informe, sigue teniéndolos todos */
@@ -2655,7 +2655,7 @@ function tutoPasos(){
   add({sec:'Venta',t:'Buscar productos',d:'Escribe parte del nombre (o del nombre técnico) para encontrarlo al momento. Con el <b>micrófono</b> lo puedes dictar: tócalo, habla y vuelve a tocarlo para parar.',v:'venta',el:()=>tpar('#q')});
   add({sec:'Venta',t:'Secciones',d:'Filtra por sección: Bettas, Peces, Invertebrados… Al tocar una aparecen sus subsecciones (por ejemplo Machos / Hembras).',v:'venta',el:()=>tq('#app .vchips')});
   add({sec:'Venta',t:'Productos sin stock',d:'Por defecto solo ves lo que tienes. Activa <b>Sin stock</b> para ver también los agotados; si vendes uno, la app te pide confirmación.',v:'venta',el:()=>tq('#app .stkt')});
-  if(hay) add({sec:'Venta',t:'Añadir a la cesta',d:'Toca un producto y se añade a la cesta. Cada toque suma una unidad. Si tiene <b>oferta por lote</b> (la etiqueta naranja de la foto), se aplica sola al llegar a la cantidad, siempre lo más barato.'+(lpOn()?' <b>Mantenlo pulsado</b> para abrir su ficha y editarla.':'')+' Si ya está en la cesta, <b>mantenerlo pulsado</b> lo quita entero de la cesta.',v:'venta',el:()=>tq('#app .grid .pc')});
+  if(hay) add({sec:'Venta',t:'Añadir a la cesta',d:'Toca un producto y se añade a la cesta. Cada toque suma una unidad. Si tiene <b>oferta por lote</b> (la etiqueta naranja de la foto), se aplica sola al llegar a la cantidad.'+(lpOn()?' <b>Mantenlo pulsado</b> para abrir su ficha y editarla.':'')+' Si ya está en la cesta, <b>mantenerlo pulsado</b> lo quita entero de la cesta.',v:'venta',el:()=>tq('#app .grid .pc')});
   add({sec:'Venta',t:'La cesta',d:'Aquí va lo que estás vendiendo. Con <b>− / +</b> cambias cantidades. <b>Doble toque en una línea</b> para cambiarle el precio o ponerle un descuento.',v:'venta',pre:()=>{ if(hay&&!U.cart.length){ const p=S.products.find(x=>(+x.stock||0)>0)||S.products[0]; U.cart=[{id:p.id,qty:1}]; render(); } },el:()=>tq('#app aside.cart')});
   add({sec:'Venta',t:'Descuento a todo el ticket',d:'<b>Doble toque en el total</b> y podrás aplicar un descuento (en % o en euros) a todo el ticket.',v:'venta',el:()=>tq('#app .tot')});
   add({sec:'Venta',t:'Confirmar venta',d:'Al confirmar te pregunta el <b>medio de pago</b> (efectivo, tarjeta, Bizum…). En efectivo puedes usar la <b>calculadora de cambio</b>. Después se imprime el ticket y se descuenta el stock.',v:'venta',el:()=>tq('#sellBtn')});
@@ -5384,8 +5384,9 @@ function cfgCuerpo(tab){
       <div class="toggle ${fechaOn()?'on':''}" onclick="setFecha(!fechaOn())"><div><b>Fecha de entrada</b><small>Pedir la fecha de entrada al dar de alta o editar un producto</small></div><span class="sw"></span></div>
       <div class="sec-t">Venta</div>
       <div class="toggle ${lpOn()?'on':''}" onclick="setLp(!lpOn())"><div><b>Editar con pulsación larga</b><small>En Venta y Productos, mantén pulsado un producto para abrir su ficha y editarla</small></div><span class="sw"></span></div>
-      <div class="toggle ${clubOn()?'on':''}" onclick="clubActivar(!clubOn())"><div><b>Club Bettarea</b><small>Botón con corona junto a «Confirmar venta» para aplicar el descuento de los clientes del club</small></div><span class="sw"></span></div>
+      <div class="toggle ${clubOn()?'on':''}" onclick="clubActivar(!clubOn())"><div><b>Club Bettarea</b><small>Botón con la B junto a «Confirmar venta» para aplicar el descuento de los clientes del club</small></div><span class="sw"></span></div>
       ${clubOn()?`<div class="clubcfg" id="clubcfg"><span class="tclub"><span>${I.club}</span></span><b>Descuento del Club Bettarea</b><input class="inp" id="cfg-clubpct" inputmode="decimal" maxlength="5" value="${String(clubPct()).replace('.',',')}" oninput="clubPctPoner(this.value)" onblur="this.value=String(clubPct()).replace('.',',')"><span class="pc">%</span></div>`:''}
+      <div class="toggle ${loteLogico()?'on':''}" onclick="setLoteLogico(!loteLogico())"><div><b>Oferta lote lógico</b><small>${loteLogico()?'Lo que pasa del lote, suelto. Con 1 a 5 € y 5 por 20 €, 6 son 25 €':'Al llegar al lote, todas a ese precio. Con 1 a 5 € y 5 por 20 €, 6 son 24 €'}</small></div><span class="sw"></span></div>
       <div class="sec-t">Pantalla principal</div>
       <div class="toggle ${avisosOn()?'on':''}" onclick="setAvisos(!avisosOn())"><div><b>Botón de avisos</b><small>Muestra la campana de recordatorios arriba a la derecha</small></div><span class="sw"></span></div>
       <div class="toggle ${encargosOn()?'on':''}" onclick="setEncargos(!encargosOn())"><div><b>Botón de encargos</b><small>Muestra arriba un botón para apuntar encargos: pendientes, encargados y entregados</small></div><span class="sw"></span></div>
@@ -6861,7 +6862,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.132';
+const APP_VERSION='0.9.134';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
