@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.134">
+<meta name="app-version" content="0.9.135">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -499,6 +499,8 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
 .pgkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pgkeys button{height:58px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .pgkeys button svg{width:22px;height:22px}
+.cqv{display:flex;align-items:baseline;justify-content:space-between;background:var(--soft);border-radius:14px;padding:8px 18px;margin:12px 0}.cqv b{font-size:38px;font-weight:800;line-height:1.2}.cqv b.vac{color:var(--muted)}.cqv span{font-size:18px;font-weight:700;color:var(--ink-2)}
+.qty [data-cq]{min-width:40px;height:38px;line-height:38px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .4s ease}.qty [data-cq].lp{transform:scale(1.25)}
 .pgkeys button:active{background:var(--orange-50);border-color:var(--orange)}
 .calc-billetes .cb-top{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;margin-bottom:14px}
 .cb-top>div{background:var(--soft);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
@@ -2260,7 +2262,7 @@ function cartPanel(){
     if(l.custom){ const cb=l.custom.base, cov=cb!=null&&l.custom.price<cb; return `<div class="cl ${cov?'clov':''}" ondblclick="if(!event.target.closest('button'))openLinePrice('${l.id}')">
       <div><div class="nm">${l.custom.name?esc(l.custom.name):'<span class="muted-i">Venta sin texto</span>'}</div><div class="meta"><span class="mtag2">Manual</span> ${cov?`<s>${eur(cb)}</s> `:''}${eur(l.custom.price)} / ud</div>${cov?`<div class="save">${l.custom.disc?`Descuento ${l.custom.disc}%`:'Precio cambiado'}${l.custom.price<cb?` · −${eur(r2(l.qty*(cb-l.custom.price)))}`:''}</div>`:''}</div>
       <div class="lt num">${eur(r2(l.qty*l.custom.price))}</div>
-      <div class="qty"><button onclick="chg('${l.id}',-1)" aria-label="Restar">${I.minus}</button><span class="num">${l.qty}</span><button onclick="chg('${l.id}',1)" aria-label="Sumar">${I.plus}</button></div>
+      <div class="qty"><button onclick="chg('${l.id}',-1)" aria-label="Restar">${I.minus}</button><span class="num" data-cq="${esc(l.id)}" title="Mantén pulsado para escribir la cantidad">${l.qty}</span><button onclick="chg('${l.id}',1)" aria-label="Sumar">${I.plus}</button></div>
       <div class="cl-act"><button class="icon-btn danger" onclick="rm('${l.id}')" aria-label="Eliminar">${I.trash}</button></div>
     </div>`; }
     const p=prodDe(l.id); const pr=priceFor(p,l.qty), ov=l.price!=null, sb=precioSubido(l);
@@ -2270,7 +2272,7 @@ function cartPanel(){
         :`<div class="meta">${lb.long?esc(lb.long):(enOferta(p)?`<s>${eur(p.precioAnt)}</s> `:'')+eur(p.price)+' / ud'}</div>${pr.saved>0?`<div class="save">Ahorro por lote −${eur(pr.saved)}</div>`:''}`}
         ${nd?`<button class="nudge" onclick="chg('${p.id}',${nd.k})">${I.plus}${nd.extra>0.009?`Añade ${nd.k} y completa el lote: +${eur(nd.extra)} <s>${eur(nd.extra+nd.save)}</s>`:nd.extra<-0.009?`Añade ${nd.k} más y paga ${eur(-nd.extra)} menos`:`Añade ${nd.k} más sin pagar nada`}</button>`:''}</div>
       <div class="lt num">${eur(lineTotal(p,l))}</div>
-      <div class="qty"><button onclick="chg('${p.id}',-1)" aria-label="Restar">${I.minus}</button><span class="num">${l.qty}</span><button onclick="chg('${p.id}',1)" aria-label="Sumar" ${l.qty>=(+p.stock||0)&&!l.force?'style="opacity:.45"':''}>${I.plus}</button></div>
+      <div class="qty"><button onclick="chg('${p.id}',-1)" aria-label="Restar">${I.minus}</button><span class="num" data-cq="${esc(p.id)}" title="Mantén pulsado para escribir la cantidad">${l.qty}</span><button onclick="chg('${p.id}',1)" aria-label="Sumar" ${l.qty>=(+p.stock||0)&&!l.force?'style="opacity:.45"':''}>${I.plus}</button></div>
       <div class="cl-act"><button class="icon-btn danger" onclick="rm('${p.id}')" aria-label="Eliminar">${I.trash}</button></div>
     </div>`;}).join('');
   return `<aside class="card cart ${U.cartOpen?'open':''} ${U.club&&clubOn()?'club':''}">
@@ -2419,6 +2421,27 @@ function chg(id,d){ const l=U.cart.find(x=>x.id===id); const p=prodDe(id); if(!l
   if(stockOn() && d>0 && enCuentas(id)+d>(+p.stock||0) && !l.force) return askNoStock(p,()=>{ l.force=true; l.qty+=d; render(); });
   l.qty+=d; if(l.qty<=0) U.cart=U.cart.filter(x=>x!==l); render(); }
 function rm(id){ U.cart=U.cart.filter(x=>x.id!==id); render(); }
+
+/* Mantener pulsado el número de unidades de la cesta: teclado propio para poner la cantidad de golpe (0.9.135) */
+let CQ=null; const CQP={t:0,el:null,x:0,y:0};
+const cqFin=()=>{ clearTimeout(CQP.t); if(CQP.el) CQP.el.classList.remove('lp'); CQP.el=null; };
+document.addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.closest('[data-cq]'); if(!b||(e.button&&e.button!==0)) return;
+  cqFin(); CQP.el=b; CQP.x=e.clientX; CQP.y=e.clientY; b.classList.add('lp');
+  CQP.t=setTimeout(()=>{ const id=b.dataset.cq; cqFin(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(_){} cqAbrir(id); },450); },true);
+document.addEventListener('pointermove',e=>{ if(CQP.el&&(Math.abs(e.clientX-CQP.x)>10||Math.abs(e.clientY-CQP.y)>10)) cqFin(); },true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,cqFin,true));
+document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('[data-cq]')) e.preventDefault(); },true);
+function cqAbrir(id){ const l=U.cart.find(x=>x.id===id); if(!l) return; const p=l.custom?{name:l.custom.name||'Venta manual'}:prodDe(id); if(!p) return;
+  CQ={id,v:''};
+  $('#modal').innerHTML=`<h3>${esc(p.name)}</h3><div class="cqv"><b class="num" id="cq-n"></b><span class="num" id="cq-t"></span></div>
+    <div class="pgkeys cqk">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" onclick="cqTecla('${n}')">${n}</button>`).join('')}<button type="button" onclick="cqTecla('C')">C</button><button type="button" onclick="cqTecla('0')">0</button><button type="button" onclick="cqTecla('<')" aria-label="Borrar la última cifra">${I.back||'←'}</button></div>
+    <div class="acts"><button class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-p" id="cq-ok" onclick="cqOk()">${I.check}Aceptar</button></div>`;
+  cqPinta(); capaOn($('#modal')); $('#ov').classList.add('on'); }
+function cqPinta(){ const l=U.cart.find(x=>x.id===CQ.id); if(!l) return closeModal(); const n=+CQ.v||0, q=n||l.qty;
+  const e=$('#cq-n'); e.textContent=CQ.v||l.qty; e.classList.toggle('vac',!CQ.v); $('#cq-ok').disabled=!n;
+  $('#cq-t').textContent=eur(l.custom?r2(q*l.custom.price):lineTotal(prodDe(CQ.id),{...l,qty:q})); }
+function cqTecla(k){ if(k==='C') CQ.v=''; else if(k==='<') CQ.v=CQ.v.slice(0,-1); else if(CQ.v.length<4) CQ.v=(CQ.v+k).replace(/^0+/,''); cqPinta(); }
+function cqOk(){ const l=U.cart.find(x=>x.id===CQ.id), n=+CQ.v||0; if(!l||!n) return; closeModal(); if(n!==l.qty) chg(l.id,n-l.qty); }
 
 let selling=false;
 /* Al confirmar: si está activado, primero se pregunta el medio de pago */
@@ -2655,7 +2678,7 @@ function tutoPasos(){
   add({sec:'Venta',t:'Buscar productos',d:'Escribe parte del nombre (o del nombre técnico) para encontrarlo al momento. Con el <b>micrófono</b> lo puedes dictar: tócalo, habla y vuelve a tocarlo para parar.',v:'venta',el:()=>tpar('#q')});
   add({sec:'Venta',t:'Secciones',d:'Filtra por sección: Bettas, Peces, Invertebrados… Al tocar una aparecen sus subsecciones (por ejemplo Machos / Hembras).',v:'venta',el:()=>tq('#app .vchips')});
   add({sec:'Venta',t:'Productos sin stock',d:'Por defecto solo ves lo que tienes. Activa <b>Sin stock</b> para ver también los agotados; si vendes uno, la app te pide confirmación.',v:'venta',el:()=>tq('#app .stkt')});
-  if(hay) add({sec:'Venta',t:'Añadir a la cesta',d:'Toca un producto y se añade a la cesta. Cada toque suma una unidad. Si tiene <b>oferta por lote</b> (la etiqueta naranja de la foto), se aplica sola al llegar a la cantidad.'+(lpOn()?' <b>Mantenlo pulsado</b> para abrir su ficha y editarla.':'')+' Si ya está en la cesta, <b>mantenerlo pulsado</b> lo quita entero de la cesta.',v:'venta',el:()=>tq('#app .grid .pc')});
+  if(hay) add({sec:'Venta',t:'Añadir a la cesta',d:'Toca un producto y se añade a la cesta. Cada toque suma una unidad. Si tiene <b>oferta por lote</b> (la etiqueta naranja de la foto), se aplica sola al llegar a la cantidad.'+(lpOn()?' <b>Mantenlo pulsado</b> para abrir su ficha y editarla.':'')+' Si ya está en la cesta, <b>mantenerlo pulsado</b> lo quita entero de la cesta. Para poner muchas de golpe, <b>mantén pulsado el número de unidades</b> en la cesta.',v:'venta',el:()=>tq('#app .grid .pc')});
   add({sec:'Venta',t:'La cesta',d:'Aquí va lo que estás vendiendo. Con <b>− / +</b> cambias cantidades. <b>Doble toque en una línea</b> para cambiarle el precio o ponerle un descuento.',v:'venta',pre:()=>{ if(hay&&!U.cart.length){ const p=S.products.find(x=>(+x.stock||0)>0)||S.products[0]; U.cart=[{id:p.id,qty:1}]; render(); } },el:()=>tq('#app aside.cart')});
   add({sec:'Venta',t:'Descuento a todo el ticket',d:'<b>Doble toque en el total</b> y podrás aplicar un descuento (en % o en euros) a todo el ticket.',v:'venta',el:()=>tq('#app .tot')});
   add({sec:'Venta',t:'Confirmar venta',d:'Al confirmar te pregunta el <b>medio de pago</b> (efectivo, tarjeta, Bizum…). En efectivo puedes usar la <b>calculadora de cambio</b>. Después se imprime el ticket y se descuenta el stock.',v:'venta',el:()=>tq('#sellBtn')});
@@ -6862,7 +6885,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.134';
+const APP_VERSION='0.9.135';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
