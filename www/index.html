@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.127">
+<meta name="app-version" content="0.9.129">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -477,7 +477,7 @@ s.pant{color:var(--muted);font-weight:600;font-size:.82em;margin-right:5px;text-
 .pgtk.on{border-color:var(--orange);color:var(--orange-d)}.pgtk.on .pgsw{background:var(--orange)}.pgtk.on .pgsw::after{transform:translateX(13px)}.pgh b{font-size:26px;font-weight:800;color:var(--orange-d)}
 .pgrid{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
 .pgrid.n2,.pgrid.n4{grid-template-columns:repeat(2,1fr)}
-.pgrid.n5{grid-template-columns:repeat(6,1fr)}.pgrid.n5 .pgbtn{grid-column:span 2}.pgrid.n5 .pgbtn:nth-child(4){grid-column:2/span 2}
+.pgrid.n6{grid-template-columns:repeat(3,1fr)}.pgrid.n5{grid-template-columns:repeat(6,1fr)}.pgrid.n5 .pgbtn{grid-column:span 2}.pgrid.n5 .pgbtn:nth-child(4){grid-column:2/span 2}
 .pgbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:150px;border:1.5px solid var(--line);border-radius:18px;background:var(--surface);transition:background-color .12s,color .12s,border-color .12s,box-shadow .12s,transform .12s,opacity .12s}
 .pgbtn:active{transform:scale(.97);border-color:var(--orange);background:var(--orange-50)}
 .pgbtn .pgi{width:64px;height:64px;color:var(--orange-d)}
@@ -1571,9 +1571,9 @@ function normSettings(raw){
   const d=DEF_SETTINGS(); let r={}; try{ r=raw?JSON.parse(JSON.stringify(raw)):{}; }catch(e){}
   const rp=r.pay||{}, rm=rp.m||{};
   const out={ cutoff:/^\d{2}:\d{2}$/.test(r.cutoff||'')?r.cutoff:d.cutoff, printOnClose:r.printOnClose!==false, webStock:!!r.webStock,
-    informe:{ pays:Array.isArray(r.informe&&r.informe.pays)?r.informe.pays.filter(k=>['efectivo','tarjeta','paypal','bizum','otra','nd'].includes(k)):null, prod:!!(r.informe&&r.informe.prod) },
+    informe:{ pays:Array.isArray(r.informe&&r.informe.pays)?r.informe.pays.filter(k=>['efectivo','tarjeta','paypal','bizum','web','otra','nd'].includes(k)):null, prod:!!(r.informe&&r.informe.prod) },
     resumen:{ cfg:!!(r.resumen&&r.resumen.cfg), detalle:!(r.resumen&&r.resumen.detalle===false) },
-    pay:{ on:rp.on!==false, cambio:rp.cambio!==false, calc:rp.calcSel&&['billetes','tpv','rapida','sencilla'].includes(rp.calc)?rp.calc:'tpv', calcSel:!!rp.calcSel, m:Object.fromEntries(['efectivo','tarjeta','paypal','bizum','otra'].map(k=>[k, rm[k]!=null?!!rm[k]:true])) }, ticket:{blocks:[]} };
+    pay:{ on:rp.on!==false, cambio:rp.cambio!==false, calc:rp.calcSel&&['billetes','tpv','rapida','sencilla'].includes(rp.calc)?rp.calc:'tpv', calcSel:!!rp.calcSel, m:Object.fromEntries(['efectivo','tarjeta','paypal','bizum','web','otra'].map(k=>[k, rm[k]!=null?!!rm[k]:true])) }, ticket:{blocks:[]} };
   const rb=(r.ticket&&Array.isArray(r.ticket.blocks))?r.ticket.blocks:[]; const seen=new Set();
   for(const b of rb){ if(b&&/^sp-/.test(b.k||'')&&!seen.has(b.k)){ out.ticket.blocks.push({k:b.k,sp:true,on:true,size:Math.max(1,Math.min(12,Math.round(+b.size||1)))}); seen.add(b.k); continue; }
     const def=d.ticket.blocks.find(x=>x.k===b.k); if(def&&!seen.has(b.k)){ out.ticket.blocks.push({...def,...b}); seen.add(b.k); } }
@@ -1584,6 +1584,7 @@ function normSettings(raw){
   const rc=r.club||{}, cp=+rc.pct; out.club={ on:!!rc.on, pct:cp>0&&cp<=90?Math.round(cp*100)/100:10 };
   const rv=r.vf||{}; out.vf={ on:!!rv.on, nombre:String(rv.nombre||''), nif:String(rv.nif||''), serie:rv.serie||'T', serieR:rv.serieR||'R', ent:rv.ent==='real'?'real':'pruebas', desde:+rv.desde||0, inst:rv.inst||'', nifProd:rv.nifProd||'', hist:Array.isArray(rv.hist)?rv.hist:[] };
   out.ticket.opt={ iva:!!to.iva, ivaPct:ip>0&&ip<100?ip:21, ivaPos:to.ivaPos==='junto'?'junto':'abajo', pago:!!to.pago, arts:!!to.arts, fin:Math.max(0,Math.min(12,Math.round(+to.fin||0))) };
+  if(rm.web==null&&out.informe.pays&&['efectivo','tarjeta','paypal','bizum','otra'].every(k=>out.informe.pays.includes(k))) out.informe.pays.push('web'); /* 0.9.128: quien tenía todos los pagos en el informe, sigue teniéndolos todos */
   return out;
 }
 S.settings = normSettings(null); S.closures = [];
@@ -1608,7 +1609,7 @@ function ticketNo(ts){ const d=new Date(ts); const p=n=>String(n).padStart(2,'0'
 const FMT_DT=new Intl.DateTimeFormat('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 const fdt = ts => FMT_DT.format(new Date(ts));
 function aggPays(list){ const o={}; list.forEach(s=>{ const k=s.pay||'nd'; const x=o[k]||(o[k]={k,count:0,total:0}); x.count++; x.total=r2(x.total+(+s.total||0)); });
-  const ord=['efectivo','tarjeta','paypal','bizum','otra','nd']; return Object.values(o).sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k)); }
+  const ord=['efectivo','tarjeta','paypal','bizum','web','otra','nd']; return Object.values(o).sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k)); }
 /* Importe real de cada línea de una venta (0.9.118): el descuento del ticket (Club / total) va a las líneas que lo recibieron (i.dt).
    Ventas antiguas sin ese dato: repartido en proporción. La suma siempre da el total cobrado. */
 function netos(s){ const it=s.items||[], T=+s.total||0, br=it.map(i=>+i.total||0), sum=br.reduce((a,x)=>a+x,0);
@@ -1825,7 +1826,7 @@ function vozPoner(t){ t=String(t||'').trim().replace(/[.,;:!?¿¡]+/g,''); if(!t
   if(VOZ.dest==='alta'){ if(!F||!F.voz) return; const b=(F.voz.base||'').trim(); F.voz.ult=t; F.voz.txt=b?b+(/[,.]$/.test(b)?' ':', ')+t:t; const i=$('#alta-txt'); if(i){ i.value=F.voz.txt; i.scrollTop=i.scrollHeight; } altaPrevia(); return; }
   if(VOZ.dest==='enc'){ if(!ENC.ed||!ENC.voz) return; const b=(ENC.voz.base||'').trim(); ENC.voz.txt=b?b+(/[,.]$/.test(b)?' ':', ')+t:t; const i=$('#env-txt'); if(i){ i.value=ENC.voz.txt; i.scrollTop=i.scrollHeight; } enVozPrevia(); return; }
   if(VOZ.dest==='dict'){ if(!M) return; M.dict=t; const i=$('#dc-txt'); if(i) i.value=M.dict; return; }
-  U.q=t; render(); }
+  U.qHecha=''; U.q=t; render(); }
 function vozMic(){ const b=$('#f-mic'); if(b){ b.classList.toggle('on',VOZ.on&&VOZ.dest==='name'); } const i=$('#f-name'); if(i) i.placeholder=VOZ.on&&VOZ.dest==='name'?'Te escucho…':'Ej. Betta Halfmoon Koi'; }
 function vozNombre(){ if(VOZ.on) return vozParar(); VOZ.dest='name'; vozBuscar(true); }
 function vozFin(){ clearTimeout(VOZ.t); clearTimeout(VOZ.st); const d=VOZ.dest; VOZ.on=false; VOZ.rec=null; VOZ.dest='q'; if(d==='name') vozMic(); else if(d==='alta'){ altaMic(); if(F&&F.voz&&VOZ.got&&ALTA_CONF.test(normTx(F.voz.ult||'').replace(/[.,!]/g,'').trim())){ F.voz.txt=F.voz.base||''; const i=$('#alta-txt'); if(i) i.value=F.voz.txt; altaAplicar(true); saveProduct(); } } else if(d==='enc'){ enMic(); } else if(d==='dict'){ dicMic(); if(M&&M.mode==='dictar'&&(M.dict||'').trim()&&VOZ.got) dicInterpretar(); } else render(); }
@@ -2023,7 +2024,7 @@ function viewVenta(){
     <section>
       <div class="pos-top">
         <div><div class="h1">Venta</div></div>
-        <div class="search voz"> ${I.search}<input class="inp" id="q" placeholder="${VOZ.on?'Te escucho…':'Buscar o dictar…'}" value="${esc(U.q)}" oninput="U.q=this.value;render()">${U.q?`<button class="clr" onclick="U.q='';render()" aria-label="Borrar búsqueda">${I.x}</button>`:''}<button class="mic ${VOZ.on?'on':''}" onclick="vozBuscar()" aria-label="Buscar por voz" title="Buscar por voz">${I.mic}</button></div>
+        <div class="search voz"> ${I.search}<input class="inp" id="q" placeholder="${VOZ.on?'Te escucho…':'Buscar o dictar…'}" value="${esc(U.q)}" onclick="qToca()" oninput="U.qHecha='';U.q=this.value;render()">${U.q?`<button class="clr" onclick="U.q='';render()" aria-label="Borrar búsqueda">${I.x}</button>`:''}<button class="mic ${VOZ.on?'on':''}" onclick="vozBuscar()" aria-label="Buscar por voz" title="Buscar por voz">${I.mic}</button></div>
         ${hayFav||U.favs?`<button class="chip selico favico favtop ${U.favs?'on':''}" onclick="U.favs=!U.favs;render()" title="Solo favoritos" aria-label="Solo favoritos">${I.starF}</button>`:''}
         ${stockOn()?`<button class="stkt ${U.showOut?'on':''}" onclick="toggleShowOut()" title="Mostrar también los productos sin stock">Sin stock<span class="sw"></span></button>`:''}
         <button class="btn btn-p force" onclick="openManual()">${I.bolt}<span>Forzar venta</span></button>
@@ -2365,11 +2366,13 @@ document.addEventListener('pointermove',e=>{ if(GLP.el&&(Math.abs(e.clientX-GLP.
 document.addEventListener('scroll',()=>{ if(GLP.el) glpCancelar(); },{passive:true,capture:true});
 document.addEventListener('click',e=>{ if(GLP.hecho&&e.target.closest&&e.target.closest('#app .pcell')){ e.preventDefault(); e.stopPropagation(); GLP.hecho=false; } },true);
 document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#app .pcell')) e.preventDefault(); },true);
+/* Búsqueda ya usada (0.9.129): si con ella se añadió algo a la cesta, al volver a tocar el buscador se vacía; si no, se deja para corregirla */
+function qToca(){ if(U.q&&U.qHecha===U.q){ U.q=U.qHecha=''; render(); } }
 function addToCart(id){
   const p=prodDe(id); if(!p) return;
   if(!p._pid&&tieneVars(p)) return varElegir(p.id);
   const l=U.cart.find(x=>x.id===id); const cur=enCuentas(id);
-  const add=()=>{ const x=U.cart.find(y=>y.id===id); x ? x.qty++ : U.cart.push({id,qty:1}); render(); };
+  const add=()=>{ const x=U.cart.find(y=>y.id===id); x ? x.qty++ : U.cart.push({id,qty:1}); U.qHecha=U.q; render(); };
   if (stockOn() && cur>=(+p.stock||0) && !(l&&l.force)) return askNoStock(p,()=>{ add(); const x=U.cart.find(y=>y.id===id); if(x) x.force=true; render(); });
   add();
 }
@@ -3662,6 +3665,7 @@ const PAGOS=[
   {k:'tarjeta',n:'Tarjeta',ic:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="8" width="44" height="28" rx="4" opacity=".45"/><rect x="6" y="22" width="44" height="28" rx="4" fill="var(--surface)"/><path d="M6 31h44"/><path d="M12 42h10M26 42h6"/><rect x="38" y="38" width="7" height="6" rx="1"/></svg>'},
   {k:'paypal',n:'PayPal',ic:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="48" height="34" rx="4"/><path d="M4 50h56"/><path d="M26 36V18h8a6 6 0 0 1 0 12h-8"/><path d="M42 54l4 4 8-8" stroke-width="3.4"/></svg>'},
   {k:'bizum',n:'Bizum',ic:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="4" width="28" height="56" rx="5"/><path d="M28 10h8"/><path d="M26 28h12l-4-4M38 38H26l4 4"/><circle cx="32" cy="53" r="1.6" fill="currentColor"/></svg>'},
+  {k:'web',n:'Pago web',ic:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M56 30V14a4 4 0 0 0-4-4H10a4 4 0 0 0-4 4v32a4 4 0 0 0 4 4h16"/><path d="M6 21h50"/><circle cx="13" cy="15.6" r="1" fill="currentColor"/><circle cx="19" cy="15.6" r="1" fill="currentColor"/><path d="M14 30h12M14 38h8"/><rect x="33" y="36" width="26" height="19" rx="3"/><path d="M33 43h26M38 49.5h5"/></svg>'},
   {k:'otra',n:'Otra',ic:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="32" r="24"/><circle cx="21" cy="32" r="2.6" fill="currentColor"/><circle cx="32" cy="32" r="2.6" fill="currentColor"/><circle cx="43" cy="32" r="2.6" fill="currentColor"/></svg>'}
 ];
 const pagoNombre=k=>(PAGOS.find(x=>x.k===k)||{}).n||k;
@@ -6247,7 +6251,7 @@ async function cierreAjustar(ts,o){ const cl=(S.closures||[]).find(x=>ts>=x.from
   n.items=(n.items||[]).filter(x=>(+x.qty||0)>0);
   if(Array.isArray(n.pays)){ const a=n.pays.find(x=>x.k===o.oldPay); if(a){ a.total=r2(a.total-o.antes); a.count--; }
     if(!o.anulada){ let b=n.pays.find(x=>x.k===o.newPay); if(!b){ b={k:o.newPay,count:0,total:0}; n.pays.push(b); } b.total=r2(b.total+o.total); b.count++; }
-    const ord=['efectivo','tarjeta','paypal','bizum','otra','nd']; n.pays=n.pays.filter(x=>x.count>0).sort((x,y)=>ord.indexOf(x.k)-ord.indexOf(y.k)); }
+    const ord=['efectivo','tarjeta','paypal','bizum','web','otra','nd']; n.pays=n.pays.filter(x=>x.count>0).sort((x,y)=>ord.indexOf(x.k)-ord.indexOf(y.k)); }
   await Store.put('closures',n); }
 async function teGuardar(){
   const s=findSale(TE&&TE.id); if(!s) return;
@@ -6808,7 +6812,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.127';
+const APP_VERSION='0.9.129';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
