@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.138">
+<meta name="app-version" content="0.9.139">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -6743,7 +6743,14 @@ async function conectarWeb(device){
   PR.device=device; PR.car=car; marcarConectada('web',device.id,device.name);
 }
 async function permisosApp(){ const BLE=pluginBLE(); if(BLE) await BLE.initialize({androidNeverForLocation:true}); }
+/* Bluetooth de la tablet encendido (0.9.139): conectar con él apagado cerraba la app entera. Si no contesta, se da por apagado */
+async function btEncendido(){
+  const BLE=pluginBLE(), Sx=pluginSerie();
+  try{ if(BLE&&BLE.isEnabled) return !!((await conTiempo(BLE.isEnabled(),3000))||{}).value; }catch(e){}
+  if(Sx&&Sx.isEnabled) return conTiempo(new Promise(ok=>Sx.isEnabled(()=>ok(true),()=>ok(false))),3000).catch(()=>false);
+  return false; }
 async function conectarBLE(deviceId,nombre){
+  if(!await btEncendido()) throw new Error('bt-apagado');
   const BLE=pluginBLE(); await BLE.connect({deviceId,timeout:8000});
   try{ BLE.addListener('disconnected|'+deviceId,()=>alDesconectar()); }catch(e){}
   const res=await BLE.getServices({deviceId}); const svs=(res&&res.services)||(Array.isArray(res)?res:[]); let sv=null,car=null;
@@ -6751,7 +6758,8 @@ async function conectarBLE(deviceId,nombre){
   if(!car){ try{ await BLE.disconnect({deviceId}); }catch(e){} throw new Error('sin-escritura'); }
   PR.servicio=sv.uuid; PR.carUuid=car.uuid; PR.sinRespuesta=!!car.properties.writeWithoutResponse; marcarConectada('ble',deviceId,nombre);
 }
-function conectarClasica(address,nombre){
+async function conectarClasica(address,nombre){
+  if(!await btEncendido()) throw new Error('bt-apagado');
   return new Promise((ok,ko)=>{ let conectado=false;
     pluginSerie().connect(address,()=>{ conectado=true; marcarConectada('clasica',address,nombre); ok(); },
       err=>{ if(conectado) alDesconectar(); else ko(new Error(String(err||'error'))); }); });
@@ -6767,12 +6775,12 @@ async function cargarLista(){
 async function prElegir(i){
   const d=PR.lista&&PR.lista.devs[i]; if(!d) return; const nombre=d.name||'la impresora';
   setPr('connecting'); try{ await conTiempo(conectarClasica(d.address||d.id,d.name),15000); PR.lista=null; drawPrinter(); }
-  catch(e){ setPr('off',`No se pudo conectar con ${nombre}. Comprueba que está encendida y cerca.`); }
+  catch(e){ setPr('off',e&&e.message==='bt-apagado'?'El Bluetooth de la tablet está apagado. Enciéndelo y vuelve a probar.':`No se pudo conectar con ${nombre}. Comprueba que está encendida y cerca.`); }
 }
 async function prBuscarBLE(){
   const BLE=pluginBLE(); if(!BLE){ toast('La búsqueda BLE no está disponible'); return; }
-  try{ await permisosApp(); const d=await BLE.requestDevice({optionalServices:SERVICIOS_IMPRESORA}); setPr('connecting'); await conectarBLE(d.deviceId,d.name); PR.lista=null; drawPrinter(); }
-  catch(err){ if(err&&/cancel/i.test(String(err.message||err))){ setPr(PR.modo?'on':'off'); return; } setPr('off', err&&err.message==='sin-escritura'?'Ese dispositivo no es una impresora compatible.':'No se pudo conectar con la impresora BLE.'); }
+  try{ await permisosApp(); if(!await btEncendido()) throw new Error('bt-apagado'); const d=await BLE.requestDevice({optionalServices:SERVICIOS_IMPRESORA}); setPr('connecting'); await conectarBLE(d.deviceId,d.name); PR.lista=null; drawPrinter(); }
+  catch(err){ if(err&&/cancel/i.test(String(err.message||err))){ setPr(PR.modo?'on':'off'); return; } setPr('off', err&&err.message==='bt-apagado'?'El Bluetooth de la tablet está apagado. Enciéndelo y vuelve a probar.':err&&err.message==='sin-escritura'?'Ese dispositivo no es una impresora compatible.':'No se pudo conectar con la impresora BLE.'); }
 }
 async function prConnect(){
   if(enApp()){ cargarLista(); return; }
@@ -6795,7 +6803,7 @@ async function prAuto(){
   updPrBtn(); if(!PR.autoConnect||prIntentando||PR.status==='on') return;
   const usadas=lsGet(PR_USED,[]); if(!usadas.length) return; prIntentando=true;
   try{
-    if(enApp()){ try{ await permisosApp(); }catch(e){ return; } setPr('connecting');
+    if(enApp()){ try{ await permisosApp(); }catch(e){ return; } if(!await btEncendido()) return; setPr('connecting');
       for(const g of usadas){ if(PR.status==='on'&&PR.modo) break; try{ if(g.modo==='clasica'&&pluginSerie()) await conTiempo(conectarClasica(g.id,g.nombre),12000); else if(g.modo==='ble'&&pluginBLE()) await conTiempo(conectarBLE(g.id,g.nombre),12000); }catch(e){} }
     } else if(navigator.bluetooth&&navigator.bluetooth.getDevices){ const devs=await navigator.bluetooth.getDevices(); setPr('connecting');
       for(const g of usadas){ if(PR.modo) break; const d=devs.find(x=>x.id===g.id); if(!d) continue; try{ await conTiempo(conectarWeb(d),12000); }catch(e){ try{ d.gatt.disconnect(); }catch(_){} } } }
@@ -6803,6 +6811,7 @@ async function prAuto(){
 }
 async function enviarBytes(datos){
   if(!PR.modo) throw new Error('sin-impresora');
+  if(enApp()&&!await btEncendido()){ alDesconectar(); throw new Error('bt-apagado'); }
   if(PR.modo==='clasica'){ const buf=datos.buffer.slice(datos.byteOffset,datos.byteOffset+datos.byteLength); await new Promise((ok,ko)=>pluginSerie().write(buf,ok,ko)); return; }
   for(let i=0;i<datos.length;i+=180){ const trozo=datos.slice(i,i+180);
     if(PR.modo==='web'){ if(PR.car.properties.writeWithoutResponse) await PR.car.writeValueWithoutResponse(trozo); else await PR.car.writeValue(trozo); }
@@ -6813,7 +6822,7 @@ async function printDoc(data){
   if(PR.status!=='on'||!PR.modo){ toast('Conecta la impresora primero'); openPrQuick(); return false; }
   const job=prCola.catch(()=>{}).then(async()=>{ const L=await ticketLines(data); await enviarBytes(escposLines(L,{drawer:data.kind==='sale'&&!data.reprint&&PR.drawer})); });
   prCola=job;
-  try{ await job; return true; }catch(e){ toast('No se pudo imprimir. Comprueba la impresora'); return false; }
+  try{ await job; return true; }catch(e){ toast(e&&e.message==='bt-apagado'?'No se ha impreso: el Bluetooth de la tablet está apagado':'No se pudo imprimir. Comprueba la impresora'); return false; }
 }
 const saleData = s => ({ kind:'sale', ts:s.ts, no:s.no||ticketNo(s.ts), items:(s.items||[]).map(i=>({...i})), total:s.total, pay:s.pay, given:s.given, change:s.change, sub:s.sub, disc:s.disc, vf:s.vf||null });
 function printReceipt(s){ return printDoc(saleData(s)); }
@@ -6908,7 +6917,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.138';
+const APP_VERSION='0.9.139';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));

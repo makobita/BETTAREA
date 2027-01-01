@@ -384,4 +384,17 @@ public class CopiaDrivePlugin extends Plugin {
     }
 }
 `);
+// Impresora Bluetooth clásica (0.9.139): el complemento solo controlaba algunos errores al conectar y con el Bluetooth apagado
+// (o sin permiso) Android cerraba la app entera. Se corrige en node_modules, antes de «cap sync», que es quien lo copia al proyecto.
+const bts = path.join(__dirname, '..', 'node_modules', 'cordova-plugin-bluetooth-serial', 'src', 'android', 'com', 'megster', 'cordova', 'BluetoothSerialService.java');
+if (!fs.existsSync(bts)) { console.error('No se encuentra BluetoothSerialService.java'); process.exit(1); }
+let bt = fs.readFileSync(bts, 'utf8');
+if (!bt.includes('BettareaConexion')) {
+  const cambia = (de, a) => { if (bt.split(de).length !== 2) { console.error('El complemento de Bluetooth ha cambiado: ' + de); process.exit(1); } bt = bt.replace(de, () => a); };
+  bt = bt.replace(/catch \(IOException (\w+)\)/g, 'catch (Exception $1)');
+  cambia('Log.i(TAG, "BEGIN mConnectThread SocketType:" + mSocketType);',
+    'try { conectar(); } catch (Throwable t) { Log.e(TAG, "BettareaConexion", t); connectionFailed(); }\n        }\n\n        private void conectar() {\n            Log.i(TAG, "BEGIN mConnectThread SocketType:" + mSocketType);');
+  fs.writeFileSync(bts, bt);
+}
+console.log('Complemento de Bluetooth protegido');
 console.log('Pantalla encendida, pantalla completa e instalador configurados');
