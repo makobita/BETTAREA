@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF" id="themeColor">
 <script>try{var t=localStorage.getItem('bettarea-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('bettarea-avisos')==='off')document.documentElement.setAttribute('data-noavisos','');if(localStorage.getItem('bettarea-encargos')==='on')document.documentElement.setAttribute('data-encargos','');if(localStorage.getItem('bettarea-reloj')==='on')document.documentElement.setAttribute('data-reloj','');}catch(e){}</script>
 <title>Bettarea · Control interno</title>
-<meta name="app-version" content="0.9.140">
+<meta name="app-version" content="0.9.141">
 <meta name="referrer" content="no-referrer">
 <script>/* Política de seguridad del contenido (solo en la app): ningún código externo, sin marcos ni formularios hacia fuera */
 (function(){ try{ if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())) return;
@@ -1281,6 +1281,11 @@ code{font-size:12px;background:var(--surface);padding:1px 5px;border-radius:5px}
 .enform{gap:14px}
 .en-g4{display:grid;grid-template-columns:170px 120px 1fr 1fr;gap:12px}
 @media (max-width:820px){.en-g4{grid-template-columns:1fr 1fr}}
+.encli-c{position:relative}.encli-c .inp{padding-right:54px}.encli-b{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:calc(100% - 8px);border:0;border-radius:10px;background:var(--orange-50);color:var(--orange-d);display:flex;align-items:center;justify-content:center;cursor:pointer}.encli-b svg{width:20px;height:20px}
+.encli-l{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;max-height:236px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.18)}.encli-l.on{display:block}
+.encli-l button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;min-height:48px;padding:12px 14px;border:0;border-bottom:1px solid var(--line-2);background:none;font-family:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}.encli-l button:last-child{border-bottom:0}.encli-l button:active{background:var(--orange-50)}.encli-l b{min-width:0;overflow-wrap:anywhere}.encli-l small{color:var(--muted);font-size:13px;white-space:nowrap}
+.clil{padding:0;overflow:hidden}.clir{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 0;border-bottom:1px solid var(--line-2)}.clir:last-child{border-bottom:0}.clir-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 16px;border:0;background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}.clir-n b{font-size:16px;overflow-wrap:anywhere}.clir-n small{color:var(--muted);font-size:13px}.clir-n:active{background:var(--orange-50)}
+.clir.ed{padding:12px;flex-wrap:wrap}.clir.ed .inp{flex:1 1 180px;width:auto;min-width:0}.clir.ed .btn{height:46px}
 .en-busca{position:relative}.en-busca .inp{padding-left:42px;height:50px;font-size:16px}.en-lupa{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex}.en-lupa svg{width:18px;height:18px}
 .en-sugs{display:flex;flex-direction:column;gap:6px}.en-sugs:empty{display:none}
 .en-sg{display:flex;align-items:baseline;gap:10px;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-family:inherit;color:var(--ink);cursor:pointer}
@@ -1515,7 +1520,7 @@ function lotNudge(p, n){
   return null;
 }
 /* ---------- Almacén (base de datos de la app, con respaldo local) ---------- */
-const S = { cats:[], products:[], sales:[], reminders:[], encargos:[], bajas:[], vfreg:[], mode:'local', db:null, ready:false };
+const S = { cats:[], products:[], sales:[], reminders:[], encargos:[], clientes:[], bajas:[], vfreg:[], mode:'local', db:null, ready:false };
 const LS_KEY='bettarea-v1';
 /* ---------- Base de datos de la app (IndexedDB): sin el límite de 5 MB de antes ----------
    Todo se guarda en la base 'bettarea-datos'. La primera vez se pasan solos los datos antiguos. */
@@ -1525,7 +1530,7 @@ function dbAbrir(){ if(DBX.db) return Promise.resolve(DBX.db); return new Promis
   r.onsuccess=()=>{ const d=DBX.db=r.result; const fuera=()=>{ if(DBX.db===d) DBX.db=null; }; d.onclose=fuera; d.onversionchange=()=>{ d.close(); fuera(); }; ok(d); }; r.onerror=()=>ko(r.error); }catch(e){ ko(e); } }); }
 async function dbGet(k){ const d=await dbAbrir(); return new Promise((ok,ko)=>{ const q=d.transaction('kv','readonly').objectStore('kv').get(k); q.onsuccess=()=>ok(q.result); q.onerror=()=>ko(q.error); }); }
 async function dbPut(k,v){ const d=await dbAbrir(); return new Promise((ok,ko)=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>ok(); t.onerror=()=>ko(t.error); t.onabort=()=>ko(t.error); }); }
-const datosObj=()=>({cats:S.cats,products:S.products,sales:S.sales,closures:S.closures,settings:S.settings,reminders:S.reminders,encargos:S.encargos||[],bajas:S.bajas||[],vfreg:S.vfreg||[],guardado:Date.now()});
+const datosObj=()=>({cats:S.cats,products:S.products,sales:S.sales,closures:S.closures,settings:S.settings,reminders:S.reminders,encargos:S.encargos||[],clientes:S.clientes||[],bajas:S.bajas||[],vfreg:S.vfreg||[],guardado:Date.now()});
 /* 0.9.118: si la base falla al leer se reintenta; si ya había datos y no se pueden leer, la app NO guarda nada encima.
    Si alguna vez se guardó en el respaldo (localStorage) porque la base fallaba, manda la copia más reciente. */
 const DB_USADA='bettarea-idb';
@@ -1568,7 +1573,7 @@ const Store = {
     else { const k=colKey(col); S[k]=S[k].filter(x=>x.id!==id); lsSave(); render(); }
   }
 };
-const colKey = c => ({categories:'cats',products:'products',sales:'sales',closures:'closures',reminders:'reminders',encargos:'encargos',bajas:'bajas',vfreg:'vfreg'}[c]);
+const colKey = c => ({categories:'cats',products:'products',sales:'sales',closures:'closures',reminders:'reminders',encargos:'encargos',clientes:'clientes',bajas:'bajas',vfreg:'vfreg'}[c]);
 
 /* ---------- Ajustes, día comercial y caja ---------- */
 const DEF_TICKET = () => ({ blocks:[
@@ -1663,9 +1668,10 @@ async function boot(){
     db.collection('vfreg').onSnapshot(s=>{ S.vfreg=map(s).sort((a,b)=>a.n-b.n); render(); }, ()=>{});
     db.collection('reminders').onSnapshot(s=>{ S.reminders=map(s); rmBadge(); if(RM.open) drawReminders(); rmCheck(); }, ()=>{});
     db.collection('encargos').onSnapshot(s=>{ S.encargos=map(s); enBadge(); if(ENC.open&&!ENC.ed) drawEncargos(); }, ()=>{});
+    db.collection('clientes').onSnapshot(s=>{ S.clientes=map(s); if(ENC.open&&ENC.cli&&!ENC.cli.ed) drawEncargos(); }, ()=>{});
     db.doc('settings/main').onSnapshot(d=>{ if(setT) return; S.settings=normSettings(d.exists?d.data():null); render(); if(DEV.open&&DEV.tab!=='ticket'&&!DEV.busy) drawDev(); }, ()=>{});
   } else {
-    S.mode='local'; const d=await lsLoad(); delete d.guardado; Object.assign(S, d); S.settings=normSettings(S.settings); S.closures=S.closures||[]; S.reminders=S.reminders||[]; S.encargos=S.encargos||[]; S.bajas=S.bajas||[]; S.vfreg=S.vfreg||[]; S.ready=true; if(!DBX.bloqueada) lotesMigrar(); setTimeout(enBadge,0);
+    S.mode='local'; const d=await lsLoad(); delete d.guardado; Object.assign(S, d); S.settings=normSettings(S.settings); S.closures=S.closures||[]; S.reminders=S.reminders||[]; S.encargos=S.encargos||[]; S.clientes=d.clientes||cliDeEncargos(S.encargos); S.bajas=S.bajas||[]; S.vfreg=S.vfreg||[]; S.ready=true; if(!DBX.bloqueada) lotesMigrar(); setTimeout(enBadge,0);
     setSync('Guardado en esta tablet',false); render(); migrateAll(); requestAnimationFrame(()=>setTimeout(quitarArranque,150));
     setTimeout(()=>acAuto('inicio'),6000);
   }
@@ -2914,7 +2920,7 @@ async function bkDatos(sinFotos){
   const fotos={}; if(!sinFotos){ try{ await fotosCargar(); }catch(e){} Object.assign(fotos,FOTOS); }
   const extra={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('bettarea-')&&k!==LS_KEY&&k!=='bettarea-seg'&&k!=='bettarea-ultimacopia'&&k!=='bettarea-reg'&&k!=='bettarea-prueba'&&k!=='bettarea-beta'&&k!=='bettarea-red'&&k!=='bettarea-copiadrive') extra[k]=localStorage.getItem(k); } }catch(e){}
   return { app:'bettarea', tipo:'copia', version:APP_VERSION, fecha:new Date().toISOString(),
-    datos:{ cats:S.cats, products:S.products, sales:S.sales, closures:S.closures, reminders:S.reminders||[], encargos:S.encargos||[], bajas:S.bajas||[], vfreg:S.vfreg||[], settings:S.settings }, fotos, extra };
+    datos:{ cats:S.cats, products:S.products, sales:S.sales, closures:S.closures, reminders:S.reminders||[], encargos:S.encargos||[], clientes:S.clientes||[], bajas:S.bajas||[], vfreg:S.vfreg||[], settings:S.settings }, fotos, extra };
 }
 async function bkEscribir(nombre,texto,dir){
   const P=window.Capacitor&&window.Capacitor.Plugins, FS=P&&P.Filesystem;
@@ -2971,9 +2977,9 @@ async function bkImportar(sinPrevia){
     const x=d.datos;
     if(S.mode==='local'){
       U.cv=null; U.cart=[]; U.cdisc=null; U.club=false; U.cuentas=null; U.ci=0; DATOS_SER++;
-      S.cats=x.cats||[]; S.products=x.products||[]; S.sales=x.sales||[]; S.closures=x.closures||[]; S.reminders=x.reminders||[]; S.encargos=x.encargos||[]; S.bajas=x.bajas||[]; S.vfreg=x.vfreg||[]; S.settings=normSettings(x.settings||null); lotesMigrar(); await lsSaveYa();
+      S.cats=x.cats||[]; S.products=x.products||[]; S.sales=x.sales||[]; S.closures=x.closures||[]; S.reminders=x.reminders||[]; S.encargos=x.encargos||[]; S.clientes=x.clientes||cliDeEncargos(S.encargos); S.bajas=x.bajas||[]; S.vfreg=x.vfreg||[]; S.settings=normSettings(x.settings||null); lotesMigrar(); await lsSaveYa();
     } else {
-      for(const [col,arr] of [['categories',x.cats],['products',x.products],['sales',x.sales],['closures',x.closures],['reminders',x.reminders],['encargos',x.encargos],['bajas',x.bajas],['vfreg',x.vfreg]]) for(const o of (arr||[])) await withRetry(()=>Store.put(col,o));
+      for(const [col,arr] of [['categories',x.cats],['products',x.products],['sales',x.sales],['closures',x.closures],['reminders',x.reminders],['encargos',x.encargos],['clientes',x.clientes||cliDeEncargos(x.encargos)],['bajas',x.bajas],['vfreg',x.vfreg]]) for(const o of (arr||[])) await withRetry(()=>Store.put(col,o));
       S.settings=normSettings(x.settings||null); await Store.setSettings(S.settings);
     }
     for(const [k,v] of Object.entries(d.fotos||{})){ try{ await fotoGuardar(k,v); }catch(e){} }
@@ -3555,7 +3561,7 @@ async function rsBorrar(){
       U.cv=null; U.cart=[]; U.cdisc=null; U.club=false; U.cuentas=null; U.ci=0;
       lsSave();
     } else {
-      for(const [c,key] of [['sales','sales'],['closures','closures'],['products','products'],['categories','cats'],['reminders','reminders'],['encargos','encargos'],['bajas','bajas'],['vfreg','vfreg']]) await rsVaciar(c,key);
+      for(const [c,key] of [['sales','sales'],['closures','closures'],['products','products'],['categories','cats'],['reminders','reminders'],['encargos','encargos'],['clientes','clientes'],['bajas','bajas'],['vfreg','vfreg']]) await rsVaciar(c,key);
       if(S.mode==='db'){ try{ await Store.setSettings(normSettings(null)); }catch(e){} }
       DBX.bloqueada=true; clearTimeout(DBX.t); try{ DBX.db&&DBX.db.close(); }catch(e){} try{ indexedDB.deleteDatabase('bettarea-fotos'); indexedDB.deleteDatabase('bettarea-datos'); }catch(e){}
       try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const x=localStorage.key(i); if(x&&x.startsWith('bettarea')&&x!=='bettarea-reg'&&x!=='bettarea-prueba') ks.push(x); } ks.forEach(x=>localStorage.removeItem(x)); }catch(e){}
@@ -5179,7 +5185,7 @@ function openDev(){
   PR.open=false; PR.fromCfg=false; DEV.open=true; DEV.tab=null; DEV.q=""; POP=null; $('#drawer').classList.remove('pop'); $('#drawer').classList.add('wide'); drawDev(); capaOn($('#drawer')); $('#ov').classList.add('on');
 }
 const _closeDrawer = closeDrawer;
-closeDrawer = function(){ if (DEV.busy) return; M=null; RM.open=false; if(ENC.ed) enVozCortar(); ENC.open=false; ENC.ed=null; $('#drawer').classList.remove('xwide','mwide','pwide'); DEV.open=false; PR.open=false; PR.fromCfg=false; TK.edit=false; _closeDrawer(); setTimeout(()=>{ if(!$('#drawer').classList.contains('on')) $('#drawer').classList.remove('wide'); },300); };
+closeDrawer = function(){ if (DEV.busy) return; M=null; RM.open=false; if(ENC.ed) enVozCortar(); ENC.open=false; ENC.ed=null; ENC.cli=null; $('#drawer').classList.remove('xwide','mwide','pwide'); DEV.open=false; PR.open=false; PR.fromCfg=false; TK.edit=false; _closeDrawer(); setTimeout(()=>{ if(!$('#drawer').classList.contains('on')) $('#drawer').classList.remove('wide'); },300); };
 
 const THEME_KEY='bettarea-theme';
 function avisosOn(){ return !document.documentElement.hasAttribute('data-noavisos'); }
@@ -6917,7 +6923,7 @@ function drawPrinter(){
 const withTimeout=conTiempo;
 
 /* ================= VERSIONES Y ACTUALIZACIONES (GitHub Releases, como GestFeria) ================= */
-const APP_VERSION='0.9.140';
+const APP_VERSION='0.9.141';
 const UPD={ repo:'makobita/BETTAREA', repoUrl:'https://github.com/makobita/BETTAREA' };
 const UPD_KEY='bettarea-update';
 const UPS=Object.assign({auto:true,last:0,latest:null},lsGet(UPD_KEY,{}));
@@ -7299,21 +7305,21 @@ async function rmDel(id){ rmUnNotif(id); await safe(()=>Store.del('reminders',id
 /* ================= ENCARGOS (0.9.97) =================
    Botón arriba (se activa en Personalización). Cada encargo: nº, fecha, cliente, teléfono, líneas (producto del programa o texto libre + cantidad) y notas.
    Estados: pend (pendiente) → ped (encargado al proveedor) → ent (entregado). */
-const ENC={ open:false, tab:'pend', ed:null, q:'' };
+const ENC={ open:false, tab:'pend', ed:null, q:'', cli:null };
 const ENC_TABS=[['pend','Pendientes'],['ped','Encargados'],['ent','Entregados']];
 function enLista(st){ return (S.encargos||[]).filter(e=>(e.estado||'pend')===st).sort((a,b)=>st==='ent'?(b.entregaTs||b.created||0)-(a.entregaTs||a.created||0):((a.fecha||'')<(b.fecha||'')?-1:(a.fecha||'')>(b.fecha||'')?1:(a.n||0)-(b.n||0))); }
 function enBadge(){ const b=$('#enBtn'); if(!b) return; const n=enLista('pend').length; const c=b.querySelector('.rmcount'); if(c){ c.textContent=n; c.style.display=n?'flex':'none'; } }
 function enSigN(){ return (S.encargos||[]).reduce((m,e)=>Math.max(m,+e.n||0),0)+1; }
 function enFecha(k){ if(!k) return ''; const d=new Date(k+'T12:00'); const s=d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}); return s.charAt(0).toUpperCase()+s.slice(1); }
 function openEncargos(){ if(F) closeDrawer(); DEV.open=false; PR.open=false; RM.open=false; const d=$('#drawer'); d.classList.remove('wide','xwide','pwide'); d.classList.add('mwide');
-  ENC.open=true; ENC.ed=null; drawEncargos(); capaOn(d); $('#ov').classList.add('on'); }
+  ENC.open=true; ENC.ed=null; ENC.cli=null; drawEncargos(); capaOn(d); $('#ov').classList.add('on'); }
 function enTab(k){ ENC.tab=k; drawEncargos(); const n=$('#drawer .db'); if(n) n.scrollTop=0; }
 function drawEncargos(){
-  if(!ENC.open) return; if(ENC.ed) return drawEnEditor();
+  if(!ENC.open) return; if(ENC.cli) return drawCli(); if(ENC.ed) return drawEnEditor();
   const sc=$('#drawer .db'), top=sc?sc.scrollTop:0, L=enLista(ENC.tab);
   const vacio={pend:'No hay encargos pendientes',ped:'No hay nada encargado ahora mismo',ent:'Todavía no hay encargos entregados'}[ENC.tab];
   $('#drawer').innerHTML=`
-  <div class="dh"><b>Encargos</b><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-p" onclick="enNuevo()">${I.plus}Nuevo encargo</button><button class="icon-btn" onclick="closeDrawer()">${I.x}</button></div></div>
+  <div class="dh"><b>Encargos</b><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-g" onclick="cliAbrir()">${I.search}Clientes</button><button class="btn btn-p" onclick="enNuevo()">${I.plus}Nuevo encargo</button><button class="icon-btn" onclick="closeDrawer()">${I.x}</button></div></div>
   <div class="db">
     <div class="segm entabs">${ENC_TABS.map(([k,tx])=>{ const n=enLista(k).length; return `<button class="${ENC.tab===k?'on':''}" onclick="enTab('${k}')">${tx}${n?` <em>${n}</em>`:''}</button>`; }).join('')}</div>
     ${L.length?`<div class="enlist">${L.map(enCard).join('')}</div>`:`<div class="card empty" style="padding:30px 16px">${I.doc}<b>${vacio}</b>${ENC.tab==='pend'?'Pulsa «Nuevo encargo» para apuntar uno.':''}</div>`}
@@ -7340,7 +7346,7 @@ function enBorrarAsk(id){ const e=(S.encargos||[]).find(x=>x.id===id); if(!e) re
   modal('Borrar encargo','Se borrará el encargo <b>Nº '+(e.n||'')+'</b>'+(e.cliente?' de <b>'+esc(e.cliente)+'</b>':'')+'. No se puede deshacer.',()=>enBorrar(id),'Borrar','btn-d'); }
 async function enBorrar(id){ await safe(()=>Store.del('encargos',id)); toast('Encargo borrado'); drawEncargos(); }
 /* ---- editor ---- */
-function enNuevo(){ enVozCortar(); ENC.voz={txt:'',base:''}; ENC.ed={id:uid(),n:enSigN(),fecha:today(),cliente:'',tel:'',lines:[],notas:'',estado:'pend',created:Date.now(),nuevo:true}; ENC.q=''; drawEncargos(); }
+function enNuevo(sinPintar){ enVozCortar(); ENC.voz={txt:'',base:''}; ENC.ed={id:uid(),n:enSigN(),fecha:today(),cliente:'',tel:'',lines:[],notas:'',estado:'pend',created:Date.now(),nuevo:true}; ENC.q=''; if(!sinPintar) drawEncargos(); }
 function enEditar(id){ const e=(S.encargos||[]).find(x=>x.id===id); if(!e) return; enVozCortar(); ENC.voz={txt:'',base:''}; ENC.ed=JSON.parse(JSON.stringify(e)); ENC.q=''; drawEncargos(); }
 function enCancelar(){ enVozCortar(); ENC.ed=null; drawEncargos(); }
 function enSug(){ const q=normTx(ENC.q); if(!q) return []; const ws=q.split(/\s+/);
@@ -7363,8 +7369,8 @@ function drawEnEditor(foco){
     <div class="en-g4">
       <div class="field"><label>Fecha del encargo</label><input class="inp" type="date" value="${esc(e.fecha||'')}" onchange="ENC.ed.fecha=this.value"></div>
       <div class="field"><label>Nº de encargo</label><input class="inp" inputmode="numeric" value="${esc(String(e.n||''))}" oninput="ENC.ed.n=parseInt(this.value,10)||''"></div>
-      <div class="field"><label>Cliente</label><input class="inp" id="en-cli" value="${esc(e.cliente||'')}" placeholder="Nombre (opcional)" oninput="ENC.ed.cliente=this.value"></div>
-      <div class="field"><label>Teléfono</label><input class="inp" type="tel" inputmode="tel" value="${esc(e.tel||'')}" placeholder="Opcional" oninput="ENC.ed.tel=this.value"></div>
+      <div class="field encli"><label>Cliente</label><div class="encli-c"><input class="inp" id="en-cli" value="${esc(e.cliente||'')}" autocomplete="off" placeholder="Nombre (opcional)" oninput="cliEscribe(this.value)" onfocus="cliSugPintar()" onblur="setTimeout(cliSugQuitar,180)"><button type="button" class="encli-b" onclick="cliAbrir()" aria-label="Buscar cliente guardado">${I.search}</button><div class="encli-l" id="cli-sug"></div></div></div>
+      <div class="field"><label>Teléfono</label><input class="inp" id="en-tel" type="tel" inputmode="tel" value="${esc(e.tel||'')}" placeholder="Opcional" oninput="ENC.ed.tel=this.value"></div>
     </div>
     <div class="sec-t">Peces y productos <span class="cnt">${e.lines.length}</span></div>
     <div class="en-busca"><span class="en-lupa">${I.search}</span><input class="inp" id="en-q" value="${esc(ENC.q)}" autocomplete="off" placeholder="Busca en el programa o escribe el nombre si no está" oninput="enQ(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();const b=document.querySelector('#en-sug .en-sg');b&&b.click();}"></div>
@@ -7381,6 +7387,64 @@ function drawEnEditor(foco){
   enSugPintar(); const n=$('#drawer .db'); if(n) n.scrollTop=top;
 
 }
+/* ---- clientes guardados (0.9.141) ----
+   {id,nombre,tel,created,ts}. Se guardan solos al guardar un encargo con nombre; el encargo lleva cliId. */
+const telNum=t=>String(t||'').replace(/\D/g,'').replace(/^(?:00)?34(?=\d{9}$)/,'');
+function cliIgual(L,nombre,tel){ const n=normTx(nombre), t=telNum(tel), M=L.filter(c=>normTx(c.nombre)===n);
+  if(t) return M.find(c=>telNum(c.tel)===t)||M.find(c=>!telNum(c.tel))||null;
+  return M[0]||null; }
+function cliDeEncargos(encs){ const L=[];
+  for(const e of [...(encs||[])].sort((a,b)=>(a.created||0)-(b.created||0))){ const nombre=(e.cliente||'').trim(); if(!nombre) continue;
+    const c=cliIgual(L,nombre,e.tel); if(c){ if(!c.tel&&e.tel) c.tel=e.tel; c.ts=e.created||c.ts; } else L.push({id:uid(),nombre,tel:e.tel||'',created:e.created||Date.now(),ts:e.created||Date.now()}); }
+  return L; }
+/* Por nombre (sin importar tildes) o por teléfono; primero los que empiezan por lo escrito */
+function cliBusca(q){ const n=normTx(q), T=S.clientes||[]; if(!n) return [...T].sort((a,b)=>cmpNom(a.nombre,b.nombre));
+  const ws=n.split(/\s+/), t=/^[\d\s+.-]+$/.test(n)?telNum(n):'';
+  return T.filter(c=>{ const x=normTx(c.nombre); return ws.every(w=>x.includes(w))||(t&&telNum(c.tel).includes(t)); })
+    .sort((a,b)=>(normTx(b.nombre).startsWith(n)-normTx(a.nombre).startsWith(n))||cmpNom(a.nombre,b.nombre)); }
+function cliEncargos(c){ return (S.encargos||[]).filter(e=>e.cliId?e.cliId===c.id:(normTx(e.cliente)===normTx(c.nombre)&&telNum(e.tel)===telNum(c.tel))); }
+function cliEscribe(v){ const e=ENC.ed; if(!e) return; e.cliente=v;
+  if(e.cliId){ const c=(S.clientes||[]).find(x=>x.id===e.cliId), a=normTx(v), b=c?normTx(c.nombre):'';
+    if(!c||!(a.includes(b)||b.includes(a))){ e.cliId=''; if(c&&c.tel&&telNum(e.tel)===telNum(c.tel)){ e.tel=''; const i=$('#en-tel'); if(i) i.value=''; } } }
+  cliSugPintar(); }
+function cliSugPintar(){ const box=$('#cli-sug'), e=ENC.ed; if(!box||!e) return; const q=(e.cliente||'').trim(), c=e.cliId&&(S.clientes||[]).find(x=>x.id===e.cliId);
+  const L=q&&!(c&&normTx(c.nombre)===normTx(q))?cliBusca(q):[];
+  box.innerHTML=L.slice(0,20).map(c=>`<button type="button" onclick="cliElegir('${c.id}')"><b>${esc(c.nombre)}</b><small>${esc(c.tel||'Sin teléfono')}</small></button>`).join('');
+  box.classList.toggle('on',!!L.length); if(L.length) try{ box.scrollIntoView({block:'nearest'}); }catch(x){} }
+function cliSugQuitar(){ const box=$('#cli-sug'); if(box&&document.activeElement!==$('#en-cli')) box.classList.remove('on'); }
+function cliPoner(c){ const e=ENC.ed; if(c.tel||e.cliId) e.tel=c.tel||''; e.cliente=c.nombre; e.cliId=c.id; }
+function cliElegir(id){ const c=(S.clientes||[]).find(x=>x.id===id); if(!c) return; const a=document.activeElement; if(a&&a.blur) a.blur();
+  if(!ENC.ed) enNuevo(true); ENC.cli=null; cliPoner(c); drawEnEditor(); }
+async function cliGuardar(e){ let nombre=e.cliente; if(!nombre){ delete e.cliId; return; }
+  const T=S.clientes||(S.clientes=[]), now=Date.now(); let c=e.cliId&&T.find(x=>x.id===e.cliId);
+  if(!c){ if(!telNum(e.tel)&&T.filter(x=>normTx(x.nombre)===normTx(nombre)).length>1){ delete e.cliId; return; } /* varios con ese nombre y sin teléfono: no se sabe cuál es */
+    c=cliIgual(T,nombre,e.tel); if(c) nombre=e.cliente=c.nombre; }
+  const o=c?{...c,nombre,tel:e.tel||c.tel||'',ts:now}:{id:uid(),nombre,tel:e.tel||'',created:now,ts:now};
+  e.cliId=o.id; await Store.put('clientes',o); }
+/* Lista con buscador: desde un encargo se elige; desde la pantalla de Encargos empieza uno nuevo con ese cliente */
+function cliAbrir(){ enVozCortar(); ENC.cli={q:ENC.ed&&!ENC.ed.cliId?(ENC.ed.cliente||'').trim():'',ed:null}; drawCli(); const n=$('#drawer .db'); if(n) n.scrollTop=0; }
+function cliVolver(){ if(ENC.cli&&ENC.cli.ed){ ENC.cli.ed=null; return drawCli(); } ENC.cli=null; drawEncargos(); }
+function cliLista(){ const C=ENC.cli, L=cliBusca(C.q);
+  if(!L.length) return `<div class="card empty" style="padding:30px 16px">${I.search}<b>${(S.clientes||[]).length?'Ningún cliente con ese nombre o teléfono':'Todavía no hay clientes'}</b>${(S.clientes||[]).length?'':'Se guardan solos al guardar un encargo con nombre.'}</div>`;
+  return `<div class="cfgcard clil">${L.slice(0,150).map(c=>{ if(C.ed&&C.ed.id===c.id) return `<div class="clir ed"><input class="inp" value="${esc(C.ed.nombre)}" placeholder="Nombre" oninput="ENC.cli.ed.nombre=this.value"><input class="inp" type="tel" inputmode="tel" value="${esc(C.ed.tel)}" placeholder="Teléfono" oninput="ENC.cli.ed.tel=this.value"><button class="btn btn-g" onclick="cliVolver()">Cancelar</button><button class="btn btn-p" onclick="cliEdOk()">${I.check}Guardar</button></div>`;
+    const n=cliEncargos(c).length; return `<div class="clir"><button class="clir-n" onclick="cliElegir('${c.id}')"><b>${esc(c.nombre)}</b><small>${esc(c.tel||'Sin teléfono')}${n?` · ${n} encargo${n===1?'':'s'}`:''}</small></button><button class="icon-btn" title="Editar" onclick="cliEd('${c.id}')">${I.edit}</button><button class="icon-btn danger" title="Borrar" onclick="cliBorrarAsk('${c.id}')">${I.trash}</button></div>`; }).join('')}</div>`; }
+function drawCli(){ const sc=$('#drawer .db'), top=sc?sc.scrollTop:0;
+  $('#drawer').innerHTML=`
+  <div class="dh"><div class="dhl"><button class="icon-btn" onclick="cliVolver()" aria-label="Volver">${I.back}</button><b>Clientes</b></div><button class="icon-btn" onclick="closeDrawer()">${I.x}</button></div>
+  <div class="db enform">
+    <div class="en-busca"><span class="en-lupa">${I.search}</span><input class="inp" id="cli-q" value="${esc(ENC.cli.q)}" autocomplete="off" placeholder="Nombre o teléfono" oninput="ENC.cli.q=this.value;ENC.cli.ed=null;$('#cli-l').innerHTML=cliLista()"></div>
+    <div id="cli-l">${cliLista()}</div>
+  </div>`; const n=$('#drawer .db'); if(n) n.scrollTop=top; }
+function cliEd(id){ const c=(S.clientes||[]).find(x=>x.id===id); if(!c) return; ENC.cli.ed={id,nombre:c.nombre,tel:c.tel||''}; drawCli(); }
+/* Al corregir un cliente se corrigen también sus encargos sin entregar */
+async function cliEdOk(){ const d=ENC.cli.ed, c=d&&(S.clientes||[]).find(x=>x.id===d.id); if(!c) return; const nombre=d.nombre.trim(), tel=d.tel.trim(); if(!nombre){ toast('Escribe el nombre'); return; }
+  const suyos=cliEncargos(c).filter(e=>(e.estado||'pend')!=='ent').map(e=>e.id);
+  await safe(async()=>{ await Store.put('clientes',{...c,nombre,tel,ts:Date.now()}); for(const id of suyos) await Store.patch('encargos',id,{cliente:nombre,tel,cliId:c.id}); });
+  const e=ENC.ed; if(e&&(e.cliId===c.id||suyos.includes(e.id))){ e.cliente=nombre; e.tel=tel; e.cliId=c.id; }
+  ENC.cli.ed=null; toast('Cliente guardado'); drawCli(); }
+function cliBorrarAsk(id){ const c=(S.clientes||[]).find(x=>x.id===id); if(!c) return;
+  modal('Borrar cliente','Se borrará a <b>'+esc(c.nombre)+'</b> de la lista de clientes. Sus encargos no se borran.',()=>cliBorrar(id),'Borrar','btn-d'); }
+async function cliBorrar(id){ await safe(()=>Store.del('clientes',id)); if(ENC.ed&&ENC.ed.cliId===id) ENC.ed.cliId=''; toast('Cliente borrado'); if(ENC.cli) drawCli(); }
 /* ---- dictar el encargo (0.9.105) ----
    «para Juan García, teléfono 600 123 456, 3 escalares albinos, 2 cardenales y un pleco, notas los quiere grandes» */
 function enVozCortar(){ if(VOZ.on&&VOZ.dest==='enc') vozParar(); }
@@ -7434,11 +7498,13 @@ function enVozBorrar(){ enVozCortar(); ENC.voz={txt:'',base:''}; drawEnEditor();
 function enVozAplicar(){ const e=ENC.ed; if(!e||!ENC.voz) return; const t=(($('#env-txt')||{}).value||ENC.voz.txt||'').trim();
   if(!t){ toast('Pulsa el micro y dicta el encargo'); return; }
   enVozCortar(); const r=enVozLeer(t);
-  if(r.cliente) e.cliente=r.cliente; if(r.tel) e.tel=r.tel;
+  let varios=false;
+  if(r.cliente){ e.cliente=r.cliente; e.cliId=''; if(r.tel) e.tel=r.tel; else { const L=cliBusca(r.cliente); if(L.length===1) cliPoner(L[0]); else varios=L.length>1; } }
+  else if(r.tel) e.tel=r.tel;
   for(const l of r.lines){ const ya=l.pid?e.lines.find(x=>x.pid===l.pid):e.lines.find(x=>!x.pid&&normTx(x.name)===normTx(l.name));
     if(ya) ya.qty=(+ya.qty||0)+l.qty; else { const n={pid:l.pid,name:l.name,qty:l.qty}; if(l.sug) n.sug=l.sug; e.lines.push(n); } }
   if(r.notas) e.notas=(e.notas||'').trim()?e.notas.trim()+'\n'+r.notas:r.notas;
-  ENC.voz={txt:'',base:''}; drawEnEditor();
+  ENC.voz={txt:'',base:''}; drawEnEditor(); if(varios) cliSugPintar();
   toast(r.lines.length||r.cliente||r.tel||r.notas?'Pasado al encargo':'No he entendido nada que poner'); }
 async function enGuardar(){
   const e=ENC.ed; if(!e) return;
@@ -7446,7 +7512,7 @@ async function enGuardar(){
   if(!e.lines.length&&!(e.notas||'').trim()&&!(e.cliente||'').trim()){ toast('Añade algún pez o producto, o escribe una nota'); return; }
   if(!e.n) e.n=enSigN();
   const nuevo=e.nuevo; delete e.nuevo; e.cliente=(e.cliente||'').trim(); e.tel=(e.tel||'').trim();
-  enVozCortar(); await safe(()=>Store.put('encargos',e)); ENC.ed=null; ENC.tab=e.estado||'pend'; toast(nuevo?'Encargo Nº '+e.n+' guardado':'Encargo guardado'); drawEncargos();
+  enVozCortar(); await safe(async()=>{ await cliGuardar(e); await Store.put('encargos',e); }); ENC.ed=null; ENC.tab=e.estado||'pend'; toast(nuevo?'Encargo Nº '+e.n+' guardado':'Encargo guardado'); drawEncargos();
 }
 
 /* Aviso */
